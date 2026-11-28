@@ -24,15 +24,23 @@ const useWordEntrance = (): React.RefObject<HTMLParagraphElement | null> => {
       return;
     }
 
+    let entrance: gsap.core.Tween | undefined;
     const ctx = gsap.context(() => {
-      gsap.fromTo(
+      entrance = gsap.fromTo(
         wordEls,
         { opacity: 0, y: 6 },
         { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.012, delay: 0.1 }
       );
     }, scope);
+    const finishEntrance = (): void => {
+      entrance?.progress(1);
+    };
+    scope.addEventListener("focusin", finishEntrance);
 
-    return () => ctx.revert();
+    return () => {
+      scope.removeEventListener("focusin", finishEntrance);
+      ctx.revert();
+    };
   }, []);
 
   return ref;

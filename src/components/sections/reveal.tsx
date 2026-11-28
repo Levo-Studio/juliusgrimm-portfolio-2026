@@ -34,6 +34,7 @@ export const Reveal = (): null => {
     const skipInView = skipEntranceAnimation();
 
     let ctx: gsap.Context | undefined;
+    const timelines = new Map<HTMLElement, gsap.core.Timeline>();
     try {
       gsap.registerPlugin(ScrollTrigger);
 
@@ -54,6 +55,7 @@ export const Reveal = (): null => {
               toggleActions: "play none none reverse"
             }
           });
+          timelines.set(node, timeline);
 
           timeline.fromTo(
             node,
@@ -76,7 +78,17 @@ export const Reveal = (): null => {
       return;
     }
 
-    return () => ctx?.revert();
+    const showFocusedSection = (event: FocusEvent): void => {
+      const section = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-reveal]") : null;
+      const timeline = section ? timelines.get(section) : undefined;
+      if (timeline && (timeline.reversed() || timeline.progress() < 1)) timeline.reversed(false).progress(1);
+    };
+    document.addEventListener("focusin", showFocusedSection);
+
+    return () => {
+      document.removeEventListener("focusin", showFocusedSection);
+      ctx?.revert();
+    };
   }, []);
 
   return null;
