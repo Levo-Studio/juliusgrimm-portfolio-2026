@@ -143,7 +143,7 @@ const parseBody = (body: string): ParsedBody => {
   return { sections, problems };
 };
 
-export const slugFromFileName = (file: string): string => path.basename(file, ".md");
+const slugFromFileName = (file: string): string => path.basename(file, ".md");
 
 export const parseProjectFile = (file: string, source: string): Project => {
   const slug = slugFromFileName(file);
