@@ -53,7 +53,7 @@ export default function DatenschutzPage(): React.JSX.Element {
           Bei jedem Aufruf der Website verarbeitet der Hosting-Anbieter technische Zugriffsdaten: IP-Adresse,
           Datum und Uhrzeit des Zugriffs, aufgerufene URL, Referrer (die zuvor besuchte Seite, sofern Ihr Browser
           sie übermittelt) und User-Agent (Angaben zu Browser und Betriebssystem). Diese Daten werden verarbeitet,
-          um die Website auszuliefern und ihre Sicherheit zu gewährleisten.
+          um die Website auszuliefern und ihre Sicherheit zu gewährleisten. Sie werden nur so lange gespeichert, wie es dafür erforderlich ist.
         </p>
         <p className="m-0">
           Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt in der sicheren und
@@ -79,9 +79,15 @@ export default function DatenschutzPage(): React.JSX.Element {
         </p>
         <p className="m-0">
           Umami setzt keine Cookies und erstellt keine seitenübergreifenden Nutzerprofile. Ihre IP-Adresse wird
-          nicht gespeichert. Erfasst werden nur anonymisierte Angaben, die keinen Rückschluss auf Ihre Person
-          zulassen, etwa welche Seiten wie oft aufgerufen werden, von welchen Seiten Besucher kommen und welche
-          Browser, Betriebssysteme und Gerätetypen verwendet werden.
+          nicht gespeichert. Erfasst werden die aufgerufene Seite, die zuvor besuchte Seite, Browser, Betriebssystem,
+          Gerätetyp, Bildschirmgröße, Spracheinstellung sowie das aus der IP-Adresse abgeleitete Land, die Region und
+          die Stadt. Um Seitenaufrufe zu Besuchen zusammenzufassen, bildet Umami aus IP-Adresse und Browserangaben
+          einen Hashwert mit einem regelmäßig wechselnden Schlüssel. Die Daten sind damit pseudonymisiert; ich führe
+          sie nicht mit anderen Daten zusammen und werte sie nur zusammengefasst aus.
+        </p>
+        <p className="m-0">
+          Sendet Ihr Browser das Signal „Do Not Track“, findet keine Reichweitenmessung statt. Die Statistikdaten
+          werden gespeichert, solange sie für die Auswertung der Nutzung erforderlich sind.
         </p>
         <p className="m-0">
           Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt darin, die Nutzung der
@@ -133,7 +139,7 @@ export default function DatenschutzPage(): React.JSX.Element {
         <p className="m-0">
           Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage mit einem Vertrag oder
           vorvertraglichen Maßnahmen zusammenhängt, im Übrigen Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte
-          Interesse liegt in der Beantwortung Ihrer Anfrage.
+          Interesse liegt in der Beantwortung Ihrer Anfrage. Ihre Anfrage lösche ich, sobald sie abschließend bearbeitet ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
         </p>
         <p className="m-0">
           WhatsApp wird von der WhatsApp Ireland Limited (Meta) betrieben. Die Nutzung ist freiwillig. Dabei
@@ -144,7 +150,7 @@ export default function DatenschutzPage(): React.JSX.Element {
 
       <LegalSection label="Links" heading="Links zu anderen Websites">
         <p className="m-0">
-          Diese Website enthält Links zu externen Angeboten wie GitHub, LinkedIn und Instagram. Es handelt sich um
+          Diese Website enthält Links zu externen Angeboten wie GitHub und LinkedIn. Es handelt sich um
           einfache Links ohne eingebettete Inhalte. Beim Aufruf dieser Website werden keine Daten an diese
           Anbieter übertragen. Erst wenn Sie einen Link anklicken, wird die Seite des jeweiligen Anbieters
           geladen; dort gelten dessen Datenschutzbestimmungen.
