@@ -13,8 +13,8 @@ export const AuditStatus = (): React.JSX.Element => (
     <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
       <li>
         Automatisierte Prüfung mit axe gegen die WCAG-2.1-Kriterien der Stufen A und AA, jeweils im hellen und im
-        dunklen Farbschema, in Desktop- und Mobilbreite. Diese Prüfung läuft bei jeder Änderung am Quellcode
-        automatisch mit.
+        dunklen Farbschema, in Desktop- und Mobilbreite. Diese Prüfung läuft bei jeder Änderung am Code
+        automatisch, und eine neue Version geht nur online, wenn sie bestanden ist.
       </li>
       <li>
         Manuelle Prüfung der Bedienung allein mit der Tastatur: Reihenfolge, sichtbarer Fokus auf jedem

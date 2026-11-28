@@ -22,6 +22,8 @@ const Tag = ({ label }: { label: string }): React.JSX.Element => (
   </span>
 );
 
+const opensInNewTab = (href: string): boolean => href.startsWith("http");
+
 const ContactRows = ({ items }: { items: ContactItem[] }): React.JSX.Element => (
   <div className="flex flex-col border-t border-line">
     {items.map((item) => (
@@ -29,8 +31,8 @@ const ContactRows = ({ items }: { items: ContactItem[] }): React.JSX.Element => 
         key={item.title}
         data-row
         href={item.href}
-        target="_blank"
-        rel="noreferrer"
+        target={opensInNewTab(item.href) ? "_blank" : undefined}
+        rel={opensInNewTab(item.href) ? "noreferrer" : undefined}
         className="row-link flex flex-col gap-[5px] border-b border-line px-1 py-[13px] md:px-3 md:py-3.5 lg:grid lg:grid-cols-[96px_250px_minmax(0,1fr)] lg:items-baseline lg:gap-[18px]"
       >
         <span className="flex items-baseline justify-between gap-3 lg:contents">
@@ -40,7 +42,7 @@ const ContactRows = ({ items }: { items: ContactItem[] }): React.JSX.Element => 
           <span className="order-1 text-[14px] lg:order-none lg:whitespace-nowrap">{item.value}</span>
         </span>
         <span className="text-[12px] leading-[1.35] text-fg-muted">{item.note}</span>
-        {item.href.startsWith("http") ? <NewTabHint /> : null}
+        {opensInNewTab(item.href) ? <NewTabHint /> : null}
       </Link>
     ))}
   </div>
