@@ -3,35 +3,30 @@
 import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { skipEntranceAnimation } from "@/components/sections/scroll-to-hash";
+import { isReturningFromCaseStudy } from "@/components/sections/scroll-to-hash";
+import { prefersReducedMotion } from "@/lib/motion";
 
-/**
- * Sections fade up as they scroll in and fade back down when you scroll past them
- * upwards, so the page reads the same in both directions.
- *
- * The hidden starting state lives in CSS behind `.reveal-ready`, which the pre-paint
- * script sets — with JS disabled nothing is ever hidden. If ScrollTrigger fails to
- * set up for any reason, the catch below reveals everything rather than leaving the
- * page blank.
- */
+const REVEAL_START_PERCENT_FROM_TOP = 88;
+const PLAY_ON_SCROLL_DOWN_REVERSE_ON_SCROLL_UP = "play none none reverse";
+
+const releaseCssHiddenState = (section: HTMLElement): void => section.setAttribute("data-shown", "");
+
+const isAboveRevealStart = (section: HTMLElement): boolean =>
+  section.getBoundingClientRect().top < window.innerHeight * (REVEAL_START_PERCENT_FROM_TOP / 100);
+
 export const Reveal = (): null => {
   useEffect(() => {
-    const nodes = gsap.utils.toArray<HTMLElement>("[data-reveal]");
-    if (nodes.length === 0) return;
+    const sections = gsap.utils.toArray<HTMLElement>("[data-reveal]");
+    if (sections.length === 0) return;
 
-    const revealAll = (): void => {
-      nodes.forEach((node) => node.setAttribute("data-shown", ""));
-    };
+    const showAllSectionsWithoutAnimation = (): void => sections.forEach(releaseCssHiddenState);
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      revealAll();
+    if (prefersReducedMotion()) {
+      showAllSectionsWithoutAnimation();
       return;
     }
 
-    // Landing back on the page: only what's already on screen skips its
-    // animation — anything further down still plays normally once scrolled
-    // into view, instead of the whole page being marked shown up front.
-    const skipInView = skipEntranceAnimation();
+    const returningFromCaseStudy = isReturningFromCaseStudy();
 
     let ctx: gsap.Context | undefined;
     const timelines = new Map<HTMLElement, gsap.core.Timeline>();
@@ -39,42 +34,39 @@ export const Reveal = (): null => {
       gsap.registerPlugin(ScrollTrigger);
 
       ctx = gsap.context(() => {
-        nodes.forEach((node) => {
-          const alreadyInView = skipInView && node.getBoundingClientRect().top < window.innerHeight * 0.88;
+        sections.forEach((section) => {
+          const skipAnimation = returningFromCaseStudy && isAboveRevealStart(section);
 
-          // Marks the section shown so the CSS hidden state stops applying; GSAP owns
-          // the values from here.
-          node.setAttribute("data-shown", "");
-          const rows = gsap.utils.toArray<HTMLElement>(node.querySelectorAll("[data-row]"));
+          releaseCssHiddenState(section);
+          const rows = gsap.utils.toArray<HTMLElement>(section.querySelectorAll("[data-row]"));
 
           const timeline = gsap.timeline({
             scrollTrigger: {
-              trigger: node,
-              start: "top 88%",
-              // play on the way down, reverse on the way back up
-              toggleActions: "play none none reverse"
+              trigger: section,
+              start: `top ${REVEAL_START_PERCENT_FROM_TOP}%`,
+              toggleActions: PLAY_ON_SCROLL_DOWN_REVERSE_ON_SCROLL_UP
             }
           });
-          timelines.set(node, timeline);
+          timelines.set(section, timeline);
 
           timeline.fromTo(
-            node,
+            section,
             { opacity: 0, y: 14 },
-            { opacity: 1, y: 0, duration: alreadyInView ? 0 : 0.5, ease: "power2.out" }
+            { opacity: 1, y: 0, duration: skipAnimation ? 0 : 0.5, ease: "power2.out" }
           );
 
           if (rows.length > 0) {
             timeline.fromTo(
               rows,
               { opacity: 0, y: 8 },
-              { opacity: 1, y: 0, duration: alreadyInView ? 0 : 0.4, stagger: alreadyInView ? 0 : 0.045, ease: "power2.out" },
-              alreadyInView ? "<" : "-=0.3"
+              { opacity: 1, y: 0, duration: skipAnimation ? 0 : 0.4, stagger: skipAnimation ? 0 : 0.045, ease: "power2.out" },
+              skipAnimation ? "<" : "-=0.3"
             );
           }
         });
       });
     } catch {
-      revealAll();
+      showAllSectionsWithoutAnimation();
       return;
     }
 

@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { highlightWords } from "@/lib/text-highlight";
+import { prefersReducedMotion } from "@/lib/motion";
 import { NewTabHint } from "@/components/shared/new-tab-hint";
 import { paragraphLayout, type ParagraphCluster, type ParagraphRun } from "@/lib/paragraph-words";
 import type { Paragraph } from "@/types/project";
@@ -20,7 +21,7 @@ const useWordEntrance = (): React.RefObject<HTMLParagraphElement | null> => {
     const wordEls = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll("[data-word]"));
     if (wordEls.length === 0) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       gsap.set(wordEls, { opacity: 1, y: 0 });
       return;
     }
