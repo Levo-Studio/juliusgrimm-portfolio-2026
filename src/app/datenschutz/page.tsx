@@ -166,7 +166,7 @@ export default function DatenschutzPage(): React.JSX.Element {
           <p className="m-0">
             Wenn Sie mich per E-Mail, Telefon oder WhatsApp kontaktieren, verarbeite ich die Daten, die Sie mir
             dabei mitteilen (zum Beispiel Name, Kontaktdaten und Inhalt der Anfrage), um Ihre Anfrage zu
-            bearbeiten. E-Mails werden über den Dienst Email Pro der OVH SAS, Frankreich, verarbeitet.
+            bearbeiten. E-Mails werden über Proton Mail der Proton AG, Schweiz, verarbeitet. Für die Schweiz hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt (Art. 45 DSGVO).
           </p>
           <p className="m-0">
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage mit einem Vertrag oder
