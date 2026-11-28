@@ -1,5 +1,5 @@
 groups:
-  - caption: Things causing compiling errors.
+  - caption: Things causing compile errors.
     color: green
     tags: [React, TypeScript, Next.js, PostgreSQL, CSS, Tailwind]
   - caption: Daily damage control.

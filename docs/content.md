@@ -53,11 +53,11 @@ Without an icon the project shows its first letter instead.
 
 ## Stack
 
-`content/stack.yml` holds the stack section of the homepage: four groups, each with a caption, a color (`green`, `orange`, `red`, `blue`) and its tags.
+`content/stack.yml` holds the stack section of the homepage: a list of groups, each with a caption, a color (`green`, `orange`, `red`, `blue`) and its tags.
 
 ```yaml
 groups:
-  - caption: Things causing compiling errors.
+  - caption: Things causing compile errors.
     color: green
     tags: [React, TypeScript, Next.js]
 ```
