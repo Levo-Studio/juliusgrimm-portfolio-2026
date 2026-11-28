@@ -14,7 +14,7 @@ links:
 
 My 2026 portfolio: selected projects, infrastructure experiments and the dangerous amount of free time it takes to care this much about animations and spacing. Built for speed and detailed case studies instead of the usual "dark background, gradient, vague startup words" developer portfolio.
 
-Every page is rendered at build time from Markdown files in the repository. No database, no admin panel, nothing to log into.
+Every case study is a Markdown file in the repository. No database, no admin panel, nothing to log into.
 
 ## Why I built it
 
