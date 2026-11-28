@@ -1,16 +1,11 @@
 @import "tailwindcss";
 
-/* ── Theme tokens ──────────────────────────────────────────────────────────
-   Dark is the default. Light darkens the accent (#5BE38B → #12915A) so it
-   keeps contrast on a near-white ground; every other token is a direct swap.
-   ────────────────────────────────────────────────────────────────────────── */
-
 :root,
 :root[data-theme="dark"] {
   --bg: #070708;
   --fg: #ffffff;
   --fg-muted: #8a8a86;
-  --fg-faint: #5a5a58;
+  --fg-faint: #7e7e7b;
   --fg-body: #e6e6e3;
   --accent: #5be38b;
   --accent-fg: #070708;
@@ -23,9 +18,9 @@
   --bg: #fafafa;
   --fg: #0e0e10;
   --fg-muted: #6b6b68;
-  --fg-faint: #93938f;
+  --fg-faint: #6e6e6b;
   --fg-body: #1c1c1e;
-  --accent: #12915a;
+  --accent: #0e7c4d;
   --accent-fg: #fafafa;
   --line: rgba(0, 0, 0, 0.09);
   --line-strong: rgba(0, 0, 0, 0.12);
@@ -37,9 +32,9 @@
     --bg: #fafafa;
     --fg: #0e0e10;
     --fg-muted: #6b6b68;
-    --fg-faint: #93938f;
+    --fg-faint: #6e6e6b;
     --fg-body: #1c1c1e;
-    --accent: #12915a;
+    --accent: #0e7c4d;
     --accent-fg: #fafafa;
     --line: rgba(0, 0, 0, 0.09);
     --line-strong: rgba(0, 0, 0, 0.12);
