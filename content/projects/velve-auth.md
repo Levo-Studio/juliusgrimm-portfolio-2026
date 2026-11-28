@@ -6,10 +6,10 @@ stack: [TypeScript, PostgreSQL, Node.js, Argon2id, WebAuthn, "@noble/hashes", Gi
 links:
   - label: GitHub
     url: https://github.com/velve-dev/velve-auth
-  - label: "@velve/auth on npm"
-    url: https://www.npmjs.com/package/@velve/auth
   - label: Velve waitlist
     url: https://velve.dev
+  - label: "@velve/auth on npm"
+    url: https://www.npmjs.com/package/@velve/auth
 ---
 
 ## Context
