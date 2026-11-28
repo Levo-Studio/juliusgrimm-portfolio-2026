@@ -20,12 +20,11 @@ const personSchema = {
   },
   sameAs: [
     "https://github.com/justthatrandomcoder",
-    "https://linkedin.com/in/julius-gr/",
-    "https://www.instagram.com/justthatrandomcoder"
+    "https://linkedin.com/in/julius-gr/"
   ]
 };
 
-export default async function Page(): Promise<React.JSX.Element> {
+export default function Page(): React.JSX.Element {
   return (
     <>
       <JsonLd data={personSchema} />
