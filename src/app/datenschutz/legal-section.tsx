@@ -6,7 +6,8 @@ type LegalSectionProps = {
   children: React.ReactNode;
 };
 
-export const legalLinkClass = "text-accent transition-opacity hover:opacity-70";
+export const legalLinkClass =
+  "text-accent underline decoration-accent/40 decoration-1 underline-offset-[3px] transition-opacity hover:opacity-70";
 
 export const LegalSection = ({ label, heading, children }: LegalSectionProps): React.JSX.Element => (
   <SectionShell label={label} labelAs="p">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SectionShell } from "@/components/shared/section-shell";
 import { SiteHeader } from "@/components/sections/site-header";
 import { Reveal } from "@/components/sections/reveal";
+import { legalLinkClass } from "@/app/datenschutz/legal-section";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 import { NewTabHint } from "@/components/shared/new-tab-hint";
 
@@ -70,12 +71,12 @@ export default function ImpressumPage(): React.JSX.Element {
                 Kontakt:
                 <br />
                 Telefon:{" "}
-                <Link href="tel:+4917661028522" className="text-accent transition-opacity hover:opacity-70">
+                <Link href="tel:+4917661028522" className={legalLinkClass}>
                   +49 176 61028522
                 </Link>
                 <br />
                 E-Mail:{" "}
-                <Link href="mailto:me@juliusgrimm.dev" className="text-accent transition-opacity hover:opacity-70">
+                <Link href="mailto:me@juliusgrimm.dev" className={legalLinkClass}>
                   me@juliusgrimm.dev
                 </Link>
               </p>
@@ -115,7 +116,7 @@ export default function ImpressumPage(): React.JSX.Element {
           <SectionShell label="EU ODR">
             <p lang="de" className="m-0 text-[15px] leading-[1.68] text-fg-body text-pretty md:text-[16px]">
               Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:{" "}
-              <Link href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noreferrer" className="text-accent">
+              <Link href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noreferrer" className={legalLinkClass}>
                 https://ec.europa.eu/consumers/odr/
                 <NewTabHint locale="de" />
               </Link>

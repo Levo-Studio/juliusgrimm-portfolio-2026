@@ -210,7 +210,7 @@ export default function DatenschutzPage(): React.JSX.Element {
               Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für
               Tübingen zuständig ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit
               Baden-Württemberg:{" "}
-              <Link href="https://www.baden-wuerttemberg.datenschutz.de" target="_blank" rel="noreferrer" className="text-accent">
+              <Link href="https://www.baden-wuerttemberg.datenschutz.de" target="_blank" rel="noreferrer" className={legalLinkClass}>
                 https://www.baden-wuerttemberg.datenschutz.de
                 <NewTabHint locale="de" />
               </Link>
