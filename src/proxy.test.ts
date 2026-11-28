@@ -31,7 +31,7 @@ describe("proxy security headers", () => {
     expect(csp).toContain(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`);
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("style-src 'self' 'unsafe-inline'");
-    expect(csp).toContain("img-src 'self' https: data:");
+    expect(csp).toContain("img-src 'self' data:;");
     expect(csp).toContain("font-src 'self'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'self'");
@@ -41,10 +41,10 @@ describe("proxy security headers", () => {
     expect(forwarded(response, "x-nonce")).toBe(nonce);
   });
 
-  it("allows connections to GitHub and to the analytics host the layout loads", () => {
+  it("allows connections only to the analytics host the layout loads", () => {
     expect(ANALYTICS_ORIGIN).toBe(new URL(ANALYTICS_SCRIPT_SRC).origin);
     const csp = proxy(request("/")).headers.get("Content-Security-Policy");
-    expect(csp).toContain(`connect-src 'self' https://api.github.com ${ANALYTICS_ORIGIN};`);
+    expect(csp).toContain(`connect-src 'self' ${ANALYTICS_ORIGIN};`);
   });
 
   it("uses a different nonce for every request", () => {
