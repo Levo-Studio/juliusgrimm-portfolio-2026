@@ -27,7 +27,9 @@ const contextText = (project: Project): string => project.context.map(paragraphP
 
 const metaDescription = (project: Project): string => {
   const text = contextText(project);
-  return text.length > MAX_DESCRIPTION_LENGTH ? `${text.slice(0, MAX_DESCRIPTION_LENGTH - 3).trim()}...` : text;
+  if (text.length <= MAX_DESCRIPTION_LENGTH) return text;
+  const cut = text.slice(0, MAX_DESCRIPTION_LENGTH - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.]+$/, "")}…`;
 };
 
 const followingProjects = (all: Project[], slug: string): Project[] => {
@@ -118,16 +120,16 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
         <div className="flex flex-col gap-7 px-[22px] pb-10 md:gap-[34px] md:px-14 md:pb-16">
           <SectionShell label="Context" reveal={false} className="lg:grid-cols-[120px_minmax(0,min(1380px,60vw))]">
             <div className="flex flex-col gap-[18px] text-[15px] leading-[1.68] text-fg-body md:text-[16px]">
-              {project.context.map((paragraph) => (
-                <HighlightedParagraph key={paragraphPlainText(paragraph)} paragraph={paragraph} className="m-0 text-pretty" />
+              {project.context.map((paragraph, index) => (
+                <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
               ))}
             </div>
           </SectionShell>
 
           <SectionShell label="Why I built it" reveal={false} className="lg:grid-cols-[120px_minmax(0,min(1380px,60vw))]">
             <div className="flex flex-col gap-3.5 text-[15px] leading-[1.68] text-fg-body md:gap-[18px] md:text-[16px]">
-              {project.whyBuilt.map((paragraph) => (
-                <HighlightedParagraph key={paragraphPlainText(paragraph)} paragraph={paragraph} className="m-0 text-pretty" />
+              {project.whyBuilt.map((paragraph, index) => (
+                <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
               ))}
             </div>
           </SectionShell>

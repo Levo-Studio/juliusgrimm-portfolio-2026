@@ -11,7 +11,7 @@ const personSchema = {
   image: "https://juliusgrimm.dev/jg_badge.png",
   jobTitle: "Full-stack Engineer",
   description:
-    "Founder and full-stack engineer building polished web apps, internal tools, and self-hosted product systems.",
+    "Founder of Levo Studio. Builds privacy-first software in TypeScript, Swift and Rust, hosted in Europe.",
   email: "mailto:me@juliusgrimm.dev",
   worksFor: {
     "@type": "Organization",
