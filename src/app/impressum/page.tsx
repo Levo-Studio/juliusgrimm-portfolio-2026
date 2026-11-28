@@ -4,6 +4,7 @@ import { SectionShell } from "@/components/shared/section-shell";
 import { SiteHeader } from "@/components/sections/site-header";
 import { Reveal } from "@/components/sections/reveal";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
+import { NewTabHint } from "@/components/shared/new-tab-hint";
 
 const title = "Legal notice";
 const description = "Legal notice (Impressum) and contact details for juliusgrimm.dev, provided in accordance with German law (§ 5 DDG).";
@@ -116,6 +117,7 @@ export default function ImpressumPage(): React.JSX.Element {
               Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:{" "}
               <Link href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noreferrer" className="text-accent">
                 https://ec.europa.eu/consumers/odr/
+                <NewTabHint locale="de" />
               </Link>
             </p>
           </SectionShell>

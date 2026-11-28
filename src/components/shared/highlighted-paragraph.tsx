@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { highlightWords } from "@/lib/text-highlight";
+import { NewTabHint } from "@/components/shared/new-tab-hint";
 import { paragraphLayout, type ParagraphCluster, type ParagraphRun } from "@/lib/paragraph-words";
 import type { Paragraph } from "@/types/project";
 
@@ -66,6 +67,7 @@ const Run = ({ run, highlighted }: { run: ParagraphRun; highlighted: boolean[] }
   run.href ? (
     <a href={run.href} target="_blank" rel="noreferrer" className={LINK_CLASS}>
       <RunWords run={run} highlighted={highlighted} />
+      <NewTabHint />
     </a>
   ) : (
     <RunWords run={run} highlighted={highlighted} />

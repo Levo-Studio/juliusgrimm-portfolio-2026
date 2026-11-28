@@ -4,6 +4,7 @@ import { SectionShell } from "@/components/shared/section-shell";
 import { SiteHeader } from "@/components/sections/site-header";
 import { Reveal } from "@/components/sections/reveal";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
+import { NewTabHint } from "@/components/shared/new-tab-hint";
 import { LegalSection, legalLinkClass } from "./legal-section";
 import { contactEmail, contactEmailHref, contactPhone, contactPhoneHref } from "./contact";
 
@@ -211,6 +212,7 @@ export default function DatenschutzPage(): React.JSX.Element {
               Baden-Württemberg:{" "}
               <Link href="https://www.baden-wuerttemberg.datenschutz.de" target="_blank" rel="noreferrer" className="text-accent">
                 https://www.baden-wuerttemberg.datenschutz.de
+                <NewTabHint locale="de" />
               </Link>
             </p>
           </LegalSection>

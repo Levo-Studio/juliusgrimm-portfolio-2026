@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SectionShell } from "@/components/shared/section-shell";
 import { ProjectIcon } from "@/components/shared/project-icon";
 import { SaveScrollLink } from "@/components/shared/save-scroll-link";
+import { NewTabHint } from "@/components/shared/new-tab-hint";
 import { SiteHeader } from "@/components/sections/site-header";
 import { HeroCodeCloud } from "@/components/sections/hero-code-cloud";
 import { Reveal } from "@/components/sections/reveal";
@@ -39,6 +40,7 @@ const ContactRows = ({ items }: { items: ContactItem[] }): React.JSX.Element => 
           <span className="order-1 text-[14px] lg:order-none lg:whitespace-nowrap">{item.value}</span>
         </span>
         <span className="text-[12px] leading-[1.35] text-fg-muted">{item.note}</span>
+        {item.href.startsWith("http") ? <NewTabHint /> : null}
       </Link>
     ))}
   </div>
@@ -73,6 +75,7 @@ export const Homepage = (): React.JSX.Element => {
                 className="text-accent underline decoration-accent/40 decoration-1 underline-offset-[3px] transition-opacity hover:opacity-70"
               >
                 @levo-studio
+                <NewTabHint />
               </Link>
             </p>
           </div>

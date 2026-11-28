@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLastMainCommit } from "@/server/github";
+import { NewTabHint } from "@/components/shared/new-tab-hint";
 
 const lastTouchedFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -19,6 +20,7 @@ export const SiteFooter = async (): Promise<React.JSX.Element> => {
         {lastCommit ? (
           <Link href={lastCommit.url} target="_blank" rel="noreferrer" className="transition-colors hover:text-fg">
             Last touched {lastTouchedFormatter.format(lastCommit.date)}
+            <NewTabHint />
           </Link>
         ) : null}
         <Link
@@ -28,6 +30,7 @@ export const SiteFooter = async (): Promise<React.JSX.Element> => {
           className="transition-colors hover:text-fg"
         >
           Source code
+          <NewTabHint />
         </Link>
         <Link href="/impressum" className="transition-colors hover:text-fg">
           Legal notice

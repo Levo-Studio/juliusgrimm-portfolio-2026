@@ -10,6 +10,13 @@ const render = (markup: React.JSX.Element): HTMLElement => {
   return container;
 };
 
+const visibleText = (element: Element | null | undefined): string | undefined => {
+  if (!element) return undefined;
+  const clone = element.cloneNode(true) as Element;
+  clone.querySelectorAll(".sr-only").forEach((hidden) => hidden.remove());
+  return clone.textContent ?? "";
+};
+
 const whyBuiltOf = (paragraph: string) =>
   parseProjectFile(
     "x.md",
@@ -32,11 +39,12 @@ describe("HighlightedParagraph", () => {
       "log",
       "here"
     ]);
-    expect(container.textContent).toBe("Read the decision log here, all of it.");
+    expect(anchors[0].querySelector(".sr-only")?.textContent).toBe(" (opens in a new tab)");
+    expect(visibleText(container)).toBe("Read the decision log here, all of it.");
     expect(container.querySelectorAll("[data-word]")).toHaveLength(9);
     const glued = anchors[0].parentElement;
     expect(glued?.className).toBe("whitespace-nowrap");
-    expect(glued?.textContent).toBe("decision log here,");
+    expect(visibleText(glued)).toBe("decision log here,");
   });
 
   it("splits plain paragraphs into the same words and highlights as before", () => {

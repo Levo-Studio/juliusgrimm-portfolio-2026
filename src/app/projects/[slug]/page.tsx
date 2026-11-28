@@ -5,6 +5,7 @@ import { SectionShell } from "@/components/shared/section-shell";
 import { ProjectIcon } from "@/components/shared/project-icon";
 import { HighlightedParagraph } from "@/components/shared/highlighted-paragraph";
 import { JsonLd } from "@/components/shared/json-ld";
+import { NewTabHint } from "@/components/shared/new-tab-hint";
 import { SiteHeader } from "@/components/sections/site-header";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { Reveal } from "@/components/sections/reveal";
@@ -158,6 +159,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
                     className={position === 0 ? "text-accent" : "text-fg-muted transition-colors hover:text-fg"}
                   >
                     {link.label}
+                    <NewTabHint />
                   </Link>
                 ))}
               </div>
