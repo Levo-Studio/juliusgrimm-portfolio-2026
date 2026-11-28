@@ -4,7 +4,6 @@ import { LegalPage, legalPageMetadata } from "@/components/legal/legal-page";
 import { SectionShell } from "@/components/shared/section-shell";
 import { legalLinkClass } from "@/components/legal/legal-section";
 import { contactEmail, contactEmailHref, contactPhone, contactPhoneHref } from "@/components/legal/contact";
-import { NewTabHint } from "@/components/shared/new-tab-hint";
 
 const title = "Legal notice";
 const description = "Legal notice (Impressum) and contact details for juliusgrimm.dev, provided in accordance with German law (§ 5 DDG).";
@@ -73,21 +72,6 @@ export default function ImpressumPage(): React.JSX.Element {
           Urheberrecht: Die durch den Seitenbetreiber erstellten Inhalte und Werke auf dieser Website unterliegen
           dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung
           außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung.
-        </p>
-      </SectionShell>
-
-      <SectionShell label="EU ODR">
-        <p lang="de" className="m-0 text-[15px] leading-[1.68] text-fg-body text-pretty md:text-[16px]">
-          Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:{" "}
-          <Link
-            href="https://ec.europa.eu/consumers/odr/"
-            target="_blank"
-            rel="noreferrer"
-            className={`${legalLinkClass} wrap-anywhere`}
-          >
-            https://ec.europa.eu/consumers/odr/
-            <NewTabHint locale="de" />
-          </Link>
         </p>
       </SectionShell>
 
