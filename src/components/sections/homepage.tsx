@@ -68,7 +68,7 @@ export const Homepage = (): React.JSX.Element => {
               href="https://levo-studio.com"
               target="_blank"
               rel="noreferrer"
-              className="text-accent transition-opacity hover:opacity-70"
+              className="text-accent underline decoration-accent/40 decoration-1 underline-offset-[3px] transition-opacity hover:opacity-70"
             >
               @levo-studio
             </Link>
