@@ -137,16 +137,16 @@ export const Homepage = (): React.JSX.Element => {
           </SectionShell>
 
           <SectionShell id="contact" label="Contact">
-            <h2 className="m-0 mb-[18px] text-[22px] font-light leading-[1.25] tracking-[-0.02em] md:mb-6 md:text-[26px] md:leading-[1.2]">
+            <h3 className="m-0 mb-[18px] text-[22px] font-light leading-[1.25] tracking-[-0.02em] md:mb-6 md:text-[26px] md:leading-[1.2]">
               One more side project won&apos;t hurt.
-            </h2>
+            </h3>
             <ContactRows items={contactItems} />
           </SectionShell>
 
           <SectionShell id="levo-studio" label="Levo Studio">
-            <h2 className="m-0 mb-[18px] text-[22px] font-light leading-[1.25] tracking-[-0.02em] md:mb-6 md:text-[26px] md:leading-[1.2]">
+            <h3 className="m-0 mb-[18px] text-[22px] font-light leading-[1.25] tracking-[-0.02em] md:mb-6 md:text-[26px] md:leading-[1.2]">
               Where the side projects get a business card.
-            </h2>
+            </h3>
             <ContactRows items={levoStudioContactItems} />
           </SectionShell>
         </div>
