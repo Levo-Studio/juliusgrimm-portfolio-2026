@@ -7,33 +7,45 @@ const RETURN_ROW_STORAGE_KEY = "scrollToHash:target";
 const SCROLL_Y_BEFORE_CASE_STUDY_STORAGE_KEY = "scrollToHash:y";
 const SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY = "scrollToHash:skipEntrance";
 const SKIP_ENTRANCE_FLAG = "1";
+
+const withSessionStorage = <T,>(access: (storage: Storage) => T, fallback: T): T => {
+  try {
+    return access(window.sessionStorage);
+  } catch {
+    return fallback;
+  }
+};
 const SIBLING_EFFECTS_READ_SKIP_FLAG_WITHIN_MS = 100;
 const ROW_FLASH_CLASS = "row-flash";
 const ROW_FLASH_DURATION_MS = 4000;
 
 export const saveScrollPositionBeforeCaseStudy = (): void => {
-  sessionStorage.setItem(SCROLL_Y_BEFORE_CASE_STUDY_STORAGE_KEY, String(window.scrollY));
+  withSessionStorage((storage) => storage.setItem(SCROLL_Y_BEFORE_CASE_STUDY_STORAGE_KEY, String(window.scrollY)), undefined);
 };
 
 export const prepareReturnToRow = (rowHash: string): void => {
-  sessionStorage.setItem(RETURN_ROW_STORAGE_KEY, rowHash);
-  sessionStorage.setItem(SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY, SKIP_ENTRANCE_FLAG);
+  withSessionStorage((storage) => {
+    storage.setItem(RETURN_ROW_STORAGE_KEY, rowHash);
+    storage.setItem(SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY, SKIP_ENTRANCE_FLAG);
+  }, undefined);
 };
 
 export const isReturningFromCaseStudy = (): boolean =>
-  sessionStorage.getItem(SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY) === SKIP_ENTRANCE_FLAG;
+  withSessionStorage((storage) => storage.getItem(SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY) === SKIP_ENTRANCE_FLAG, false);
 
 const clearSkipEntranceFlagAfterSiblingEffectsReadIt = (): void => {
   setTimeout(
-    () => sessionStorage.removeItem(SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY),
+    () => withSessionStorage((storage) => storage.removeItem(SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY), undefined),
     SIBLING_EFFECTS_READ_SKIP_FLAG_WITHIN_MS
   );
 };
 
 const takeFromSessionStorage = (key: string): string | null => {
-  const value = sessionStorage.getItem(key);
-  sessionStorage.removeItem(key);
-  return value;
+  return withSessionStorage((storage) => {
+    const value = storage.getItem(key);
+    storage.removeItem(key);
+    return value;
+  }, null);
 };
 
 const findElement = (selector: string): HTMLElement | null => {

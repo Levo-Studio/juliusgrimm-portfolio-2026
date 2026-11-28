@@ -20,6 +20,7 @@ const loadContent = (): Content => {
 };
 
 const content = (): Content => {
+  if (process.env.NODE_ENV !== "production") return loadContent();
   cached ??= loadContent();
   return cached;
 };

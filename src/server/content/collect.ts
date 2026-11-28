@@ -35,17 +35,6 @@ const projectFiles = (root: string): string[] =>
     .sort()
     .map((name) => path.join(PROJECTS_DIRECTORY, name));
 
-const duplicateSlugErrors = (projects: Project[]): ContentError[] => {
-  const seen = new Set<string>();
-  return projects.flatMap((project) => {
-    if (!seen.has(project.slug)) {
-      seen.add(project.slug);
-      return [];
-    }
-    return [new ContentError(path.join(PROJECTS_DIRECTORY, `${project.slug}.md`), [`duplicate slug "${project.slug}"`])];
-  });
-};
-
 export const readContent = (root: string): ContentSnapshot => {
   const errors: ContentError[] = [];
   const projects: Project[] = [];
@@ -55,7 +44,6 @@ export const readContent = (root: string): ContentSnapshot => {
     if (result instanceof ContentError) errors.push(result);
     else projects.push(result);
   }
-  errors.push(...duplicateSlugErrors(projects));
 
   const stack = readParsed(root, STACK_FILE, parseStackFile);
   if (stack instanceof ContentError) errors.push(stack);
