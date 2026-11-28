@@ -85,7 +85,8 @@ export default function DatenschutzPage(): React.JSX.Element {
         <LegalSection label="Hosting" heading="Hosting und Zugriffsdaten">
           <p className="m-0">
             Diese Website wird bei der Scaleway SAS, Frankreich, betrieben (Dienst „Serverless Containers“,
-            Rechenzentrumsregion Amsterdam, Niederlande).
+            Rechenzentrumsregion Amsterdam, Niederlande). Mit Scaleway besteht ein Vertrag zur
+            Auftragsverarbeitung nach Art. 28 DSGVO.
           </p>
           <p className="m-0">
             Bei jedem Aufruf der Website verarbeitet der Hosting-Anbieter technische Zugriffsdaten: IP-Adresse,
@@ -112,9 +113,14 @@ export default function DatenschutzPage(): React.JSX.Element {
             technisch bedingt auch Ihre IP-Adresse an diesen Server übertragen.
           </p>
           <p className="m-0">
-            Umami setzt keine Cookies und erstellt keine seitenübergreifenden Nutzerprofile. Ausgewertet werden
-            zusammengefasste Angaben, etwa welche Seiten wie oft aufgerufen werden, von welchen Seiten Besucher
-            kommen und welche Browser, Betriebssysteme und Gerätetypen verwendet werden.
+            Umami betreibe ich selbst auf Servern der Scaleway SAS in der EU, mit der ein Vertrag zur
+            Auftragsverarbeitung nach Art. 28 DSGVO besteht. Die Daten werden nicht an Dritte weitergegeben.
+          </p>
+          <p className="m-0">
+            Umami setzt keine Cookies und erstellt keine seitenübergreifenden Nutzerprofile. Ihre IP-Adresse wird
+            nicht gespeichert. Erfasst werden nur anonymisierte Angaben, die keinen Rückschluss auf Ihre Person
+            zulassen, etwa welche Seiten wie oft aufgerufen werden, von welchen Seiten Besucher kommen und welche
+            Browser, Betriebssysteme und Gerätetypen verwendet werden.
           </p>
           <p className="m-0">
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt darin, die Nutzung der
@@ -160,7 +166,7 @@ export default function DatenschutzPage(): React.JSX.Element {
           <p className="m-0">
             Wenn Sie mich per E-Mail, Telefon oder WhatsApp kontaktieren, verarbeite ich die Daten, die Sie mir
             dabei mitteilen (zum Beispiel Name, Kontaktdaten und Inhalt der Anfrage), um Ihre Anfrage zu
-            bearbeiten.
+            bearbeiten. E-Mails werden über den Dienst Email Pro der OVH SAS, Frankreich, verarbeitet.
           </p>
           <p className="m-0">
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage mit einem Vertrag oder
