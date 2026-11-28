@@ -4,7 +4,7 @@ import { ProjectIcon } from "@/components/shared/project-icon";
 import { SaveScrollLink } from "@/components/shared/save-scroll-link";
 import { NewTabHint } from "@/components/shared/new-tab-hint";
 import { SiteHeader } from "@/components/sections/site-header";
-import { HeroCodeCloud } from "@/components/sections/hero-code-cloud";
+import { DecorativeHeroCodeCloud } from "@/components/sections/hero-code-cloud";
 import { Reveal } from "@/components/sections/reveal";
 import { ScrollToHash } from "@/components/sections/scroll-to-hash";
 import { AboutText } from "@/components/sections/about-text";
@@ -58,7 +58,7 @@ export const Homepage = (): React.JSX.Element => {
 
       <main id={MAIN_CONTENT_ID} className="flex flex-col">
         <section data-reveal className="relative overflow-hidden px-[22px] pt-14 pb-15 md:px-14 md:pt-[92px] md:pb-25">
-          <HeroCodeCloud />
+          <DecorativeHeroCodeCloud />
           <div className="relative">
             <p className="mb-5 text-[10px] font-medium leading-none text-accent md:mb-7 md:text-[11px]">
               @JustThatRandomCoder

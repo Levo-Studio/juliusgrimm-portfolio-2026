@@ -1,13 +1,13 @@
 const REPO = "Levo-Studio/juliusgrimm-portfolio-2026";
+const LAST_COMMIT_CACHE_SECONDS = 60 * 60;
 
 type LastCommit = { date: Date; url: string };
 
-/** Cached for an hour — the footer doesn't need to hit GitHub on every request. */
 export const getLastMainCommit = async (): Promise<LastCommit | null> => {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/commits/main`, {
       headers: { Accept: "application/vnd.github+json" },
-      next: { revalidate: 3600 }
+      next: { revalidate: LAST_COMMIT_CACHE_SECONDS }
     });
     if (!res.ok) return null;
 

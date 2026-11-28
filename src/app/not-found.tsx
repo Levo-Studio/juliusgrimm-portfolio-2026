@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   }
 };
 
-/** Somewhere useful to go, in the same row treatment the rest of the site uses. */
 const DESTINATIONS = [
   { label: "Projects", note: "A collection of overengineered ideas.", href: "/#projects" },
   { label: "About", note: "Who is behind all of this.", href: "/#about" },
