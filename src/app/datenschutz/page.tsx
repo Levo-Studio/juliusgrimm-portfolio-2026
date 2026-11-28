@@ -46,7 +46,8 @@ export default function DatenschutzPage(): React.JSX.Element {
       <LegalSection label="Hosting" heading="Hosting und Zugriffsdaten">
         <p className="m-0">
           Diese Website wird bei der Scaleway SAS, Frankreich, betrieben (Dienst „Serverless Containers“,
-          Rechenzentrumsregion Amsterdam, Niederlande). Mit Scaleway besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.
+          Rechenzentrumsregion Amsterdam, Niederlande). Mit Scaleway besteht ein Vertrag zur Auftragsverarbeitung
+          nach Art. 28 DSGVO.
         </p>
         <p className="m-0">
           Bei jedem Aufruf der Website verarbeitet der Hosting-Anbieter technische Zugriffsdaten: IP-Adresse,
@@ -126,7 +127,8 @@ export default function DatenschutzPage(): React.JSX.Element {
         <p className="m-0">
           Wenn Sie mich per E-Mail, Telefon oder WhatsApp kontaktieren, verarbeite ich die Daten, die Sie mir
           dabei mitteilen (zum Beispiel Name, Kontaktdaten und Inhalt der Anfrage), um Ihre Anfrage zu
-          bearbeiten. E-Mails werden über Proton Mail der Proton AG, Schweiz, verarbeitet. Für die Schweiz hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt (Art. 45 DSGVO).
+          bearbeiten. E-Mails werden über Proton Mail der Proton AG, Schweiz, verarbeitet. Für die Schweiz hat die
+          EU-Kommission ein angemessenes Datenschutzniveau festgestellt (Art. 45 DSGVO).
         </p>
         <p className="m-0">
           Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage mit einem Vertrag oder
