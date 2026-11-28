@@ -108,7 +108,7 @@ export const Homepage = (): React.JSX.Element => {
                       <ProjectIcon src={favicon} title={project.title} size={18} />
                     </span>
                     <span className="flex min-w-0 flex-col gap-1 lg:contents">
-                      <span className="truncate text-[14px] leading-[1.25] md:text-[15px] md:leading-[1.3]">
+                      <span className="text-[14px] leading-[1.25] md:text-[15px] md:leading-[1.3] lg:truncate">
                         {project.title}
                       </span>
                       <span className="text-[12px] leading-[1.35] text-fg-muted md:text-[13px] md:leading-[1.3] lg:truncate">
