@@ -60,8 +60,6 @@ jobs:
           pull: true
           cache-from: type=gha,scope=portfolio-image
           cache-to: type=gha,scope=portfolio-image,mode=max
-          build-args: |
-            GIT_SHA=${{ github.sha }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
