@@ -101,7 +101,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
           </p>
           <div>
             <div className="mb-4 flex h-[18px] items-center gap-[9px] md:mb-[22px] md:gap-2.5">
-              <ProjectIcon src={favicon} title={project.title} size={18} />
+              <ProjectIcon faviconUrl={favicon} title={project.title} />
               <span className="font-mono text-[10px] leading-none tracking-[0.06em] text-fg-faint md:text-[11px]">
                 {getProjectMonthShort(project.date)}
               </span>
@@ -177,7 +177,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
                     className="row-link grid grid-cols-[16px_minmax(0,1fr)] items-start gap-3 border-b border-line px-1 py-[13px] md:grid-cols-[18px_200px_minmax(0,1fr)] md:items-center md:gap-[18px] md:py-[15px] md:pr-[14px] md:pl-3"
                   >
                     <span className="mt-0.5 md:mt-0">
-                      <ProjectIcon src={getFaviconUrl(getProjectSiteUrl(entry.links))} title={entry.title} size={18} />
+                      <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(entry.links))} title={entry.title} />
                     </span>
                     <span className="flex min-w-0 flex-col gap-1 md:contents">
                       <span className="text-[14px] leading-[1.25] md:text-[15px]">{entry.title}</span>

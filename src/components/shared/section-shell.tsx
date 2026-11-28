@@ -5,11 +5,6 @@ type SectionShellProps = {
   children: React.ReactNode;
   className?: string;
   id?: string;
-  /**
-   * Sections fade up on scroll. About opts out deliberately — its one paragraph
-   * sits high enough on the page that revealing it just delayed the first thing
-   * a visitor reads.
-   */
   reveal?: boolean;
   labelAs?: "h2" | "p";
 };

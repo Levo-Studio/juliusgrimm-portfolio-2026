@@ -1,4 +1,4 @@
-import { LegalSection } from "@/app/datenschutz/legal-section";
+import { LegalSection } from "@/components/legal/legal-section";
 
 export const AuditStatus = (): React.JSX.Element => (
   <LegalSection label="Status" heading="Stand der Vereinbarkeit">

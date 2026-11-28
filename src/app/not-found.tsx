@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/sections/site-header";
+import { MinimalFooter } from "@/components/sections/minimal-footer";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 
 export const metadata: Metadata = {
@@ -11,7 +12,6 @@ export const metadata: Metadata = {
   }
 };
 
-/** Somewhere useful to go, in the same row treatment the rest of the site uses. */
 const DESTINATIONS = [
   { label: "Projects", note: "A collection of overengineered ideas.", href: "/#projects" },
   { label: "About", note: "Who is behind all of this.", href: "/#about" },
@@ -52,9 +52,7 @@ export default function NotFound(): React.JSX.Element {
         </div>
       </main>
 
-      <footer className="border-t border-line px-[22px] py-[18px] font-mono text-[10px] leading-[1.7] text-fg-faint md:px-14 md:py-[22px] md:text-[11px] md:leading-[1.6]">
-        © {new Date().getFullYear()} Julius Grimm · Made with ❤️ and 47 open tabs.
-      </footer>
+      <MinimalFooter />
     </div>
   );
 }

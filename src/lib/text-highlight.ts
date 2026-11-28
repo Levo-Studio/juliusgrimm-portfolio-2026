@@ -1,9 +1,4 @@
-/**
- * Deterministic word highlighting: same word in the same position always gets
- * the same verdict, so the "random" accent pattern is stable across renders
- * and server/client hydration without hardcoding which words to highlight.
- */
-const hashWord = (word: string, index: number): number => {
+const deterministicHash = (word: string, index: number): number => {
   const seed = `${word}:${index}`;
   let hash = 0;
   for (let i = 0; i < seed.length; i++) {
@@ -16,8 +11,7 @@ const MIN_WORD_LENGTH = 3;
 const MAX_RUN_LENGTH = 3;
 const RUN_CONTINUE_RATE = 4;
 
-/** Filler words carry no meaning on their own — skip them so highlights land on content words. */
-const STOPWORDS = new Set([
+const FILLER_WORDS_NEVER_HIGHLIGHTED = new Set([
   "the", "and", "for", "with", "that", "this", "from", "into", "onto", "than",
   "then", "when", "where", "while", "just", "like", "over", "under", "your",
   "you", "are", "was", "were", "been", "being", "have", "has", "had", "not",
@@ -29,8 +23,10 @@ const STOPWORDS = new Set([
 
 const cleanWord = (word: string): string => word.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
 
-/** A denser divisor for shorter copy too — a two-line case study shouldn't stay bare. */
-const baseRateFor = (totalWords: number): number => {
+const isContentWord = (clean: string): boolean =>
+  clean.length >= MIN_WORD_LENGTH && !FILLER_WORDS_NEVER_HIGHLIGHTED.has(clean);
+
+const highlightOneInEvery = (totalWords: number): number => {
   if (totalWords > 120) return 5;
   if (totalWords > 60) return 6;
   return 7;
@@ -39,8 +35,7 @@ const baseRateFor = (totalWords: number): number => {
 const STARTS_QUOTE = /^["“]/;
 const ENDS_QUOTE = /["”][,.;:!?]*$/;
 
-/** Anything inside "quotes" always highlights in full, regardless of the random pass. */
-const markQuotedRuns = (words: string[], highlighted: boolean[]): void => {
+const highlightQuotedPhrasesInFull = (words: string[], highlighted: boolean[]): void => {
   let inQuote = false;
 
   words.forEach((word, index) => {
@@ -56,27 +51,26 @@ const markQuotedRuns = (words: string[], highlighted: boolean[]): void => {
   });
 };
 
-/** Returns one boolean per word, occasionally chaining a hit into a short run of neighbors. */
-export const highlightWords = (words: string[]): boolean[] => {
-  const rate = baseRateFor(words.length);
-  const highlighted = words.map((word, index) => {
-    const clean = cleanWord(word);
-    if (clean.length < MIN_WORD_LENGTH || STOPWORDS.has(clean)) return false;
-    return hashWord(clean, index) % rate === 0;
-  });
-
+const extendHitsIntoShortRuns = (words: string[], highlighted: boolean[]): void => {
   for (let index = 0; index < words.length; index++) {
     if (!highlighted[index]) continue;
     for (let next = index + 1; next < Math.min(words.length, index + MAX_RUN_LENGTH); next++) {
       const clean = cleanWord(words[next]);
-      if (clean.length < MIN_WORD_LENGTH || STOPWORDS.has(clean) || hashWord(clean, next) % RUN_CONTINUE_RATE !== 0) {
-        break;
-      }
+      if (!isContentWord(clean) || deterministicHash(clean, next) % RUN_CONTINUE_RATE !== 0) break;
       highlighted[next] = true;
     }
   }
+};
 
-  markQuotedRuns(words, highlighted);
+export const highlightWords = (words: string[]): boolean[] => {
+  const oneInEvery = highlightOneInEvery(words.length);
+  const highlighted = words.map((word, index) => {
+    const clean = cleanWord(word);
+    return isContentWord(clean) && deterministicHash(clean, index) % oneInEvery === 0;
+  });
+
+  extendHitsIntoShortRuns(words, highlighted);
+  highlightQuotedPhrasesInFull(words, highlighted);
 
   return highlighted;
 };

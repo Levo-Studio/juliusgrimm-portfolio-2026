@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { buildContentSecurityPolicy, createNonce, staticSecurityHeaders } from "@/lib/security-headers";
+import {
+  buildContentSecurityPolicy,
+  createNonce,
+  CSP_NONCE_REQUEST_HEADER,
+  staticSecurityHeaders
+} from "@/lib/security-headers";
 
 export const proxy = (request: NextRequest): NextResponse => {
   const mode = { isDev: process.env.NODE_ENV === "development", isProd: process.env.NODE_ENV === "production" };
@@ -7,7 +12,7 @@ export const proxy = (request: NextRequest): NextResponse => {
   const csp = buildContentSecurityPolicy(nonce, mode);
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set(CSP_NONCE_REQUEST_HEADER, nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { JsonLd, serializeJsonLd } from "@/components/shared/json-ld";
+import { JsonLd, serializeJsonLdForInlineScript } from "@/components/shared/json-ld";
 
 const hostile = {
   "@context": "https://schema.org",
@@ -23,7 +23,7 @@ describe("JsonLd", () => {
   });
 
   it("escapes <, >, &, U+2028 and U+2029 as JSON unicode escapes and nothing else", () => {
-    const serialized = serializeJsonLd(hostile);
+    const serialized = serializeJsonLdForInlineScript(hostile);
     expect(serialized).not.toMatch(/[<>&\u2028\u2029]/);
     expect(serialized).toContain("Case study\\u003c/script\\u003e");
     expect(serialized).toContain("line\\u2028paragraph\\u2029end");
@@ -32,6 +32,6 @@ describe("JsonLd", () => {
 
   it("leaves ordinary data byte-identical to JSON.stringify", () => {
     const plain = { "@type": "Person", name: "Julius Grimm", url: "https://juliusgrimm.dev", sameAs: ["https://github.com/x"] };
-    expect(serializeJsonLd(plain)).toBe(JSON.stringify(plain));
+    expect(serializeJsonLdForInlineScript(plain)).toBe(JSON.stringify(plain));
   });
 });

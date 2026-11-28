@@ -1,9 +1,10 @@
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { formatContentErrors, readContent } from "@/server/content/collect";
-import { FAVICON_DIRECTORY } from "@/server/favicons";
+import { FAVICON_DIRECTORY, hostnameOfFaviconFile, listFaviconFiles } from "@/server/favicons";
 import { declaredIconHref, hostnameOf } from "@/lib/favicon-parse";
 import { getProjectSiteUrl } from "@/lib/project-icon";
+import { isHttpsUrl } from "@/server/content/parse";
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_PAGE_BYTES = 2 * 1024 * 1024;
@@ -68,8 +69,6 @@ const download = async (url: string, limit: number, accept: string): Promise<Dow
   return { bytes: await readCapped(response, limit), finalUrl: response.url || url };
 };
 
-const isHttpsUrl = (value: string): boolean => new URL(value).protocol === "https:";
-
 const iconCandidates = async (site: Site): Promise<string[]> => {
   const fallback = new URL("/favicon.ico", site.url).toString();
   try {
@@ -101,22 +100,18 @@ const fetchIcon = async (site: Site): Promise<Icon | null> => {
   return null;
 };
 
-const hostnameOfFile = (file: string): string => file.slice(0, file.lastIndexOf("."));
-
-const existingFiles = (directory: string): string[] => readdirSync(directory).filter((file) => file.includes("."));
-
 const writeIcon = (directory: string, hostname: string, icon: Icon): string => {
   const file = `${hostname}.${icon.extension}`;
-  for (const existing of existingFiles(directory)) {
-    if (hostnameOfFile(existing) === hostname && existing !== file) rmSync(path.join(directory, existing));
+  for (const existing of listFaviconFiles(directory)) {
+    if (hostnameOfFaviconFile(existing) === hostname && existing !== file) rmSync(path.join(directory, existing));
   }
   writeFileSync(path.join(directory, file), icon.bytes);
   return file;
 };
 
 const removeUnusedIcons = (directory: string, hostnames: Set<string>): void => {
-  for (const file of existingFiles(directory)) {
-    if (hostnames.has(hostnameOfFile(file))) continue;
+  for (const file of listFaviconFiles(directory)) {
+    if (hostnames.has(hostnameOfFaviconFile(file))) continue;
     rmSync(path.join(directory, file));
     console.log(`removed ${file}, no visible project links to it`);
   }

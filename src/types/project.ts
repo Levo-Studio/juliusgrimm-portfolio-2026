@@ -1,11 +1,11 @@
-export type ColorCategory = "green" | "orange" | "red" | "blue";
+type ColorCategory = "green" | "orange" | "red" | "blue";
 
 export type ProjectLink = {
   label: string;
   url: string;
 };
 
-export type InlineSegment = {
+type InlineSegment = {
   text: string;
   href: string | null;
 };

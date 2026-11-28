@@ -59,9 +59,6 @@
 
 * {
   border-color: var(--line);
-  /* Swapping data-theme flips every color custom property at once; this crossfades
-     the swap instead of letting it snap. More specific transitions elsewhere win
-     over this since a class selector beats the universal one. */
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
 }
 
@@ -91,12 +88,6 @@ body {
   color: var(--fg);
 }
 
-/* ── Scroll reveal ─────────────────────────────────────────────────────────
-   Sections start hidden only once JS has confirmed it will run (the .reveal-ready
-   class is set by the no-flash script), so with JS disabled everything is
-   simply visible instead of stuck at opacity 0.
-   ────────────────────────────────────────────────────────────────────────── */
-
 .reveal-ready [data-reveal]:not([data-shown]) {
   opacity: 0;
   transform: translateY(14px);
@@ -121,8 +112,6 @@ body {
   transform: none;
 }
 
-/* Rows animate in on a stagger, then hand `transition` back to the hover rule
-   below so the hover shift stays smooth instead of inheriting the reveal timing. */
 [data-row] {
   transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s ease,
     color 0.25s ease, border-color 0.25s ease;
@@ -132,11 +121,6 @@ body {
   opacity: 1;
   transform: none;
 }
-
-/* ── Row hover ─────────────────────────────────────────────────────────────
-   Tint + 4px shift + accent edge, all on one timing function so the three
-   never read as separate animations.
-   ────────────────────────────────────────────────────────────────────────── */
 
 .row-link {
   border-left: 1px solid transparent;
@@ -156,8 +140,6 @@ body {
   outline-offset: -2px;
 }
 
-/* Marks the row you just came back from a case study to — a plain tint fade,
-   no border, so it reads as a soft highlight rather than a hover state. */
 .row-flash {
   animation: row-flash 4s ease-in-out;
 }

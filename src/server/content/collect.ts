@@ -3,8 +3,8 @@ import path from "node:path";
 import type { Project, StackGroup } from "../../types/project";
 import { ContentError, parseProjectFile, parseStackFile } from "./parse";
 
-export const PROJECTS_DIRECTORY = path.join("content", "projects");
-export const STACK_FILE = path.join("content", "stack.yml");
+const PROJECTS_DIRECTORY = path.join("content", "projects");
+const STACK_FILE = path.join("content", "stack.yml");
 
 export type ContentSnapshot = {
   projects: Project[];
@@ -12,7 +12,7 @@ export type ContentSnapshot = {
   errors: ContentError[];
 };
 
-export const compareProjects = (a: Project, b: Project): number => {
+const compareProjects = (a: Project, b: Project): number => {
   if (a.date !== b.date) return a.date < b.date ? -1 : 1;
   if (a.slug === b.slug) return 0;
   return a.slug < b.slug ? -1 : 1;

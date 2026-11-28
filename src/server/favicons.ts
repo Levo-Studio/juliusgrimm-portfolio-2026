@@ -6,12 +6,15 @@ export const FAVICON_DIRECTORY = path.join("public", "favicons");
 
 let cached: Map<string, string> | null = null;
 
-const stripExtension = (file: string): string => file.slice(0, file.lastIndexOf("."));
+export const hostnameOfFaviconFile = (file: string): string => file.slice(0, file.lastIndexOf("."));
+
+export const listFaviconFiles = (directory: string): string[] =>
+  readdirSync(directory).filter((file) => file.includes("."));
 
 const readFaviconFiles = (): Map<string, string> => {
   try {
-    const files = readdirSync(path.join(process.cwd(), FAVICON_DIRECTORY)).filter((file) => file.includes("."));
-    return new Map(files.map((file) => [stripExtension(file), file]));
+    const files = listFaviconFiles(path.join(process.cwd(), FAVICON_DIRECTORY));
+    return new Map(files.map((file) => [hostnameOfFaviconFile(file), file]));
   } catch {
     return new Map();
   }

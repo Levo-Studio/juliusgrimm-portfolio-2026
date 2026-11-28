@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { SCROLL_TARGET_STORAGE_KEY, SKIP_ENTRANCE_STORAGE_KEY } from "@/components/sections/scroll-to-hash";
+import { prepareReturnToRow } from "@/components/sections/scroll-to-hash";
 
 const NAV = [
   { label: "About", href: "#about" },
@@ -14,14 +14,26 @@ const NAV = [
   { label: "Levo Studio", href: "#levo-studio" }
 ];
 
-type SiteHeaderProps = {
-  /** Case-study pages swap the nav for a single way back. */
-  back?: { label: string; href: string };
+type BackLink = { label: string; href: string };
+
+type SiteHeaderProps = { back?: BackLink };
+
+const splitHash = (href: string): { path: string; hash: string | undefined } => {
+  const hashStart = href.indexOf("#");
+  if (hashStart === -1) return { path: href, hash: undefined };
+  return { path: href.slice(0, hashStart) || "/", hash: href.slice(hashStart) };
 };
 
 export const SiteHeader = ({ back }: SiteHeaderProps): React.JSX.Element => {
   const router = useRouter();
-  const backHash = back?.href.includes("#") ? back.href.slice(back.href.indexOf("#")) : undefined;
+  const backTarget = back ? splitHash(back.href) : undefined;
+
+  const navigateBackWithoutNativeHashScroll = (event: React.MouseEvent<HTMLAnchorElement>): void => {
+    if (!backTarget?.hash) return;
+    event.preventDefault();
+    prepareReturnToRow(backTarget.hash);
+    router.push(backTarget.path);
+  };
 
   return (
     <header className="flex items-center justify-between px-[22px] py-4 md:px-14 md:py-[22px]">
@@ -32,19 +44,7 @@ export const SiteHeader = ({ back }: SiteHeaderProps): React.JSX.Element => {
       {back ? (
         <Link
           href={back.href}
-          // Navigating straight to the hash makes the browser scroll there
-          // itself, smoothly, before ScrollToHash's effect ever gets a turn to
-          // make it instant — so this skips the native hash-scroll entirely by
-          // routing to the plain path and handing the target off through
-          // sessionStorage instead. Ordinary anchor nav (About, Projects, ...)
-          // is untouched and keeps the smooth scroll.
-          onClick={(event) => {
-            if (!backHash) return;
-            event.preventDefault();
-            sessionStorage.setItem(SCROLL_TARGET_STORAGE_KEY, backHash);
-            sessionStorage.setItem(SKIP_ENTRANCE_STORAGE_KEY, "1");
-            router.push(back.href.slice(0, back.href.indexOf("#")) || "/");
-          }}
+          onClick={navigateBackWithoutNativeHashScroll}
           className="text-[12px] text-fg-muted transition-colors hover:text-fg"
         >
           {back.label}
