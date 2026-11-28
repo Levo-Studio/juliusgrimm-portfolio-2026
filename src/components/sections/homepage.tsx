@@ -105,7 +105,7 @@ export const Homepage = (): React.JSX.Element => {
                     className="row-link grid grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-3 border-b border-line px-1 py-[13px] md:py-[15px] md:pr-[14px] md:pl-3 lg:grid-cols-[18px_250px_minmax(0,1fr)_78px] lg:items-center lg:gap-[18px]"
                   >
                     <span className="mt-0.5 lg:mt-0">
-                      <ProjectIcon src={favicon} title={project.title} size={18} />
+                      <ProjectIcon faviconUrl={favicon} title={project.title} />
                     </span>
                     <span className="flex min-w-0 flex-col gap-1 lg:contents">
                       <span className="text-[14px] leading-[1.25] md:text-[15px] md:leading-[1.3]">
