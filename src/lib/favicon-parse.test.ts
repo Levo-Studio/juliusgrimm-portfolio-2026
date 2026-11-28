@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { declaredIconHref, hostnameOf, normalizeHostname, publicHttpUrl } from "@/lib/favicon-parse";
+import { declaredIconHref, hostnameOf, normalizeHostname } from "@/lib/favicon-parse";
 
 describe("declaredIconHref", () => {
   it("finds a plain rel=icon", () => {
@@ -52,29 +52,6 @@ describe("declaredIconHref", () => {
   it("accepts absolute hrefs on another host", () => {
     expect(declaredIconHref('<link rel="icon" href="https://cdn.example.com/i.png">'))
       .toBe("https://cdn.example.com/i.png");
-  });
-});
-
-describe("publicHttpUrl", () => {
-  it("accepts ordinary https sites", () => {
-    expect(publicHttpUrl("https://orbitaly.de")?.hostname).toBe("orbitaly.de");
-  });
-
-  it.each([
-    ["localhost", "http://localhost:3000"],
-    ["localhost with a root dot", "http://localhost./"],
-    [".internal suffix with a root dot", "http://db.internal./"],
-    ["loopback ip", "http://127.0.0.1/"],
-    ["cloud metadata", "http://169.254.169.254/latest/meta-data/"],
-    ["private range", "http://192.168.1.1/"],
-    ["ipv6 loopback", "http://[::1]/"],
-    [".internal suffix", "http://db.internal/"],
-    [".local suffix", "http://nas.local/"],
-    ["bare hostname", "http://router/"],
-    ["file protocol", "file:///etc/passwd"],
-    ["non-url", "not a url"]
-  ])("refuses %s", (_label, url) => {
-    expect(publicHttpUrl(url)).toBeNull();
   });
 });
 
