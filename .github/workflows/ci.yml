@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
 
 permissions: {}
 
@@ -46,7 +47,7 @@ jobs:
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
-              content/*|docs/*|LICENSE) ;;
+              content/projects/*.md|content/stack.yml|docs/*.md|LICENSE) ;;
               */*) code=true ;;
               *.md) ;;
               *) code=true ;;
@@ -220,7 +221,7 @@ jobs:
   docker:
     name: Docker image build
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -245,7 +246,7 @@ jobs:
           pull: true
 
   ci-passed:
-    name: CI passed
+    name: ci-passed
     needs: [changes, content, checks, audit, dependency-review, e2e, docker]
     if: always()
     runs-on: ubuntu-latest
@@ -264,3 +265,122 @@ jobs:
             exit 1
           fi
           echo "all required jobs succeeded or were skipped"
+
+  deploy:
+    name: Deploy to Scaleway
+    needs: ci-passed
+    if: ${{ !cancelled() && needs.ci-passed.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      SCW_REGISTRY: rg.nl-ams.scw.cloud
+      SCW_IMAGE_NAME: levo-studio/juliusgrimm-portfolio-2026
+      SCW_REGION: nl-ams
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to Scaleway Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.SCW_REGISTRY }}
+          username: nologin
+          password: ${{ secrets.SCW_SECRET_KEY }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: |
+            ${{ env.SCW_REGISTRY }}/${{ env.SCW_IMAGE_NAME }}
+          tags: |
+            type=raw,value=build-${{ github.run_number }}
+            type=sha,prefix={{branch}}-,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          DOCKER_BUILD_SUMMARY: false
+          DOCKER_BUILD_RECORD_UPLOAD: false
+          DOCKER_BUILD_CHECKS_ANNOTATIONS: false
+        with:
+          context: .
+          push: true
+          pull: true
+          cache-from: type=gha,scope=portfolio-image
+          cache-to: type=gha,scope=portfolio-image,mode=max
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Verify pushed image digest
+        env:
+          IMAGE: ${{ env.SCW_REGISTRY }}/${{ env.SCW_IMAGE_NAME }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          BUILD_TAG: build-${{ github.run_number }}
+          CHECK_LATEST: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          set -euo pipefail
+          resolve() {
+            docker buildx imagetools inspect "$1" | awk '/^Digest:/ { print $2; exit }'
+          }
+
+          docker buildx imagetools inspect "${IMAGE}@${DIGEST}" >/dev/null
+          echo "pushed image digest is available: ${IMAGE}@${DIGEST}"
+
+          TAGS="$BUILD_TAG"
+          if [ "$CHECK_LATEST" = "true" ]; then
+            TAGS="$TAGS latest"
+          fi
+
+          for TAG in $TAGS; do
+            RESOLVED="$(resolve "${IMAGE}:${TAG}")"
+            if [ "$RESOLVED" != "$DIGEST" ]; then
+              echo "${TAG} points to ${RESOLVED}, expected ${DIGEST}"
+              exit 1
+            fi
+            echo "${TAG} points to ${DIGEST}"
+          done
+
+      - name: Deploy to Scaleway Serverless Containers
+        if: ${{ vars.SCW_CONTAINER_ID != '' }}
+        env:
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          SCW_CONTAINER_ID: ${{ vars.SCW_CONTAINER_ID }}
+          NEW_IMAGE: ${{ env.SCW_REGISTRY }}/${{ env.SCW_IMAGE_NAME }}:build-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          API="https://api.scaleway.com/containers/v1/regions/${SCW_REGION}/containers/${SCW_CONTAINER_ID}"
+
+          echo "Updating container to ${NEW_IMAGE} ..."
+          curl --fail-with-body --silent --show-error -X PATCH "$API" \
+            -H "X-Auth-Token: ${SCW_SECRET_KEY}" -H "Content-Type: application/json" \
+            -d "{\"image\": \"${NEW_IMAGE}\"}" >/dev/null
+
+          sleep 10
+          for _ in $(seq 1 60); do
+            BODY="$(curl --fail --silent --show-error "$API" -H "X-Auth-Token: ${SCW_SECRET_KEY}")"
+            STATUS="$(echo "$BODY" | jq -r '.status')"
+            IMAGE="$(echo "$BODY" | jq -r '.image')"
+            echo "status: ${STATUS}"
+            if [ "$STATUS" = "ready" ] && [ "$IMAGE" = "$NEW_IMAGE" ]; then
+              echo "Deployment completed: ${IMAGE}"; exit 0
+            fi
+            if [ "$STATUS" = "error" ]; then
+              echo "Deployment failed – see Scaleway console logs."; exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for deployment."; exit 1

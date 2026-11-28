@@ -31,7 +31,7 @@ Every pull request runs these in CI. A pull request that only changes content or
 
 ## Deploy
 
-Every merge to `main` builds a Docker image with GitHub Actions and deploys it to Scaleway Serverless Containers (nl-ams).
+Every merge to `main` runs the full CI. When it passes, GitHub Actions builds a Docker image and deploys it to Scaleway Serverless Containers (nl-ams).
 
 ## Security
 
