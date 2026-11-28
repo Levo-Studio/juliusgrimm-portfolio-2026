@@ -116,7 +116,12 @@ export default function ImpressumPage(): React.JSX.Element {
           <SectionShell label="EU ODR">
             <p lang="de" className="m-0 text-[15px] leading-[1.68] text-fg-body text-pretty md:text-[16px]">
               Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:{" "}
-              <Link href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noreferrer" className={legalLinkClass}>
+              <Link
+                href="https://ec.europa.eu/consumers/odr/"
+                target="_blank"
+                rel="noreferrer"
+                className={`${legalLinkClass} wrap-anywhere`}
+              >
                 https://ec.europa.eu/consumers/odr/
                 <NewTabHint locale="de" />
               </Link>
