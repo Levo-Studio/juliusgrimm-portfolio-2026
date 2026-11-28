@@ -3,9 +3,10 @@ import Script from "next/script";
 import { headers } from "next/headers";
 import "./globals.css";
 import { geistSans, geistMono } from "@/lib/fonts";
-import { ThemeScript } from "@/components/shared/theme-script";
+import { PrePaintScript } from "@/components/shared/pre-paint-script";
 import { SkipLink } from "@/components/shared/skip-link";
 import { ANALYTICS_SCRIPT_SRC, ANALYTICS_WEBSITE_ID } from "@/lib/analytics";
+import { CSP_NONCE_REQUEST_HEADER } from "@/lib/security-headers";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://juliusgrimm.dev"),
@@ -68,13 +69,12 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>): Promise<React.JSX.Element> {
-  // Set per request by src/proxy.ts; the CSP only lets scripts carrying it run.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const cspNonce = (await headers()).get(CSP_NONCE_REQUEST_HEADER) ?? undefined;
 
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
-        <ThemeScript nonce={nonce} />
+        <PrePaintScript cspNonce={cspNonce} />
       </head>
       <body>
         <SkipLink />
@@ -83,7 +83,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           src={ANALYTICS_SCRIPT_SRC}
           data-website-id={ANALYTICS_WEBSITE_ID}
           strategy="afterInteractive"
-          nonce={nonce}
+          nonce={cspNonce}
         />
       </body>
     </html>

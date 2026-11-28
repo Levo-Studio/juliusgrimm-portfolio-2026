@@ -4,6 +4,8 @@ export type SecurityMode = { isDev: boolean; isProd: boolean };
 
 const CONNECT_ORIGINS = [ANALYTICS_ORIGIN];
 
+export const CSP_NONCE_REQUEST_HEADER = "x-nonce";
+
 export const createNonce = (): string => Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64");
 
 export const buildContentSecurityPolicy = (nonce: string, { isDev, isProd }: SecurityMode): string =>
