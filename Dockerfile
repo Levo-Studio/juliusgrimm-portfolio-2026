@@ -1,13 +1,9 @@
-# Node 26 LTS on Alpine, pinned to the multi-arch index digest so every build starts from
-# the same base image. Dependabot (docker ecosystem) bumps tag and digest together.
 FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
 RUN corepack enable
-# Install exactly the pnpm version from package.json's "packageManager" field, so the
-# image and local development cannot drift apart. package.json is bind-mounted, not copied.
 RUN --mount=type=bind,source=package.json,target=/tmp/package.json \
     corepack install --global "$(node -p "require('/tmp/package.json').packageManager")"
 
@@ -18,8 +14,6 @@ RUN pnpm install --frozen-lockfile
 
 FROM base AS builder
 WORKDIR /app
-ARG DATABASE_URL=postgresql://build:build@localhost:5432/build
-ENV DATABASE_URL=$DATABASE_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build
@@ -36,6 +30,7 @@ RUN addgroup -S nextjs && adduser -S nextjs -G nextjs
 
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
+COPY --from=builder /app/content ./content
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/next.config.ts ./next.config.ts
