@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { highlightWords } from "@/lib/text-highlight";
+import { NewTabHint } from "@/components/shared/new-tab-hint";
 import { paragraphLayout, type ParagraphCluster, type ParagraphRun } from "@/lib/paragraph-words";
 import type { Paragraph } from "@/types/project";
 
@@ -24,15 +25,23 @@ const useWordEntrance = (): React.RefObject<HTMLParagraphElement | null> => {
       return;
     }
 
+    let entrance: gsap.core.Tween | undefined;
     const ctx = gsap.context(() => {
-      gsap.fromTo(
+      entrance = gsap.fromTo(
         wordEls,
         { opacity: 0, y: 6 },
         { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.012, delay: 0.1 }
       );
     }, scope);
+    const finishEntrance = (): void => {
+      entrance?.progress(1);
+    };
+    scope.addEventListener("focusin", finishEntrance);
 
-    return () => ctx.revert();
+    return () => {
+      scope.removeEventListener("focusin", finishEntrance);
+      ctx.revert();
+    };
   }, []);
 
   return ref;
@@ -58,6 +67,7 @@ const Run = ({ run, highlighted }: { run: ParagraphRun; highlighted: boolean[] }
   run.href ? (
     <a href={run.href} target="_blank" rel="noreferrer" className={LINK_CLASS}>
       <RunWords run={run} highlighted={highlighted} />
+      <NewTabHint />
     </a>
   ) : (
     <RunWords run={run} highlighted={highlighted} />

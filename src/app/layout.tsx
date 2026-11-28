@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { geistSans, geistMono } from "@/lib/fonts";
 import { ThemeScript } from "@/components/shared/theme-script";
+import { SkipLink } from "@/components/shared/skip-link";
 import { ANALYTICS_SCRIPT_SRC, ANALYTICS_WEBSITE_ID } from "@/lib/analytics";
 
 export const metadata: Metadata = {
@@ -76,6 +77,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ThemeScript nonce={nonce} />
       </head>
       <body>
+        <SkipLink />
         {children}
         <Script
           src={ANALYTICS_SCRIPT_SRC}
