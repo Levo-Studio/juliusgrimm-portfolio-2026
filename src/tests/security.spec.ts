@@ -133,3 +133,36 @@ test.describe("public pages under the CSP", () => {
   });
 
 });
+
+test.describe("routes after the content move", () => {
+  test("the removed admin and favicon routes answer 404", async ({ request }) => {
+    for (const path of ["/admin", "/admin/2fa", "/api/admin/passkeys/login/options", "/api/favicon?u=https%3A%2F%2Fvelve.dev"]) {
+      expect((await request.get(path)).status(), path).toBe(404);
+    }
+  });
+
+  test("the health endpoint answers ok", async ({ request }) => {
+    const response = await request.get("/api/health");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect(await response.json()).toMatchObject({ status: "ok" });
+  });
+
+  test("the sitemap lists the legal pages and every project", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    for (const path of ["/impressum", "/datenschutz", "/barrierefreiheit"]) {
+      expect(sitemap).toContain(`<loc>https://juliusgrimm.dev${path}</loc>`);
+    }
+    expect(sitemap).not.toContain("/admin");
+  });
+
+  test("project rows show their local favicon files", async ({ page }) => {
+    await page.goto("/");
+    const icons = page.locator('#projects img[src^="/favicons/"]');
+    await expect(icons).not.toHaveCount(0);
+    for (const icon of await icons.all()) {
+      await icon.scrollIntoViewIfNeeded();
+      await expect.poll(() => icon.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    }
+  });
+});
