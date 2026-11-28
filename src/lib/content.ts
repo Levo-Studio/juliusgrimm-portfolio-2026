@@ -12,14 +12,8 @@ export const contactItems: ContactItem[] = [
     note: "Ancient technology. Surprisingly reliable. Hate typing it out.",
     href: "mailto:me@juliusgrimm.dev"
   },
-  { title: "WhatsApp", value: "+49 176 61028522", note: "Convenient. Mildly concerning.", href: "tel:+4917661028522" },
+  { title: "WhatsApp", value: "+49 176 61028522", note: "Convenient. Mildly concerning.", href: "https://wa.me/4917661028522" },
   { title: "LinkedIn", value: "@julius-gr", note: "Pretending to be professional.", href: "https://linkedin.com/in/julius-gr/" },
-  {
-    title: "Instagram",
-    value: "@JustThatRandomCoder",
-    note: "Building things publicly instead of sleeping.",
-    href: "https://www.instagram.com/justthatrandomcoder"
-  },
   {
     title: "GitHub",
     value: "@justthatrandomcoder",
@@ -46,12 +40,6 @@ export const levoStudioContactItems: ContactItem[] = [
     value: "Levo Studio",
     note: "The professional version of all this.",
     href: "https://www.linkedin.com/company/115850202"
-  },
-  {
-    title: "Instagram",
-    value: "@levo_studio",
-    note: "Behind the scenes of things breaking in production.",
-    href: "https://www.instagram.com/levo_studio/"
   },
   {
     title: "GitHub",

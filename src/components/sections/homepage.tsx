@@ -60,7 +60,7 @@ export const Homepage = (): React.JSX.Element => {
             @JustThatRandomCoder
           </p>
           <h1 className="m-0 max-w-[15ch] text-[34px] font-light leading-[1.14] tracking-[-0.022em] md:text-[54px] md:leading-[1.12] md:tracking-[-0.024em]">
-            Founder on accident. <span className="text-fg-muted">Engineer by design.</span>
+            Founder by accident. <span className="text-fg-muted">Engineer by design.</span>
           </h1>
           <p className="mt-[22px] text-[12px] leading-none text-fg-muted md:mt-[30px] md:text-[13px]">
             Julius Grimm ·{" "}
@@ -79,7 +79,7 @@ export const Homepage = (): React.JSX.Element => {
       <div className="flex flex-col gap-12 px-[22px] pb-10 md:gap-21 md:px-14 md:pb-19">
         <SectionShell id="about" label="About" reveal={false}>
           <AboutText>
-            {"I'm Julius — founder, developer, and *professional overthinker.* I build fast digital products with an *unhealthy attention to detail* and a tendency to *overengineer things* that worked fine before. Everything I build ends up being a *side project,* solving my own problems in ways that cost more effort than doing them by hand, but *that's the catch,* and I'm *down for every one.*"}
+            {"I'm Julius. I build software that *keeps your data where it belongs,* mostly in TypeScript, sometimes in Swift or Rust, all *hosted in Europe.* Most of these projects started as fixes for my own problems and then got *slightly out of hand.*"}
           </AboutText>
         </SectionShell>
 
