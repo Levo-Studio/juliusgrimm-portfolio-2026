@@ -1,7 +1,7 @@
 import { contactEmailHref, whatsAppHref } from "@/lib/contact";
 import { LINE_ICONS, type LineIcon } from "@/lib/line-icons";
 
-export type ProfileLink = { label: string; href: string; icon: LineIcon };
+type ProfileLink = { label: string; href: string; icon: LineIcon };
 
 export const PROFILE_LINKS: ProfileLink[] = [
   { label: "GitHub", href: "https://github.com/justthatrandomcoder", icon: LINE_ICONS.github },
