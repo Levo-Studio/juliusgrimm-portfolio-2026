@@ -49,7 +49,7 @@ afterEach(() => {
 const params = (slug: string): { params: Promise<{ slug: string }> } => ({ params: Promise.resolve({ slug }) });
 
 describe("note page", () => {
-  it("renders the note with one h1, its subheadings, links, date, read time, tags and a way back", async () => {
+  it("renders the note with the date above one h1, its subheadings, links, tags and a way back", async () => {
     const { default: NotePage } = await import("@/app/notes/[slug]/page");
     const document = await renderToDocument(await NotePage(params("first-week")));
 
@@ -60,10 +60,11 @@ describe("note page", () => {
     ]);
     expect(document.querySelector("main time")?.getAttribute("datetime")).toBe("2026-11-02");
     expect(document.querySelector("main time")?.textContent).toBe("02 / 11 / 2026");
-    expect(Array.from(document.querySelectorAll("main article > div:first-child > *"), (node) => node.textContent)).toEqual([
-      "02 / 11 / 2026",
-      "1 min read"
+    expect(Array.from(document.querySelectorAll("main article > p:first-child > :not([aria-hidden])"), (node) => node.textContent)).toEqual([
+      "02 / 11 / 2026"
     ]);
+    expect(document.querySelector("main article > p:first-child + h1")).not.toBeNull();
+    expect(document.querySelector("main")?.textContent).not.toContain("min read");
     expect(document.querySelector("main")?.textContent).toContain("Velve · Scheduling");
     expect(document.querySelector("main")?.textContent).toContain("The scheduler, twice.");
     expect(Array.from(document.querySelectorAll("main li"), (item) => item.textContent)).toEqual(["First: the tick loop.", "Then the clock."]);
@@ -126,9 +127,8 @@ describe("note page", () => {
     const { default: DevNotePage } = await import("@/app/notes/[slug]/page");
     const document = await renderToDocument(await DevNotePage(params("draft-week")));
     expect(document.querySelector("h1")?.textContent).toBe("First week of Velve");
-    expect(Array.from(document.querySelectorAll("main article > div:first-child > *"), (node) => node.textContent)).toEqual([
+    expect(Array.from(document.querySelectorAll("main article > p:first-child > :not([aria-hidden])"), (node) => node.textContent)).toEqual([
       "02 / 11 / 2026",
-      "1 min read",
       "Draft"
     ]);
   });

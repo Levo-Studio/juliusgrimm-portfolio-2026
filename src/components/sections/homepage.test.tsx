@@ -117,7 +117,7 @@ describe("Homepage", () => {
     const firstNote = document.querySelector("#notes article");
     expect(firstNote?.querySelector("h3 a")?.getAttribute("href")).toBe("/notes/newer");
     expect(firstNote?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
-    expect(firstNote?.querySelector("p")?.textContent).toBe("02 / 11 / 2026 · 1 min read");
+    expect(firstNote?.querySelector("p")?.textContent).toBe("02 / 11 / 2026");
     expect(firstNote?.textContent).toContain("Summary of Newer.");
     const readLink = Array.from(firstNote?.querySelectorAll("a") ?? []).at(-1);
     expect(readLink?.getAttribute("href")).toBe("/notes/newer");
@@ -139,6 +139,6 @@ describe("Homepage", () => {
     writeContentFixture(root, { ...BASE_CONTENT, "notes/draft.md": fixtureNote("Draft", "2026-11-02", "draft: true\n") });
     const document = await renderHomepage();
 
-    expect(document.querySelector("#notes article p")?.textContent).toBe("02 / 11 / 2026 · 1 min read · Draft");
+    expect(document.querySelector("#notes article p")?.textContent).toBe("02 / 11 / 2026 · Draft");
   });
 });

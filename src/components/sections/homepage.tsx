@@ -11,7 +11,6 @@ import { getHomepageSections } from "@/server/content";
 import { getFaviconUrl } from "@/server/favicons";
 import { getNoteDateShort, getProjectMonthShort } from "@/lib/project-meta";
 import { getProjectSiteUrl } from "@/lib/project-icon";
-import { readTime } from "@/lib/read-time";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { cn } from "@/lib/utils";
 import type { Note, Project } from "@/types/project";
@@ -93,7 +92,7 @@ const ProjectEntry = ({ project, first }: { project: Project; first: boolean }):
 const NoteEntry = ({ note }: { note: Note }): React.JSX.Element => (
   <article id={`note-${note.slug}`} aria-labelledby={`note-${note.slug}-title`} className="flex flex-col gap-2">
     <p className={cn(META_CLASS, "m-0")}>
-      <time dateTime={note.date}>{getNoteDateShort(note.date)}</time> · {readTime(note.body)}
+      <time dateTime={note.date}>{getNoteDateShort(note.date)}</time>
       {note.draft ? <span className="text-accent"> · Draft</span> : null}
     </p>
     <h3 id={`note-${note.slug}-title`} className="m-0 text-heading">

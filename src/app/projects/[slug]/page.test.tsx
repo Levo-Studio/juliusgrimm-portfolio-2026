@@ -74,8 +74,11 @@ describe("case study page", () => {
     ]);
   });
 
-  it("shows the project icon in the title only for focus projects", async () => {
-    expect((await renderProject("velve-auth")).querySelector("h1 [aria-hidden]")).not.toBeNull();
-    expect((await renderProject("score")).querySelector("h1 [aria-hidden]")).toBeNull();
+  it("puts the date above the title and the project icon next to it only for focus projects", async () => {
+    const focus = await renderProject("velve-auth");
+    expect(focus.querySelector("main p:has(> time) + h1")).not.toBeNull();
+    expect(focus.querySelector("main p:has(> time) > [aria-hidden]")).not.toBeNull();
+    expect(focus.querySelector("h1 [aria-hidden]")).toBeNull();
+    expect((await renderProject("score")).querySelector("main p:has(> time) > [aria-hidden]")).toBeNull();
   });
 });
