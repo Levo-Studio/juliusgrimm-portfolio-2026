@@ -9,7 +9,6 @@ import { ARTICLE_MAIN_CLASS, CONTAINER_CLASS } from "@/components/shared/layout"
 import { getNoteBySlug } from "@/server/content";
 import { articleMetadata } from "@/lib/article-metadata";
 import { getNoteDateShort } from "@/lib/project-meta";
-import { readTime } from "@/lib/read-time";
 import { cn } from "@/lib/utils";
 import type { Note, NoteBlock } from "@/types/project";
 
@@ -23,7 +22,7 @@ const NoteBlockView = ({ block }: { block: NoteBlock }): React.JSX.Element => {
   if (block.kind === "heading") return <h2 className={ARTICLE_SUBHEADING_CLASS}>{block.text}</h2>;
   if (block.kind === "list") {
     return (
-      <ul className="m-0 flex list-disc flex-col gap-2 pl-[22px]">
+      <ul className="m-0 flex list-disc flex-col gap-2 pl-6">
         {block.items.map((item, index) => (
           <li key={index}>
             <InlineText paragraph={item} />
@@ -34,7 +33,7 @@ const NoteBlockView = ({ block }: { block: NoteBlock }): React.JSX.Element => {
   }
   if (block.kind === "code") {
     return (
-      <pre tabIndex={0} className="my-1 overflow-x-auto rounded-[10px] border border-line bg-surface px-4 py-[18px] font-mono text-pre whitespace-pre text-fg-body md:px-5">
+      <pre tabIndex={0} className="overflow-x-auto rounded-[10px] border border-line bg-surface p-4 font-mono text-pre whitespace-pre text-fg-body md:px-5">
         <code>{block.code}</code>
       </pre>
     );
@@ -82,16 +81,20 @@ export default async function NotePage({ params }: Props): Promise<React.JSX.Ele
         meta={
           <>
             <time dateTime={note.date}>{getNoteDateShort(note.date)}</time>
-            <span>{readTime(note.body)}</span>
-            {note.draft ? <span className="text-accent">Draft</span> : null}
+            {note.draft ? (
+              <>
+                <span aria-hidden>·</span>
+                <span className="text-accent">Draft</span>
+              </>
+            ) : null}
           </>
         }
       >
-        <h1 className="m-0 text-title leading-[1.15]">{note.title}</h1>
+        <h1 className="m-0 text-title">{note.title}</h1>
         {note.tags.length > 0 ? (
-          <p className="m-0 mt-4 font-mono text-meta leading-[1.6] text-fg-faint">{note.tags.join(" · ")}</p>
+          <p className="m-0 mt-4 font-mono text-meta text-fg-faint">{note.tags.join(" · ")}</p>
         ) : null}
-        <div className={cn(ARTICLE_BODY_CLASS, "mt-10 gap-[30px] md:mt-12")}>
+        <div className={cn(ARTICLE_BODY_CLASS, "mt-10 md:mt-12")}>
           {note.body.map((block, index) => (
             <NoteBlockView key={index} block={block} />
           ))}

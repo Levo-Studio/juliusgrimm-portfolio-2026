@@ -20,7 +20,9 @@ if (snapshot.errors.length > 0) {
 const visibleProjects = snapshot.projects.filter((project) => project.visible);
 const draftNotes = snapshot.notes.filter((note) => note.draft);
 
-for (const warning of visibleProjects.map(missingFaviconWarning)) {
+const visibleFocusProjects = visibleProjects.filter((project) => project.section === "focus");
+
+for (const warning of visibleFocusProjects.map(missingFaviconWarning)) {
   if (warning) console.warn(`warning: ${warning}`);
 }
 

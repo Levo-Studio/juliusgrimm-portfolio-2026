@@ -88,18 +88,25 @@ test.describe("public pages under the CSP", () => {
     }
   });
 
-  test("the theme toggle works after hydration", async ({ page }) => {
+  test("the theme toggle follows the system until a theme is chosen, then keeps the choice", async ({ page }) => {
     const seen = await watch(page);
+    const light = page.getByRole("button", { name: "Light theme" });
+    const dark = page.getByRole("button", { name: "Dark theme" });
+    await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");
     await expect.poll(() => hydrated(page)).toBe(true);
-    await page.getByRole("button", { name: "Dark theme" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("button", { name: "Light theme" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await page.getByRole("button", { name: "Match system theme" }).click();
+    await expect(page.getByRole("group", { name: "Theme" }).getByRole("button")).toHaveCount(2);
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
+    await expect(dark).toHaveAttribute("aria-pressed", "true");
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(light).toHaveAttribute("aria-pressed", "true");
+    await expect(dark).toHaveAttribute("aria-pressed", "false");
+    await dark.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(dark).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(dark).toHaveAttribute("aria-pressed", "true");
     await expectCleanPage(page, seen);
   });
 

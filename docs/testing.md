@@ -21,9 +21,9 @@ Playwright runs against `http://localhost:3000` (`playwright.config.ts`). The sp
 | Spec | Covers |
 |---|---|
 | `homepage.spec.ts` | homepage sections, Notes section and header link only when published notes exist, working note links, drafts and `_` files never published, 404 links that find their targets |
-| `security.spec.ts` | CSP nonce on every page including case studies and notes, no CSP violations, security headers, project icons, sitemap, removed routes |
+| `security.spec.ts` | CSP nonce on every page including case studies and notes, no CSP violations, security headers, project icons, the two-button theme toggle following the system until a choice is stored, sitemap, removed routes |
 | `legal.spec.ts` | legal pages and their footer links |
-| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every page, case study and note in light and dark mode, desktop and mobile; landmarks, one `h1`, skip link; no sideways scrolling at 320 px, 44 px entry titles; at 320 px a one-row header without section links, dates above entry titles, stack chips and footer phrases on one line |
+| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every page, case study and note in light and dark mode, desktop and mobile; landmarks, one `h1`, skip link; no sideways scrolling at 320 px, homepage entries as single tap targets of at least 44 px; at 320 px a one-row header without section links, entry dates on the title row and titles on the label's left edge, stack chips and footer phrases on one line |
 
 Install the browser once with `pnpm exec playwright install chromium`.
 

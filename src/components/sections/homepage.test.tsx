@@ -64,27 +64,23 @@ describe("Homepage", () => {
     expect(document.querySelector("#project-score time")?.textContent).toBe("08 / 2026");
   });
 
-  it("shows icons and line icon links only for the focus projects", async () => {
+  it("shows project icons only for the focus projects and keeps every entry to one link", async () => {
     writeContentFixture(root, {
       ...BASE_CONTENT,
       "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n").replace(
         "links: []",
-        "links:\n  - label: GitHub\n    url: https://github.com/velve-dev\n  - label: \"@velve/auth on npm\"\n    url: https://www.npmjs.com/package/@velve/auth"
+        "links:\n  - label: GitHub\n    url: https://github.com/velve-dev\n  - label: Velve\n    url: https://velve.dev"
       )
     });
     const document = await renderHomepage();
 
-    const links = Array.from(document.querySelectorAll("#project-velve li a"), (link) => [
-      link.getAttribute("aria-label"),
-      link.getAttribute("href"),
-      link.textContent
+    const entries = Array.from(document.querySelectorAll("#focus article, #projects article"));
+    expect(entries.map((entry) => Array.from(entry.querySelectorAll("a"), (link) => link.getAttribute("href")))).toEqual([
+      ["/projects/velve"],
+      ["/projects/velve-auth"],
+      ["/projects/score"]
     ]);
-    expect(links).toEqual([
-      ["GitHub (opens in a new tab)", "https://github.com/velve-dev", ""],
-      ["@velve/auth on npm (opens in a new tab)", "https://www.npmjs.com/package/@velve/auth", ""]
-    ]);
-    expect(document.querySelectorAll("#focus h3 [aria-hidden]")).toHaveLength(2);
-    expect(document.querySelectorAll("#projects [aria-hidden]")).toHaveLength(0);
+    expect(entries.map((entry) => entry.querySelectorAll("[aria-hidden] > *").length)).toEqual([1, 1, 0]);
   });
 
   it("links the profiles in the intro with accessible names", async () => {
@@ -121,7 +117,7 @@ describe("Homepage", () => {
     const firstNote = document.querySelector("#notes article");
     expect(firstNote?.querySelector("h3 a")?.getAttribute("href")).toBe("/notes/newer");
     expect(firstNote?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
-    expect(firstNote?.querySelector("p")?.textContent).toBe("02 / 11 / 2026 · 1 min read");
+    expect(firstNote?.querySelector("p")?.textContent).toBe("02 / 11 / 2026");
     expect(firstNote?.textContent).toContain("Summary of Newer.");
     const readLink = Array.from(firstNote?.querySelectorAll("a") ?? []).at(-1);
     expect(readLink?.getAttribute("href")).toBe("/notes/newer");
@@ -143,6 +139,6 @@ describe("Homepage", () => {
     writeContentFixture(root, { ...BASE_CONTENT, "notes/draft.md": fixtureNote("Draft", "2026-11-02", "draft: true\n") });
     const document = await renderHomepage();
 
-    expect(document.querySelector("#notes article p")?.textContent).toBe("02 / 11 / 2026 · 1 min read · Draft");
+    expect(document.querySelector("#notes article p")?.textContent).toBe("02 / 11 / 2026 · Draft");
   });
 });

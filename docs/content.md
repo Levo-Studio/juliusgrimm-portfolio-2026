@@ -34,9 +34,9 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 | `subtitle` | yes | One line. |
 | `date` | yes | `YYYY-MM`. The homepage lists projects newest first. |
 | `stack` | yes | Shown as chips under the title of the case study. A chip never wraps inside; on a 320 px phone about 31 characters fit, longer entries are cut off with "…". |
-| `links` | yes | `https` only. Shown as line icons in this order: GitHub for `github.com`, a package for `npmjs.com`, a globe for anything else; the label is the icon's accessible name. The first link that is not GitHub, GitLab or Bitbucket provides the project icon. |
+| `links` | yes | `https` only. Shown on the case study as line icons in this order: GitHub for `github.com`, a package for `npmjs.com`, a globe for anything else; the label is the icon's accessible name. For a focus project, the first link that is not GitHub, GitLab or Bitbucket provides the project icon. |
 | `section` | no | `focus` or `maintained` (default). See [Homepage sections](#homepage-sections). |
-| `lead` | no | `true` makes this focus project the large lead entry. Only allowed with `section: focus`. |
+| `lead` | no | `true` puts this focus project first and names the header's focus link after it. Only allowed with `section: focus`. |
 | `visible` | no | `false` hides the case study from the site. |
 
 Both sections, `## Context` and `## Why I built it`, are required. Any other field fails the check. Inside a paragraph, `**strong**` and `` `inline code` `` work as well as links.
@@ -47,8 +47,10 @@ Both sections, `## Context` and `## Why I built it`, are required. Any other fie
 
 The homepage lists case studies in two groups, both newest first:
 
-- **Focus**: projects with `section: focus`. The one with `lead: true` comes first, large; the others follow it, slightly indented. Focus projects are the only ones that show their project icon, on the homepage and on the case study, and the only homepage entries with link icons. Today that is Velve with Velve Auth under it. Exactly one visible focus project must have `lead: true`, or the check fails.
-- **Projects**: everything with `section: maintained`, as a ruled list without icons: title, month and subtitle. Links, stack and body only appear on the case study.
+- **Focus**: projects with `section: focus`, the one with `lead: true` first. Today that is Velve, then Velve Auth. Exactly one visible focus project must have `lead: true`, or the check fails.
+- **Projects**: everything with `section: maintained`.
+
+Both sections use the same entry: title, month and subtitle, with hairlines between entries, and the whole entry links to the case study. Focus projects also show their 16 px project icon in front of the title, on the homepage and next to the date on the case study; other projects show no icon. Links, stack and body only appear on the case study.
 
 ## Notes
 
@@ -83,7 +85,7 @@ const fencedCode = "is shown as it is, without highlighting";
 | `tags` | no | Shown under the title of the note. |
 | `draft` | no | `true` keeps the note off the live site. Default `false`. |
 
-The body is paragraphs, `##` subheadings, bullet lists (`-` or `*`) and fenced code blocks. Paragraphs and list items may contain `https` links, `mailto:` links to a plain address (`[me@example.com](mailto:me@example.com)`), `**strong**` and `` `inline code` ``. A line that starts with `#` but is no heading, like `#1 lesson`, stays text. Other heading levels, empty subheadings, unclosed code blocks and other fields fail the check. The read time is computed from the word count, 230 words per minute. Published notes appear in the sitemap and carry `BlogPosting` structured data.
+The body is paragraphs, `##` subheadings, bullet lists (`-` or `*`) and fenced code blocks. Paragraphs and list items may contain `https` links, `mailto:` links to a plain address (`[me@example.com](mailto:me@example.com)`), `**strong**` and `` `inline code` ``. A line that starts with `#` but is no heading, like `#1 lesson`, stays text. Other heading levels, empty subheadings, unclosed code blocks and other fields fail the check. Published notes appear in the sitemap and carry `BlogPosting` structured data.
 
 ### Write, preview, publish
 
@@ -95,10 +97,10 @@ The repository is public, so a committed draft can be read on GitHub before it i
 
 ## Icons
 
-Project icons are static files in `public/favicons/`. After adding a project with a new website, run:
+Project icons are static files in `public/favicons/`, one per focus project. After adding a focus project with a new website, run:
 
 ```bash
 pnpm favicons
 ```
 
-Without an icon the project shows its first letter instead.
+It downloads the icon of every visible focus project and removes files no focus project links to. A focus project without an icon file shows its first letter instead; `pnpm content:check` warns about it.

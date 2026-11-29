@@ -75,25 +75,29 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
     <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, ARTICLE_MAIN_CLASS)}>
       <JsonLd data={projectSchema} />
       <BackLink href={`/#project-${project.slug}`} />
-      <ArticleRow meta={<time dateTime={project.date}>{getProjectMonthShort(project.date)}</time>}>
-        <h1 className="m-0 flex items-center gap-4 text-title">
-          {project.section === "focus" ? (
-            <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} size={38} />
-          ) : null}
-          <span>{project.title}</span>
-        </h1>
-        <p className="m-0 mt-6 text-lead leading-[1.5] text-fg-muted">{project.subtitle}</p>
-        {project.links.length > 0 ? <ProjectLinks links={project.links} className="mt-5 mb-3" /> : null}
+      <ArticleRow
+        meta={
+          <>
+            {project.section === "focus" ? (
+              <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} size={16} />
+            ) : null}
+            <time dateTime={project.date}>{getProjectMonthShort(project.date)}</time>
+          </>
+        }
+      >
+        <h1 className="m-0 text-title">{project.title}</h1>
+        <p className="m-0 mt-4 text-body leading-[1.5] text-fg-muted">{project.subtitle}</p>
+        {project.links.length > 0 ? <ProjectLinks links={project.links} className="mt-2" /> : null}
         {project.stack.length > 0 ? (
-          <ul aria-label="Stack" className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
+          <ul aria-label="Stack" className={cn("m-0 flex list-none flex-wrap gap-2 p-0", project.links.length > 0 ? "mt-2" : "mt-5")}>
             {project.stack.map((entry) => (
-              <li key={entry} className="max-w-full truncate rounded-full border border-line px-3 py-1.5 font-mono text-chip text-fg-muted">
+              <li key={entry} className="max-w-full truncate rounded-full border border-line px-3 py-1 font-mono text-small leading-5 text-fg-muted">
                 {entry}
               </li>
             ))}
           </ul>
         ) : null}
-        <div className={cn(ARTICLE_BODY_CLASS, "mt-10 md:mt-14")}>
+        <div className={cn(ARTICLE_BODY_CLASS, "mt-10 md:mt-12")}>
           <h2 className={ARTICLE_SUBHEADING_CLASS}>Context</h2>
           <ParagraphList paragraphs={project.context} />
           <h2 className={ARTICLE_SUBHEADING_CLASS}>Why I built it</h2>

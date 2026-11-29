@@ -103,9 +103,9 @@ export default function DatenschutzPage(): React.JSX.Element {
         </p>
         <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
           <li>
-            <span className={codeClass}>theme</span> (localStorage): Wählen Sie im Kopfbereich ein Farbschema
-            (hell, dunkel oder automatisch), wird diese Auswahl gespeichert, damit sie beim nächsten Aufruf
-            erhalten bleibt. Der Eintrag bleibt bestehen, bis Sie ihn in Ihrem Browser löschen.
+            <span className={codeClass}>theme</span> (localStorage): Ohne eigene Auswahl folgt die Website dem
+            Farbschema Ihres Systems. Wählen Sie im Kopfbereich ein Farbschema (hell oder dunkel), wird diese Auswahl
+            gespeichert, damit sie beim nächsten Aufruf erhalten bleibt. Der Eintrag bleibt bestehen, bis Sie ihn in Ihrem Browser löschen.
           </li>
           <li>
             <span className={codeClass}>scrollToHash:y</span> und <span className={codeClass}>scrollToHash:target</span>{" "}

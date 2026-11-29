@@ -109,17 +109,22 @@ test.describe("narrow screens", () => {
     await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
   });
 
-  test("entry dates sit above their titles", async ({ page }) => {
+  test("entries keep the date on the title row and share the label's left edge", async ({ page }) => {
     await open(page, "/");
-    const gaps = await page.locator("#focus article, #projects article").evaluateAll((entries) =>
-      entries.map((entry) => {
-        const date = entry.querySelector("time")?.getBoundingClientRect();
-        const title = entry.querySelector("h3")?.getBoundingClientRect();
-        return (title?.top ?? 0) - (date?.bottom ?? 0);
+    const entries = await page.locator("#focus article, #projects article").evaluateAll((articles) =>
+      articles.map((article) => {
+        const box = (selector: string): DOMRect => article.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect();
+        const label = article.closest("section")?.querySelector("h2")?.getBoundingClientRect() ?? new DOMRect();
+        const title = article.querySelector("h3 a")?.getBoundingClientRect() ?? new DOMRect();
+        return {
+          dateOnTitleRow: box("time").top < box("h3").bottom && box("time").left > title.right,
+          titleEdge: Math.round(box("h3").left - label.left),
+          subtitleEdge: Math.round(box("p").left - label.left)
+        };
       })
     );
-    expect(gaps.length).toBeGreaterThan(0);
-    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(0);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) expect(entry).toEqual({ dateOnTitleRow: true, titleEdge: 0, subtitleEdge: 0 });
   });
 
   test("stack chips keep their text on one line", async ({ page }) => {
@@ -136,11 +141,22 @@ test.describe("narrow screens", () => {
     expect(phrases).not.toContain(false);
   });
 
-  test("entry titles on the homepage are at least 44 px tall to tap", async ({ page }) => {
+  test("every homepage project entry is one tap target at least 44 px tall", async ({ page }) => {
     await open(page, "/");
-    const heights = await page.locator("main h3 a").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
-    expect(heights.length).toBeGreaterThan(0);
-    for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+    const entries = await page.locator("#focus article, #projects article").all();
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) {
+      await entry.scrollIntoViewIfNeeded();
+      expect((await entry.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      const subtitleHitsTitleLink = await entry.evaluate((article) => {
+        const subtitle = article.querySelector("p")?.getBoundingClientRect();
+        const hit = subtitle ? document.elementFromPoint(subtitle.left + 2, subtitle.top + subtitle.height / 2) : null;
+        return hit?.closest("a") === article.querySelector("h3 a");
+      });
+      expect(subtitleHitsTitleLink).toBe(true);
+    }
+    const noteTitles = await page.locator("#notes h3 a").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
+    for (const height of noteTitles) expect(height).toBeGreaterThanOrEqual(44);
   });
 });
 
