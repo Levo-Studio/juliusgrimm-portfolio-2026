@@ -26,6 +26,21 @@ const focusLeadErrors = (projects: Project[]): ContentError[] => {
   return [new ContentError(PROJECTS_DIRECTORY, [`exactly one visible focus project needs lead: true, ${found}`])];
 };
 
+const referenceErrors = (projects: Project[], notes: Note[]): ContentError[] => {
+  const slugs = new Set(projects.map((project) => project.slug));
+  const unknown = (slug: string | undefined): boolean => slug !== undefined && !slugs.has(slug);
+  const projectErrors = projects
+    .filter((project) => unknown(project.parent))
+    .map((project) => new ContentError(path.join(PROJECTS_DIRECTORY, `${project.slug}.md`), [`parent: no project "${project.parent}"`]));
+  const noteErrors = notes.flatMap((note) => {
+    const missing = note.projects.filter(unknown);
+    return missing.length > 0
+      ? [new ContentError(path.join(NOTES_DIRECTORY, `${note.slug}.md`), missing.map((slug) => `projects: no project "${slug}"`))]
+      : [];
+  });
+  return [...projectErrors, ...noteErrors];
+};
+
 const asContentError = (file: string, error: unknown): ContentError =>
   error instanceof ContentError ? error : new ContentError(file, [(error as Error).message]);
 
@@ -66,6 +81,7 @@ export const readContent = (root: string): ContentSnapshot => {
   const projects = readFolder(root, markdownFiles(root, PROJECTS_DIRECTORY), parseProjectFile, errors);
   errors.push(...focusLeadErrors(projects));
   const notes = readFolder(root, noteFiles(root), parseNoteFile, errors);
+  errors.push(...referenceErrors(projects, notes));
 
   return {
     projects: projects.sort(newestFirstThenBySlug),

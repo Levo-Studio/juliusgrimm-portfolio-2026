@@ -36,6 +36,11 @@ export const getNotes = (): Note[] => content().notes;
 
 export const getNoteBySlug = (slug: string): Note | null => content().notes.find((note) => note.slug === slug) ?? null;
 
+export const getNotesAbout = (slug: string): Note[] => content().notes.filter((note) => note.projects.includes(slug));
+
+export const getParts = (project: Project): Project[] =>
+  content().visibleProjects.filter((candidate) => candidate.parent === project.slug);
+
 type HomepageSections = {
   lead: Project | undefined;
   related: Project[];
@@ -52,4 +57,21 @@ export const getHomepageSections = (): HomepageSections => {
     notes,
     maintained: visibleProjects.filter((project) => project.section === "maintained")
   };
+};
+
+const NEXT_PROJECT_COUNT = 2;
+
+const homepageOrder = (): Project[] => {
+  const { lead, related, maintained } = getHomepageSections();
+  return [...(lead ? [lead] : []), ...related, ...maintained];
+};
+
+export const getNextProjects = (project: Project): Project[] => {
+  if (project.lead) return [];
+  const order = homepageOrder();
+  const index = order.findIndex((candidate) => candidate.slug === project.slug);
+  const following = [...order.slice(index + 1), ...order.slice(0, index)];
+  const parent = following.filter((candidate) => candidate.slug === project.parent);
+  const others = following.filter((candidate) => candidate.slug !== project.parent && candidate.parent !== project.slug);
+  return [...parent, ...others].slice(0, NEXT_PROJECT_COUNT);
 };

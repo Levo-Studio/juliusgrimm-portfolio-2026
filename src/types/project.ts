@@ -17,6 +17,9 @@ export type Project = {
   slug: string;
   title: string;
   subtitle: string;
+  description?: string;
+  status?: string;
+  parent?: string;
   date: string;
   visible: boolean;
   section: ProjectSection;
@@ -25,12 +28,14 @@ export type Project = {
   links: ProjectLink[];
   context: Paragraph[];
   whyBuilt: Paragraph[];
+  features: Paragraph[];
 };
 
 export type NoteBlock =
   | { kind: "heading"; text: string }
   | { kind: "paragraph"; paragraph: Paragraph }
   | { kind: "list"; items: Paragraph[] }
+  | { kind: "quote"; paragraph: Paragraph }
   | { kind: "code"; code: string };
 
 export type Note = {
@@ -39,6 +44,7 @@ export type Note = {
   date: string;
   summary: string;
   tags: string[];
+  projects: string[];
   draft: boolean;
   body: NoteBlock[];
 };

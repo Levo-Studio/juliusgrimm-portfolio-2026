@@ -33,7 +33,7 @@ describe("readContent", () => {
     const template = parseNoteFile("content/notes/template.md", source);
     expect(template.draft).toBe(true);
     expect(template.tags.length).toBeGreaterThan(0);
-    expect(template.body.map((block) => block.kind)).toEqual(expect.arrayContaining(["paragraph", "heading", "list", "code"]));
+    expect(template.body.map((block) => block.kind)).toEqual(expect.arrayContaining(["paragraph", "heading", "list", "quote", "code"]));
   });
 
   it("reads no notes when the notes folder is missing or empty", () => {
@@ -102,6 +102,19 @@ describe("readContent", () => {
     ).toEqual(["exactly one visible focus project needs lead: true, none has it"]);
   });
 
+  it("rejects a parent or a note project that names no project", () => {
+    writeContent({
+      "projects/velve.md": project("Velve", "2026-09"),
+      "projects/auth.md": project("Auth", "2026-09", "parent: nowhere\n"),
+      "notes/first.md": note("First", "2026-11-02", "projects: [velve, missing]\n")
+    });
+    const errors = readContent(root).errors.map((error) => [error.file, error.problems]);
+    expect(errors).toEqual([
+      [path.join("content", "projects", "auth.md"), ['parent: no project "nowhere"']],
+      [path.join("content", "notes", "first.md"), ['projects: no project "missing"']]
+    ]);
+  });
+
   it("collects errors per file instead of stopping at the first", () => {
     writeContent({
       "projects/good.md": project("Good", "2026-01"),
@@ -152,6 +165,28 @@ describe("content getters", () => {
     expect(sections.related.map((entry) => entry.slug)).toEqual(["related"]);
     expect(sections.maintained.map((entry) => entry.slug)).toEqual(["kept"]);
     expect(sections.notes).toEqual([]);
+  });
+
+  it("find the notes that name a project, the parts of a project and the next projects", async () => {
+    writeContent({
+      "projects/lead.md": project("Lead", "2026-09", "section: focus\nlead: true\n"),
+      "projects/part.md": project("Part", "2026-08", "section: focus\nparent: lead\n"),
+      "projects/kept.md": project("Kept", "2026-07"),
+      "projects/old.md": project("Old", "2026-06"),
+      "notes/about-part.md": note("About part", "2026-11-02", "projects: [part]\n"),
+      "notes/general.md": note("General", "2026-11-03")
+    });
+    vi.spyOn(process, "cwd").mockReturnValue(root);
+    const { getNextProjects, getNotesAbout, getParts, getProjectBySlug } = await import("@/server/content");
+    const bySlug = (slug: string) => getProjectBySlug(slug)!;
+    const slugs = (entries: { slug: string }[]): string[] => entries.map((entry) => entry.slug);
+
+    expect(slugs(getNotesAbout("part"))).toEqual(["about-part"]);
+    expect(getNotesAbout("kept")).toEqual([]);
+    expect(slugs(getParts(bySlug("lead")))).toEqual(["part"]);
+    expect(getNextProjects(bySlug("lead"))).toEqual([]);
+    expect(slugs(getNextProjects(bySlug("part")))).toEqual(["lead", "kept"]);
+    expect(slugs(getNextProjects(bySlug("old")))).toEqual(["lead", "part"]);
   });
 
   it("hide draft notes everywhere except in next dev", async () => {

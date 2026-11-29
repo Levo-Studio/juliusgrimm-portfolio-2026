@@ -1,6 +1,8 @@
 ---
 title: Velve
-subtitle: A European cloud platform, built from further down than usual.
+subtitle: A European cloud platform for apps, databases and storage.
+description: A European cloud platform for apps, databases and storage. Built from the kernel up, so that where your data lives is a property of the system rather than a setting.
+status: in development
 date: 2026-09
 section: focus
 lead: true
