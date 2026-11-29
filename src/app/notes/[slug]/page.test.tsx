@@ -1,0 +1,105 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToDocument } from "@/lib/test-render";
+import { FIXTURE_EARLIER, FIXTURE_STACK, writeContentFixture } from "@/server/content/test-fixture";
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn() })
+}));
+
+vi.mock("@/server/github", () => ({ getLastMainCommit: async () => null }));
+
+const NOTE = `---
+title: First week of Velve
+date: 2026-11-02
+summary: What broke first, and why it was the scheduler.
+---
+
+The first paragraph links to [Velve](https://velve.dev).
+
+## What broke
+
+The scheduler, twice.
+`;
+
+let root = "";
+
+beforeEach(() => {
+  root = mkdtempSync(path.join(tmpdir(), "note-page-test-"));
+  writeContentFixture(root, { "stack.yml": FIXTURE_STACK, "earlier.yml": FIXTURE_EARLIER, "notes/first-week.md": NOTE });
+  vi.spyOn(process, "cwd").mockReturnValue(root);
+});
+
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true });
+  vi.restoreAllMocks();
+  vi.resetModules();
+});
+
+const params = (slug: string): { params: Promise<{ slug: string }> } => ({ params: Promise.resolve({ slug }) });
+
+describe("note page", () => {
+  it("renders the note with one h1, its subheadings, links, date and footer", async () => {
+    const { default: NotePage } = await import("@/app/notes/[slug]/page");
+    const document = await renderToDocument(await NotePage(params("first-week")));
+
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3")).map((node) => [node.tagName, node.textContent]);
+    expect(headings).toEqual([
+      ["H1", "First week of Velve"],
+      ["H2", "What broke"]
+    ]);
+    expect(document.querySelector("main time")?.getAttribute("datetime")).toBe("2026-11-02");
+    expect(document.querySelector("main")?.textContent).toContain("What broke first, and why it was the scheduler.");
+    expect(document.querySelector("main")?.textContent).toContain("The scheduler, twice.");
+
+    const link = document.querySelector<HTMLAnchorElement>('main a[href="https://velve.dev"]');
+    expect(link?.target).toBe("_blank");
+    expect(link?.rel).toBe("noreferrer");
+
+    expect(document.querySelector('header a[href="/#note-first-week"]')?.textContent).toBe("← Home");
+    expect(document.querySelector("footer nav")).not.toBeNull();
+  });
+
+  it("describes the note as a BlogPosting", async () => {
+    const { default: NotePage } = await import("@/app/notes/[slug]/page");
+    const document = await renderToDocument(await NotePage(params("first-week")));
+
+    expect(JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? "")).toMatchObject({
+      "@type": "BlogPosting",
+      headline: "First week of Velve",
+      description: "What broke first, and why it was the scheduler.",
+      datePublished: "2026-11-02",
+      url: "https://juliusgrimm.dev/notes/first-week",
+      author: { "@type": "Person", name: "Julius Grimm" }
+    });
+  });
+
+  it("has article metadata with a canonical URL", async () => {
+    const { generateMetadata } = await import("@/app/notes/[slug]/page");
+    expect(await generateMetadata(params("first-week"))).toMatchObject({
+      title: "First week of Velve",
+      description: "What broke first, and why it was the scheduler.",
+      alternates: { canonical: "/notes/first-week" },
+      openGraph: { type: "article", url: "/notes/first-week", publishedTime: "2026-11-02" }
+    });
+    expect(await generateMetadata(params("missing"))).toEqual({});
+  });
+
+  it("is not found for an unknown slug", async () => {
+    const { default: NotePage } = await import("@/app/notes/[slug]/page");
+    await expect(NotePage(params("missing"))).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
+  });
+
+  it("is listed in the sitemap", async () => {
+    const { default: sitemap } = await import("@/app/sitemap");
+    expect(sitemap()).toContainEqual(
+      expect.objectContaining({
+        url: "https://juliusgrimm.dev/notes/first-week",
+        lastModified: new Date("2026-11-02T00:00:00Z")
+      })
+    );
+  });
+});

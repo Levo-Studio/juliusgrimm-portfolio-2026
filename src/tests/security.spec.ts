@@ -50,13 +50,13 @@ const expectNonceCsp = (csp: string | undefined): string => {
 };
 
 test.describe("public pages under the CSP", () => {
-  const projectSlugs = async (page: Page): Promise<string[]> => {
+  const articlePaths = async (page: Page): Promise<string[]> => {
     const sitemap = await (await page.request.get("/sitemap.xml")).text();
-    return [...sitemap.matchAll(/\/projects\/([^<]+)<\/loc>/g)].map((match) => match[1]);
+    return [...sitemap.matchAll(/juliusgrimm\.dev(\/(?:projects|notes)\/[^<]+)<\/loc>/g)].map((match) => match[1]);
   };
 
   test("project pages exist to check", async ({ page }) => {
-    expect((await projectSlugs(page)).length).toBeGreaterThan(0);
+    expect((await articlePaths(page)).filter((path) => path.startsWith("/projects/")).length).toBeGreaterThan(0);
   });
 
   for (const path of ["/", "/impressum", ...NOT_FOUND_PATHS]) {
@@ -76,12 +76,12 @@ test.describe("public pages under the CSP", () => {
     });
   }
 
-  test("every project page renders with no CSP violation", async ({ page }) => {
+  test("every case study and note renders with no CSP violation", async ({ page }) => {
     test.setTimeout(120_000);
     const seen = await watch(page);
-    for (const slug of await projectSlugs(page)) {
-      const response = await page.goto(`/projects/${slug}`);
-      expect(response?.status(), slug).toBe(200);
+    for (const path of await articlePaths(page)) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(200);
       expectNonceCsp(response?.headers()["content-security-policy"]);
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
       await expectCleanPage(page, seen);
