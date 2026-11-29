@@ -26,18 +26,20 @@ Pages render per request because the nonce must be new for every response. Stati
 
 ## Homepage
 
-Two columns from `lg` up, stacked below. The left column is the intro: name, About, Contact, Levo Studio and Stack. The main column holds, top to bottom:
+Two columns from `lg` up, one column below (intro first). The left column is a short, sticky intro: logo and theme toggle, the name as the only `h1`, an `@levo-studio` link, a row of icon links (GitHub, LinkedIn, Email, WhatsApp, Levo Studio) and the about text. The icon paths and link targets live in `src/lib/profile-links.ts`; email and phone come from `src/lib/contact.ts`, which the legal pages use too.
 
-1. **Focus**: the `section: focus` project with `lead: true` as a large entry, the other focus projects nested beneath it in the same block (Velve, with Velve Auth under it).
-2. **Notes**: every note, newest first, with date, title and summary. Rendered only when at least one note exists.
-3. **Maintained**: compact entries for the other projects.
-4. **Earlier**: name, one line and a GitHub link per entry of `content/earlier.yml`.
+The main column has no section captions. Top to bottom:
 
-Case studies and notes share the article header (`src/components/shared/article-header.tsx`), body typography and footer.
+1. **Focus**: the `section: focus` project with `lead: true` as the large entry (month, icon, title, subtitle, links). The other focus projects sit beneath it as one compact line each (Velve Auth under Velve).
+2. **Build log**: under the same rail, labelled "Building" plus the lead's title, every note newest first with date, title and summary. Rendered only when at least one note exists and a lead exists.
+3. **Projects**: one compact row per `maintained` project: icon, title linking to the case study, subtitle, month and links.
+4. **Earlier**: one line, "Earlier:" followed by the names from `content/earlier.yml`, each linking to its repository.
+
+Rows share the `.row-link` hover in `src/app/globals.css`: each row sets its own `--row-pad`, and hover adds to it. Case studies and notes share the article header (`src/components/shared/article-header.tsx`), body typography and footer; the case study shows its stack as one muted line.
 
 ## Content
 
-`src/server/content/parse.ts` turns one Markdown file into a project or a note, and the YAML files into the stack and earlier lists: strict schemas (Zod), paragraphs and inline links. A project has exactly two sections; a note has paragraphs and optional `##` subheadings. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
+`src/server/content/parse.ts` turns one Markdown file into a project or a note, and `content/earlier.yml` into the earlier list: strict schemas (Zod), paragraphs and inline links. A project has exactly two sections; a note has paragraphs and optional `##` subheadings. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
 
 ## Security
 
