@@ -82,7 +82,7 @@ export default function ImpressumPage(): React.JSX.Element {
         </p>
       </SectionShell>
 
-      <SectionShell label="" reveal={false}>
+      <SectionShell label="">
         <p className="m-0 text-[13px] leading-[1.6] text-fg-muted md:text-[14px]">
           This page exists because German bureaucracy also discovered the internet.
         </p>

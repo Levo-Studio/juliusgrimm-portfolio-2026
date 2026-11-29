@@ -81,7 +81,7 @@ export default function BarrierefreiheitPage(): React.JSX.Element {
         </p>
       </LegalSection>
 
-      <SectionShell label="" reveal={false}>
+      <SectionShell label="">
         <p lang="de" className="m-0 text-[13px] leading-[1.6] text-fg-muted md:text-[14px]">
           Stand: November 2026
         </p>
