@@ -3,20 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { prepareReturnToRow } from "@/components/sections/scroll-to-hash";
-
-const NAV = [
-  { label: "About", href: "#about" },
-  { label: "Projects", href: "#projects" },
-  { label: "Stack", href: "#stack" },
-  { label: "Contact", href: "#contact" },
-  { label: "Levo Studio", href: "#levo-studio" }
-];
 
 type BackLink = { label: string; href: string };
 
-type SiteHeaderProps = { back?: BackLink };
+type SiteHeaderProps = { back: BackLink };
 
 const splitHash = (href: string): { path: string; hash: string | undefined } => {
   const hashStart = href.indexOf("#");
@@ -26,10 +17,10 @@ const splitHash = (href: string): { path: string; hash: string | undefined } => 
 
 export const SiteHeader = ({ back }: SiteHeaderProps): React.JSX.Element => {
   const router = useRouter();
-  const backTarget = back ? splitHash(back.href) : undefined;
+  const backTarget = splitHash(back.href);
 
   const navigateBackWithoutNativeHashScroll = (event: React.MouseEvent<HTMLAnchorElement>): void => {
-    if (!backTarget?.hash) return;
+    if (!backTarget.hash) return;
     event.preventDefault();
     prepareReturnToRow(backTarget.hash);
     router.push(backTarget.path);
@@ -41,26 +32,13 @@ export const SiteHeader = ({ back }: SiteHeaderProps): React.JSX.Element => {
         <Image src="/jg_logo.png" alt="" width={22} height={22} className="size-5 md:size-[22px]" preload />
       </Link>
 
-      {back ? (
-        <Link
-          href={back.href}
-          onClick={navigateBackWithoutNativeHashScroll}
-          className="text-[12px] text-fg-muted transition-colors hover:text-fg"
-        >
-          {back.label}
-        </Link>
-      ) : (
-        <div className="flex items-center gap-3 md:gap-[26px]">
-          <nav className="hidden items-center gap-[26px] text-[12px] text-fg-muted md:flex">
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="transition-colors hover:text-fg">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <ThemeToggle compact />
-        </div>
-      )}
+      <Link
+        href={back.href}
+        onClick={navigateBackWithoutNativeHashScroll}
+        className="text-[13px] text-fg-muted transition-colors hover:text-fg"
+      >
+        {back.label}
+      </Link>
     </header>
   );
 };

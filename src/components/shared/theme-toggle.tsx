@@ -51,11 +51,8 @@ const chooseTheme = (theme: Theme): void => {
   themeListeners.forEach((listener) => listener());
 };
 
-type ThemeToggleProps = { compact?: boolean };
-
-export const ThemeToggle = ({ compact = false }: ThemeToggleProps): React.JSX.Element => {
+export const ThemeToggle = (): React.JSX.Element => {
   const theme = useSyncExternalStore(subscribeToThemeChoice, currentTheme, () => THEME_BEFORE_HYDRATION);
-  const size = compact ? "h-[18px] w-5 text-[9px]" : "h-5 w-[22px] text-[10px]";
 
   return (
     <div className="flex gap-0.5 rounded-full border border-line-strong p-0.5" role="group" aria-label="Theme">
@@ -68,7 +65,7 @@ export const ThemeToggle = ({ compact = false }: ThemeToggleProps): React.JSX.El
             onClick={() => chooseTheme(option.value)}
             aria-label={option.label}
             aria-pressed={active}
-            className={`grid place-items-center rounded-full font-mono font-medium transition-colors duration-150 ${size} ${
+            className={`grid h-6 w-[26px] place-items-center rounded-full font-mono text-[12px] font-medium transition-colors duration-150 ${
               active ? "bg-tint text-fg" : "text-fg-muted hover:text-fg"
             }`}
           >

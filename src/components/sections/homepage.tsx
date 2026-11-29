@@ -1,162 +1,206 @@
+import Image from "next/image";
 import Link from "next/link";
-import { SectionShell } from "@/components/shared/section-shell";
 import { ProjectIcon } from "@/components/shared/project-icon";
 import { SaveScrollLink } from "@/components/shared/save-scroll-link";
 import { NewTabHint } from "@/components/shared/new-tab-hint";
-import { SiteHeader } from "@/components/sections/site-header";
-import { DecorativeHeroCodeCloud } from "@/components/sections/hero-code-cloud";
-import { Reveal } from "@/components/sections/reveal";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { HighlightedParagraph } from "@/components/shared/highlighted-paragraph";
 import { ScrollToHash } from "@/components/sections/scroll-to-hash";
 import { AboutText } from "@/components/sections/about-text";
-import { contactItems, levoStudioContactItems, type ContactItem } from "@/lib/content";
 import { SiteFooter } from "@/components/sections/site-footer";
+import { contactItems, levoStudioContactItems, type ContactItem } from "@/lib/content";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 import { getStackGroups, getVisibleProjects } from "@/server/content";
 import { getFaviconUrl } from "@/server/favicons";
 import { getProjectMonthShort } from "@/lib/project-meta";
 import { getProjectSiteUrl } from "@/lib/project-icon";
+import type { Project } from "@/types/project";
 
-const Tag = ({ label }: { label: string }): React.JSX.Element => (
-  <span className="rounded-[5px] border border-line-strong px-[11px] py-2 text-[13px] leading-none md:py-[7px]">
-    {label}
-  </span>
-);
+const LABEL_CLASS = "m-0 font-mono text-[12px] font-medium uppercase leading-[1.5] tracking-[0.14em] text-fg-muted";
+const INLINE_LINK_CLASS =
+  "text-accent underline decoration-accent/40 decoration-1 underline-offset-[3px] transition-colors hover:decoration-accent";
 
 const opensInNewTab = (href: string): boolean => href.startsWith("http");
 
-const ContactRows = ({ items }: { items: ContactItem[] }): React.JSX.Element => (
-  <div className="flex flex-col border-t border-line">
-    {items.map((item) => (
-      <Link
-        key={item.title}
-        data-row
-        href={item.href}
-        target={opensInNewTab(item.href) ? "_blank" : undefined}
-        rel={opensInNewTab(item.href) ? "noreferrer" : undefined}
-        className="row-link flex flex-col gap-[5px] border-b border-line px-1 py-[13px] md:px-3 md:py-3.5 lg:grid lg:grid-cols-[96px_250px_minmax(0,1fr)] lg:items-baseline lg:gap-[18px]"
-      >
-        <span className="flex items-baseline justify-between gap-3 lg:contents">
-          <span className="order-2 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-fg-muted md:text-[10px] lg:order-none">
-            {item.title}
-          </span>
-          <span className="order-1 text-[14px] lg:order-none lg:whitespace-nowrap">{item.value}</span>
-        </span>
-        <span className="text-[12px] leading-[1.35] text-fg-muted">{item.note}</span>
-        {opensInNewTab(item.href) ? <NewTabHint /> : null}
-      </Link>
+const Tags = ({ labels }: { labels: string[] }): React.JSX.Element => (
+  <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+    {labels.map((label) => (
+      <li key={label} className="rounded-[5px] border border-line-strong px-2 py-[5px] text-[12px] leading-none text-fg-body">
+        {label}
+      </li>
     ))}
-  </div>
+  </ul>
 );
 
-export const Homepage = (): React.JSX.Element => {
-  const projects = getVisibleProjects();
+const IntroSection = ({
+  id,
+  label,
+  children
+}: {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+}): React.JSX.Element => (
+  <section id={id} aria-labelledby={`${id}-heading`} className="flex scroll-mt-6 flex-col gap-3">
+    <h2 id={`${id}-heading`} className={LABEL_CLASS}>
+      {label}
+    </h2>
+    {children}
+  </section>
+);
+
+const ContactList = ({ items }: { items: ContactItem[] }): React.JSX.Element => (
+  <ul className="m-0 flex list-none flex-col p-0">
+    {items.map((item) => (
+      <li key={item.href}>
+        <Link
+          href={item.href}
+          target={opensInNewTab(item.href) ? "_blank" : undefined}
+          rel={opensInNewTab(item.href) ? "noreferrer" : undefined}
+          className="group grid grid-cols-[88px_minmax(0,1fr)] items-baseline gap-3 py-[5px]"
+        >
+          <span className="font-mono text-[12px] text-fg-muted">{item.title}</span>
+          <span className="text-[14px] [overflow-wrap:anywhere] text-fg underline decoration-transparent decoration-1 underline-offset-[3px] transition-colors group-hover:decoration-accent">
+            {item.value}
+          </span>
+          {opensInNewTab(item.href) ? <NewTabHint /> : null}
+        </Link>
+      </li>
+    ))}
+  </ul>
+);
+
+const Intro = (): React.JSX.Element => {
   const stackGroups = getStackGroups().filter((group) => group.tags.length > 0);
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-fg">
-      <Reveal />
-      <ScrollToHash />
-      <SiteHeader />
+    <div className="px-[22px] pt-5 pb-12 md:px-14 md:pt-7 md:pb-16 lg:sticky lg:bottom-0 lg:min-h-dvh lg:self-end lg:pr-10 lg:pb-12">
+      <header className="flex flex-col">
+        <div className="flex items-center justify-between">
+          <Link href="/" aria-label="Julius Grimm — home">
+            <Image src="/jg_logo.png" alt="" width={22} height={22} className="size-[22px]" preload />
+          </Link>
+          <ThemeToggle />
+        </div>
+        <p className="m-0 mt-12 text-[12px] font-medium leading-none text-accent md:mt-16 lg:mt-14">@JustThatRandomCoder</p>
+        <h1 className="m-0 mt-4 max-w-[16ch] text-[32px] font-light leading-[1.14] tracking-[-0.022em] md:text-[40px] lg:text-[30px] lg:leading-[1.16]">
+          Founder by accident. <span className="text-fg-muted">Engineer by design.</span>
+        </h1>
+        <p className="m-0 mt-4 text-[13px] leading-none text-fg-muted">
+          Julius Grimm ·{" "}
+          <Link href="https://levo-studio.com" target="_blank" rel="noreferrer" className={INLINE_LINK_CLASS}>
+            @levo-studio
+            <NewTabHint />
+          </Link>
+        </p>
+      </header>
 
-      <main id={MAIN_CONTENT_ID} className="flex flex-col">
-        <section data-reveal className="relative overflow-hidden px-[22px] pt-14 pb-15 md:px-14 md:pt-[92px] md:pb-25">
-          <DecorativeHeroCodeCloud />
-          <div className="relative">
-            <p className="mb-5 text-[10px] font-medium leading-none text-accent md:mb-7 md:text-[11px]">
-              @JustThatRandomCoder
-            </p>
-            <h1 className="m-0 max-w-[15ch] text-[34px] font-light leading-[1.14] tracking-[-0.022em] md:text-[54px] md:leading-[1.12] md:tracking-[-0.024em]">
-              Founder by accident. <span className="text-fg-muted">Engineer by design.</span>
-            </h1>
-            <p className="mt-[22px] text-[12px] leading-none text-fg-muted md:mt-[30px] md:text-[13px]">
-              Julius Grimm ·{" "}
-              <Link
-                href="https://levo-studio.com"
-                target="_blank"
-                rel="noreferrer"
-                className="text-accent underline decoration-accent/40 decoration-1 underline-offset-[3px] transition-colors hover:decoration-accent"
-              >
-                @levo-studio
-                <NewTabHint />
-              </Link>
-            </p>
-          </div>
-        </section>
-
-        <div className="flex flex-col gap-12 px-[22px] pb-10 md:gap-21 md:px-14 md:pb-19">
-          <SectionShell id="about" label="About" reveal={false}>
+      <aside aria-label="About Julius" className="mt-10 flex max-w-[600px] flex-col gap-9">
+        <IntroSection id="about" label="About">
+          <div className="[&>p]:max-w-none [&>p]:text-[16px] [&>p]:leading-[1.65]">
             <AboutText>
               {"I'm Julius, a *privacy advocate* who builds software. I care about who can see your data, where it lives and who gets to decide, and I'd rather *build the alternative* than complain about it. I love finding tools that respect their users, and I'm *always down to talk* about them, whether you're switching your email or rethinking a whole stack."}
             </AboutText>
-          </SectionShell>
+          </div>
+        </IntroSection>
 
-          <SectionShell id="projects" label="Projects">
-            <p className="m-0 mb-4 text-[12px] leading-none text-fg-muted md:mb-[22px] md:text-[13px]">
-              A collection of overengineered ideas.
-            </p>
-            <div className="flex flex-col border-t border-line">
-              {projects.map((project) => {
-                const favicon = getFaviconUrl(getProjectSiteUrl(project.links));
-                const month = getProjectMonthShort(project.date);
-                return (
-                  <SaveScrollLink
-                    key={project.slug}
-                    id={`project-${project.slug}`}
-                    data-row
-                    href={`/projects/${project.slug}`}
-                    className="row-link grid grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-3 border-b border-line px-1 py-[13px] md:py-[15px] md:pr-[14px] md:pl-3 lg:grid-cols-[18px_250px_minmax(0,1fr)_78px] lg:items-center lg:gap-[18px]"
-                  >
-                    <span className="mt-0.5 lg:mt-0">
-                      <ProjectIcon faviconUrl={favicon} title={project.title} />
-                    </span>
-                    <span className="flex min-w-0 flex-col gap-1 lg:contents">
-                      <span className="text-[14px] leading-[1.25] md:text-[15px] md:leading-[1.3]">
-                        {project.title}
-                      </span>
-                      <span className="text-[12px] leading-[1.35] text-fg-muted md:text-[13px] md:leading-[1.3]">
-                        {project.subtitle}
-                      </span>
-                    </span>
-                    <span className="mt-[3px] font-mono text-[10px] leading-none text-fg-faint md:text-[11px] lg:mt-0 lg:text-right">
-                      {month}
-                    </span>
-                  </SaveScrollLink>
-                );
-              })}
+        <IntroSection id="contact" label="Contact">
+          <p className="m-0 text-[13px] leading-[1.5] text-fg-muted">One more side project won&apos;t hurt.</p>
+          <ContactList items={contactItems} />
+        </IntroSection>
+
+        <IntroSection id="levo-studio" label="Levo Studio">
+          <p className="m-0 text-[13px] leading-[1.5] text-fg-muted">Where the side projects get a business card.</p>
+          <ContactList items={levoStudioContactItems} />
+        </IntroSection>
+
+        <IntroSection id="stack" label="Stack">
+          <div className="flex flex-col gap-4">
+            {stackGroups.map((group) => (
+              <div key={group.caption} className="flex flex-col gap-2">
+                <p className="m-0 text-[13px] leading-[1.4] text-fg-muted">{group.caption}</p>
+                <Tags labels={group.tags} />
+              </div>
+            ))}
+          </div>
+        </IntroSection>
+      </aside>
+    </div>
+  );
+};
+
+const ProjectEntry = ({ project }: { project: Project }): React.JSX.Element => {
+  const favicon = getFaviconUrl(getProjectSiteUrl(project.links));
+  const [firstContextParagraph] = project.context;
+
+  return (
+    <article
+      id={`project-${project.slug}`}
+      aria-labelledby={`project-${project.slug}-title`}
+      className="row-link relative flex flex-col gap-3 border-b border-line last:border-b-0 px-1 py-7 md:px-3 md:py-8"
+    >
+      <p className="m-0 font-mono text-[12px] leading-none text-fg-faint">{getProjectMonthShort(project.date)}</p>
+      <div className="flex flex-col gap-1.5">
+        <h3 id={`project-${project.slug}-title`} className="m-0 flex items-center gap-2.5 text-[20px] font-normal leading-[1.3] tracking-[-0.01em]">
+          <ProjectIcon faviconUrl={favicon} title={project.title} />
+          <SaveScrollLink
+            href={`/projects/${project.slug}`}
+            className="after:absolute after:inset-0 after:content-['']"
+          >
+            {project.title}
+          </SaveScrollLink>
+        </h3>
+        <p className="m-0 text-[16px] leading-[1.5] text-fg-muted">{project.subtitle}</p>
+      </div>
+      {firstContextParagraph ? (
+        <HighlightedParagraph
+          paragraph={firstContextParagraph}
+          className="relative m-0 max-w-[68ch] text-[16px] leading-[1.68] text-fg-body text-pretty"
+        />
+      ) : null}
+      {project.stack.length > 0 ? <Tags labels={project.stack} /> : null}
+      {project.links.length > 0 ? (
+        <ul className="relative m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-[13px]">
+          {project.links.map((link) => (
+            <li key={link.url}>
+              <Link href={link.url} target="_blank" rel="noreferrer" className={INLINE_LINK_CLASS}>
+                {link.label}
+                <NewTabHint />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </article>
+  );
+};
+
+export const Homepage = (): React.JSX.Element => {
+  const projects = getVisibleProjects();
+
+  return (
+    <div className="flex min-h-screen flex-col bg-bg text-fg">
+      <ScrollToHash />
+      <div className="lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+        <Intro />
+        <main
+          id={MAIN_CONTENT_ID}
+          aria-labelledby="projects-heading"
+          className="px-[22px] pb-12 md:px-14 md:pb-16 lg:pt-7 lg:pl-0"
+        >
+          <section id="projects" className="max-w-[760px]">
+            <div className="flex flex-col gap-2 border-b border-line pb-5 lg:pt-[3px]">
+              <h2 id="projects-heading" className={LABEL_CLASS}>
+                Projects
+              </h2>
+              <p className="m-0 text-[13px] leading-[1.5] text-fg-muted">A collection of overengineered ideas.</p>
             </div>
-          </SectionShell>
-
-          <SectionShell id="stack" label="Stack">
-            <div className="flex flex-col gap-5 md:gap-[26px]">
-              {stackGroups.map((group) => (
-                <div key={group.caption}>
-                  <p className="mb-2.5 text-[12px] leading-none text-fg-muted md:mb-3">{group.caption}</p>
-                  <div className="flex flex-wrap gap-[7px] md:gap-2">
-                    {group.tags.map((tag) => (
-                      <Tag key={tag} label={tag} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </SectionShell>
-
-          <SectionShell id="contact" label="Contact">
-            <h3 className="m-0 mb-[18px] text-[22px] font-light leading-[1.25] tracking-[-0.02em] md:mb-6 md:text-[26px] md:leading-[1.2]">
-              One more side project won&apos;t hurt.
-            </h3>
-            <ContactRows items={contactItems} />
-          </SectionShell>
-
-          <SectionShell id="levo-studio" label="Levo Studio">
-            <h3 className="m-0 mb-[18px] text-[22px] font-light leading-[1.25] tracking-[-0.02em] md:mb-6 md:text-[26px] md:leading-[1.2]">
-              Where the side projects get a business card.
-            </h3>
-            <ContactRows items={levoStudioContactItems} />
-          </SectionShell>
-        </div>
-      </main>
-
+            {projects.map((project) => (
+              <ProjectEntry key={project.slug} project={project} />
+            ))}
+          </section>
+        </main>
+      </div>
       <SiteFooter />
     </div>
   );
