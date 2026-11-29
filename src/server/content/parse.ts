@@ -1,12 +1,14 @@
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import type { Paragraph, Project, StackGroup } from "../../types/project";
+import type { EarlierItem, Note, NoteBlock, Paragraph, Project, StackGroup } from "../../types/project";
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+const DAY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n([\s\S]*))?$/;
 const HEADING_PATTERN = /^##\s+(.+?)\s*$/;
+const OTHER_HEADING_PATTERN = /^\s*#/;
 const INLINE_LINK_PATTERN = /\[([^\]]+)\]\(([^)\s]+)\)/g;
 
 const SECTIONS = { Context: "context", "Why I built it": "whyBuilt" } as const;
@@ -33,16 +35,30 @@ export const isHttpsUrl = (value: string): boolean => {
   }
 };
 
+const isCalendarDay = (value: string): boolean => {
+  if (!DAY_PATTERN.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
 const text = z.string().trim().min(1, "must not be empty");
 const httpsUrl = z.string().refine(isHttpsUrl, "must be an https URL");
 
-const frontmatterSchema = z.strictObject({
+const projectFrontmatterSchema = z.strictObject({
   title: text,
   subtitle: text,
   date: z.string().regex(MONTH_PATTERN, "must be a month in the form YYYY-MM"),
   visible: z.boolean().default(true),
+  section: z.enum(["focus", "maintained"]).default("maintained"),
   stack: z.array(text),
   links: z.array(z.strictObject({ label: text, url: httpsUrl }))
+});
+
+const noteFrontmatterSchema = z.strictObject({
+  title: text,
+  date: z.string().refine(isCalendarDay, "must be a date in the form YYYY-MM-DD"),
+  summary: text
 });
 
 const stackSchema = z.strictObject({
@@ -53,6 +69,10 @@ const stackSchema = z.strictObject({
       tags: z.array(text)
     })
   )
+});
+
+const earlierSchema = z.strictObject({
+  items: z.array(z.strictObject({ name: text, description: text, url: httpsUrl }))
 });
 
 const describeIssues = (error: z.ZodError, scope: string): string[] =>
@@ -92,11 +112,11 @@ const parseInlineLinks = (paragraph: string): Paragraph => {
   return segments;
 };
 
-const invalidLinkProblems = (paragraphs: Paragraph[], title: SectionTitle): string[] =>
+const invalidLinkProblems = (paragraphs: Paragraph[], scope: string): string[] =>
   paragraphs
     .flat()
     .filter((segment) => segment.href !== null && !isHttpsUrl(segment.href))
-    .map((segment) => `## ${title}: link "${segment.href}" must be an https URL`);
+    .map((segment) => `${scope}: link "${segment.href}" must be an https URL`);
 
 const isSectionTitle = (title: string): title is SectionTitle => SECTION_TITLES.includes(title as SectionTitle);
 
@@ -136,7 +156,7 @@ const parseBody = (body: string): ParsedBody => {
     }
     const paragraphs = toParagraphTexts(lines).map(parseInlineLinks);
     if (paragraphs.length === 0) problems.push(`section "## ${title}" is empty`);
-    problems.push(...invalidLinkProblems(paragraphs, title));
+    problems.push(...invalidLinkProblems(paragraphs, `## ${title}`));
     sections[SECTIONS[title]] = paragraphs;
   }
 
@@ -145,33 +165,105 @@ const parseBody = (body: string): ParsedBody => {
 
 const slugFromFileName = (file: string): string => path.basename(file, ".md");
 
+const slugProblems = (slug: string): string[] =>
+  SLUG_PATTERN.test(slug) ? [] : [`file name "${slug}" must match ${SLUG_PATTERN.source}`];
+
+type Frontmatter<Schema extends z.ZodType> = { data: z.output<Schema> | null; body: string; problems: string[] };
+
+const readFrontmatter = <Schema extends z.ZodType>(
+  file: string,
+  source: string,
+  schema: Schema,
+  earlierProblems: string[]
+): Frontmatter<Schema> => {
+  const document = FRONTMATTER_PATTERN.exec(source);
+  if (!document) throw new ContentError(file, [...earlierProblems, "missing frontmatter block between --- lines at the top"]);
+
+  const body = document[2] ?? "";
+  const yaml = parseYamlDocument(document[1], "frontmatter");
+  if (yaml.problems.length > 0) return { data: null, body, problems: yaml.problems };
+  const frontmatter = schema.safeParse(yaml.value);
+  if (!frontmatter.success) return { data: null, body, problems: describeIssues(frontmatter.error, "frontmatter") };
+  return { data: frontmatter.data, body, problems: [] };
+};
+
 export const parseProjectFile = (file: string, source: string): Project => {
   const slug = slugFromFileName(file);
-  const problems: string[] = [];
-  if (!SLUG_PATTERN.test(slug)) problems.push(`file name "${slug}" must match ${SLUG_PATTERN.source}`);
+  const problems = slugProblems(slug);
+  const frontmatter = readFrontmatter(file, source, projectFrontmatterSchema, problems);
+  problems.push(...frontmatter.problems);
 
-  const document = FRONTMATTER_PATTERN.exec(source);
-  if (!document) throw new ContentError(file, [...problems, "missing frontmatter block between --- lines at the top"]);
-
-  const yaml = parseYamlDocument(document[1], "frontmatter");
-  problems.push(...yaml.problems);
-  const frontmatter = yaml.problems.length === 0 ? frontmatterSchema.safeParse(yaml.value) : null;
-  if (frontmatter && !frontmatter.success) problems.push(...describeIssues(frontmatter.error, "frontmatter"));
-
-  const body = parseBody(document[2] ?? "");
+  const body = parseBody(frontmatter.body);
   problems.push(...body.problems);
 
-  if (problems.length > 0 || !frontmatter?.success || !body.sections.context || !body.sections.whyBuilt) {
+  if (problems.length > 0 || !frontmatter.data || !body.sections.context || !body.sections.whyBuilt) {
     throw new ContentError(file, problems);
   }
 
   return { slug, ...frontmatter.data, context: body.sections.context, whyBuilt: body.sections.whyBuilt };
 };
 
-export const parseStackFile = (file: string, source: string): StackGroup[] => {
-  const yaml = parseYamlDocument(source, "stack file");
-  if (yaml.problems.length > 0) throw new ContentError(file, yaml.problems);
-  const stack = stackSchema.safeParse(yaml.value);
-  if (!stack.success) throw new ContentError(file, describeIssues(stack.error, "stack file"));
-  return stack.data.groups;
+type ParsedNoteBody = { blocks: NoteBlock[]; problems: string[] };
+
+const emptySubheadingProblems = (blocks: NoteBlock[]): string[] =>
+  blocks.flatMap((block, index) =>
+    block.kind === "heading" && blocks[index + 1]?.kind !== "paragraph" ? [`subheading "## ${block.text}" has no text under it`] : []
+  );
+
+const parseNoteBody = (body: string): ParsedNoteBody => {
+  const blocks: NoteBlock[] = [];
+  const problems: string[] = [];
+  let lines: string[] = [];
+
+  const addParagraphs = (): void => {
+    for (const paragraph of toParagraphTexts(lines)) blocks.push({ kind: "paragraph", paragraph: parseInlineLinks(paragraph) });
+    lines = [];
+  };
+
+  for (const line of body.split(/\r?\n/)) {
+    const heading = HEADING_PATTERN.exec(line)?.[1];
+    if (heading !== undefined) {
+      addParagraphs();
+      blocks.push({ kind: "heading", text: heading });
+    } else if (OTHER_HEADING_PATTERN.test(line)) {
+      problems.push(`"${line.trim()}" is not allowed, use ## for subheadings`);
+    } else {
+      lines.push(line);
+    }
+  }
+  addParagraphs();
+
+  const paragraphs = blocks.flatMap((block) => (block.kind === "paragraph" ? [block.paragraph] : []));
+  if (paragraphs.length === 0) problems.push("the note has no text");
+  problems.push(...emptySubheadingProblems(blocks), ...invalidLinkProblems(paragraphs, "body"));
+
+  return { blocks, problems };
 };
+
+export const parseNoteFile = (file: string, source: string): Note => {
+  const slug = slugFromFileName(file);
+  const problems = slugProblems(slug);
+  const frontmatter = readFrontmatter(file, source, noteFrontmatterSchema, problems);
+  problems.push(...frontmatter.problems);
+
+  const body = parseNoteBody(frontmatter.body);
+  problems.push(...body.problems);
+
+  if (problems.length > 0 || !frontmatter.data) throw new ContentError(file, problems);
+
+  return { slug, ...frontmatter.data, body: body.blocks };
+};
+
+const parseYamlFile = <Schema extends z.ZodType>(file: string, source: string, schema: Schema, scope: string): z.output<Schema> => {
+  const yaml = parseYamlDocument(source, scope);
+  if (yaml.problems.length > 0) throw new ContentError(file, yaml.problems);
+  const result = schema.safeParse(yaml.value);
+  if (!result.success) throw new ContentError(file, describeIssues(result.error, scope));
+  return result.data;
+};
+
+export const parseStackFile = (file: string, source: string): StackGroup[] =>
+  parseYamlFile(file, source, stackSchema, "stack file").groups;
+
+export const parseEarlierFile = (file: string, source: string): EarlierItem[] =>
+  parseYamlFile(file, source, earlierSchema, "earlier file").items;

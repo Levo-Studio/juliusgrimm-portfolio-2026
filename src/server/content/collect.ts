@@ -1,18 +1,22 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { Project, StackGroup } from "../../types/project";
-import { ContentError, parseProjectFile, parseStackFile } from "./parse";
+import type { EarlierItem, Note, Project, StackGroup } from "../../types/project";
+import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile, parseStackFile } from "./parse";
 
 const PROJECTS_DIRECTORY = path.join("content", "projects");
+const NOTES_DIRECTORY = path.join("content", "notes");
 const STACK_FILE = path.join("content", "stack.yml");
+const EARLIER_FILE = path.join("content", "earlier.yml");
 
 export type ContentSnapshot = {
   projects: Project[];
+  notes: Note[];
   stack: StackGroup[];
+  earlier: EarlierItem[];
   errors: ContentError[];
 };
 
-const compareProjects = (a: Project, b: Project): number => {
+const newestFirstThenBySlug = (a: Project | Note, b: Project | Note): number => {
   if (a.date !== b.date) return a.date > b.date ? -1 : 1;
   if (a.slug === b.slug) return 0;
   return a.slug < b.slug ? -1 : 1;
@@ -29,28 +33,49 @@ const readParsed = <T>(root: string, file: string, parse: (file: string, source:
   }
 };
 
-const projectFiles = (root: string): string[] =>
-  readdirSync(path.join(root, PROJECTS_DIRECTORY))
+const markdownFiles = (root: string, directory: string): string[] =>
+  readdirSync(path.join(root, directory))
     .filter((name) => name.endsWith(".md"))
     .sort()
-    .map((name) => path.join(PROJECTS_DIRECTORY, name));
+    .map((name) => path.join(directory, name));
+
+const readFolder = <T>(
+  root: string,
+  files: string[],
+  parse: (file: string, source: string) => T,
+  errors: ContentError[]
+): T[] => {
+  const entries: T[] = [];
+  for (const file of files) {
+    const result = readParsed(root, file, parse);
+    if (result instanceof ContentError) errors.push(result);
+    else entries.push(result);
+  }
+  return entries;
+};
+
+const readList = <T>(root: string, file: string, parse: (file: string, source: string) => T[], errors: ContentError[]): T[] => {
+  const result = readParsed(root, file, parse);
+  if (!(result instanceof ContentError)) return result;
+  errors.push(result);
+  return [];
+};
+
+const noteFiles = (root: string): string[] =>
+  existsSync(path.join(root, NOTES_DIRECTORY)) ? markdownFiles(root, NOTES_DIRECTORY) : [];
 
 export const readContent = (root: string): ContentSnapshot => {
   const errors: ContentError[] = [];
-  const projects: Project[] = [];
-
-  for (const file of projectFiles(root)) {
-    const result = readParsed(root, file, parseProjectFile);
-    if (result instanceof ContentError) errors.push(result);
-    else projects.push(result);
-  }
-
-  const stack = readParsed(root, STACK_FILE, parseStackFile);
-  if (stack instanceof ContentError) errors.push(stack);
+  const projects = readFolder(root, markdownFiles(root, PROJECTS_DIRECTORY), parseProjectFile, errors);
+  const notes = readFolder(root, noteFiles(root), parseNoteFile, errors);
+  const stack = readList(root, STACK_FILE, parseStackFile, errors);
+  const earlier = readList(root, EARLIER_FILE, parseEarlierFile, errors);
 
   return {
-    projects: projects.sort(compareProjects),
-    stack: stack instanceof ContentError ? [] : stack,
+    projects: projects.sort(newestFirstThenBySlug),
+    notes: notes.sort(newestFirstThenBySlug),
+    stack,
+    earlier,
     errors
   };
 };
