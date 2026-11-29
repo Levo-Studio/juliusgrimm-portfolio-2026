@@ -44,6 +44,10 @@ Below follow labelled rows, each with a small mono label as its `h2` and every e
 
 Focus, Notes and Projects share one entry: title with the month at the right of the same row, then the subtitle, separated by hairlines. The title link stretches over the whole entry, so the entry is the tap target and takes the `.row-link` hover from `src/app/globals.css` (tint, accent edge, an 8 px indent). The list pulls the entries' padding outwards, so titles and subtitles start on the label's left edge, months end on the container's right edge and only the hover tint reaches past them; the visible gap between intro, Focus and Projects is the same (64 px on desktop, 48 px on phones). Focus entries show their 16 px project icon in front of the title.
 
+## Motion
+
+Motion is CSS only, in `src/app/globals.css`, with no animation library and no client script. On load the children of `.enter` (the homepage's intro and sections, and the parts of a case study or note) fade in and rise 16 px one after another, 80 ms apart for at most five steps. Inside the homepage sections, entries below the first screen rise in as they scroll into view through a scroll-driven animation (`animation-timeline: view()`); browsers without it show them straight away. Timings and the easing curve are tokens on `:root`. With reduced motion nothing animates, and without the animations nothing is hidden.
+
 ## Case studies and notes
 
 Both share one article layout (`src/components/shared/article.tsx`) across the full container width: "← Home" above it, then one mono meta line with the date (a focus project's icon in front of it, a note's "Draft" marker after it in `next dev`), the title as `h1`, the subtitle (case study) or tags (note), link icons and stack chips (case study) and the body with `h2` subheadings. Link icons start at the text edge and keep a 44 px tap area. Note bodies add bullet lists, inline code and fenced code blocks, which scroll sideways on their own instead of widening the page. "← Home" returns to the entry the visitor came from.

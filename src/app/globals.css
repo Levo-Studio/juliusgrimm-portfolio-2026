@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+:root {
+  --motion-rise: 620ms;
+  --motion-start: 60ms;
+  --motion-step: 80ms;
+  --ease-rise: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root,
 :root[data-theme="dark"] {
   --bg: #070708;
@@ -164,6 +171,33 @@ body {
 
   .row-flash {
     animation: row-flash 4s ease-in-out;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .enter > * {
+      animation: rise var(--motion-rise) var(--ease-rise) backwards;
+      animation-delay: calc(var(--motion-start) + var(--motion-index, 0) * var(--motion-step));
+    }
+
+    .enter > :nth-child(2) { --motion-index: 1; }
+    .enter > :nth-child(3) { --motion-index: 2; }
+    .enter > :nth-child(4) { --motion-index: 3; }
+    .enter > :nth-child(n + 5) { --motion-index: 4; }
+
+    @supports (animation-timeline: view()) {
+      .reveal > :not(.row-flash) {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 

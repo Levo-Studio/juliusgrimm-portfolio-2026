@@ -60,7 +60,7 @@ const Section = ({
     <h2 id={`${id}-heading`} className={cn(LABEL_CLASS, ROW_LABEL_CLASS, labelClassName)}>
       {label}
     </h2>
-    <div className={cn(ROW_CONTENT_CLASS, "flex flex-col", className)}>{children}</div>
+    <div className={cn(ROW_CONTENT_CLASS, "reveal flex flex-col", className)}>{children}</div>
   </section>
 );
 
@@ -113,7 +113,7 @@ export const Homepage = (): React.JSX.Element => {
   const { lead, related, notes, maintained } = getHomepageSections();
 
   return (
-    <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, "flex flex-col gap-12 pt-8 pb-16 md:gap-16 md:pt-16 md:pb-24")}>
+    <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, "enter flex flex-col gap-12 pt-8 pb-16 md:gap-16 md:pt-16 md:pb-24")}>
       <ScrollToHash />
       <Intro />
       {lead ? (
