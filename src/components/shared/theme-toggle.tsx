@@ -55,7 +55,7 @@ export const ThemeToggle = (): React.JSX.Element => {
   const theme = useSyncExternalStore(subscribeToThemeChoice, currentTheme, () => THEME_BEFORE_HYDRATION);
 
   return (
-    <div className="flex gap-0.5 rounded-full border border-line-strong p-0.5" role="group" aria-label="Theme">
+    <div className="flex rounded-full border border-line p-[3px]" role="group" aria-label="Theme">
       {OPTIONS.map((option) => {
         const active = theme === option.value;
         return (
@@ -65,11 +65,16 @@ export const ThemeToggle = (): React.JSX.Element => {
             onClick={() => chooseTheme(option.value)}
             aria-label={option.label}
             aria-pressed={active}
-            className={`grid h-6 w-[26px] place-items-center rounded-full font-mono text-[12px] font-medium transition-colors duration-150 ${
-              active ? "bg-tint text-fg" : "text-fg-muted hover:text-fg"
-            }`}
+            className="group -my-[5px] grid size-11 cursor-pointer place-items-center"
           >
-            {option.glyph}
+            <span
+              aria-hidden
+              className={`grid h-[34px] w-10 place-items-center rounded-full font-mono text-label tracking-normal transition-colors duration-150 ${
+                active ? "bg-line text-fg" : "text-fg-muted group-hover:text-fg"
+              }`}
+            >
+              {option.glyph}
+            </span>
           </button>
         );
       })}
