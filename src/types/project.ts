@@ -1,5 +1,3 @@
-type ColorCategory = "green" | "orange" | "red" | "blue";
-
 export type ProjectLink = {
   label: string;
   url: string;
@@ -26,12 +24,6 @@ export type Project = {
   links: ProjectLink[];
   context: Paragraph[];
   whyBuilt: Paragraph[];
-};
-
-export type StackGroup = {
-  caption: string;
-  color: ColorCategory;
-  tags: string[];
 };
 
 export type EarlierItem = {

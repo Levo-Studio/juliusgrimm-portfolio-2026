@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToDocument } from "@/lib/test-render";
 import {
   FIXTURE_EARLIER,
-  FIXTURE_STACK,
   fixtureNote,
   fixtureProject,
   writeContentFixture
@@ -14,7 +13,6 @@ import {
 vi.mock("@/server/github", () => ({ getLastMainCommit: async () => null }));
 
 const BASE_CONTENT = {
-  "stack.yml": FIXTURE_STACK,
   "earlier.yml": FIXTURE_EARLIER,
   "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n"),
   "projects/velve-auth.md": fixtureProject("Velve Auth", "2026-09", "section: focus\n"),

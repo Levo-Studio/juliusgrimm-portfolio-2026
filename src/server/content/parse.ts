@@ -1,7 +1,7 @@
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import type { EarlierItem, Note, NoteBlock, Paragraph, Project, StackGroup } from "../../types/project";
+import type { EarlierItem, Note, NoteBlock, Paragraph, Project } from "../../types/project";
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -60,16 +60,6 @@ const noteFrontmatterSchema = z.strictObject({
   title: text,
   date: z.string().refine(isCalendarDay, "must be a date in the form YYYY-MM-DD"),
   summary: text
-});
-
-const stackSchema = z.strictObject({
-  groups: z.array(
-    z.strictObject({
-      caption: text,
-      color: z.enum(["green", "orange", "red", "blue"]),
-      tags: z.array(text)
-    })
-  )
 });
 
 const earlierSchema = z.strictObject({
@@ -263,9 +253,6 @@ const parseYamlFile = <Schema extends z.ZodType>(file: string, source: string, s
   if (!result.success) throw new ContentError(file, describeIssues(result.error, scope));
   return result.data;
 };
-
-export const parseStackFile = (file: string, source: string): StackGroup[] =>
-  parseYamlFile(file, source, stackSchema, "stack file").groups;
 
 export const parseEarlierFile = (file: string, source: string): EarlierItem[] =>
   parseYamlFile(file, source, earlierSchema, "earlier file").items;

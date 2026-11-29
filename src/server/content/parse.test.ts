@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile, parseStackFile } from "@/server/content/parse";
+import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile } from "@/server/content/parse";
 
 const FRONTMATTER = `title: Reps
 subtitle: A gym tracker.
@@ -134,23 +134,6 @@ describe("parseProjectFile", () => {
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource("title: [unclosed")))[0]).toMatch(
       /^frontmatter is not valid YAML/
     );
-  });
-});
-
-describe("parseStackFile", () => {
-  it("parses the groups in order", () => {
-    const source = "groups:\n  - caption: Daily.\n    color: orange\n    tags: [Zed, Figma]\n";
-    expect(parseStackFile("content/stack.yml", source)).toEqual([
-      { caption: "Daily.", color: "orange", tags: ["Zed", "Figma"] }
-    ]);
-  });
-
-  it("rejects unknown colors and keys", () => {
-    const source = "groups:\n  - caption: Daily.\n    color: purple\n    tags: [Zed]\n    icon: x\n";
-    const problems = problemsOf(() => parseStackFile("content/stack.yml", source));
-    expect(problems).toHaveLength(2);
-    expect(problems.join("\n")).toMatch(/groups\.0\.color/);
-    expect(problems.join("\n")).toMatch(/"icon"/);
   });
 });
 
