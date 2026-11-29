@@ -19,13 +19,25 @@ Pages render per request because the nonce must be new for every response. Stati
 |---|---|
 | `/` | `src/app/page.tsx` → `src/components/sections/homepage.tsx` |
 | `/projects/[slug]` | `src/app/projects/[slug]/page.tsx` |
+| `/notes/[slug]` | `src/app/notes/[slug]/page.tsx`, only answers for notes that exist |
 | `/impressum`, `/datenschutz`, `/barrierefreiheit` | `src/app/…/page.tsx`, shared layout in `src/components/legal/` |
 | `/api/health` | `src/app/api/health/route.ts`, used by uptime monitoring |
 | `/sitemap.xml`, `/robots.txt` | `src/app/sitemap.ts`, `src/app/robots.ts` |
 
+## Homepage
+
+Two columns from `lg` up, stacked below. The left column is the intro: name, About, Contact, Levo Studio and Stack. The main column holds, top to bottom:
+
+1. **Focus**: the first `section: focus` project as a large entry, the other focus projects nested beneath it in the same block (Velve, with Velve Auth under it).
+2. **Notes**: every note, newest first, with date, title and summary. Rendered only when at least one note exists.
+3. **Maintained**: compact entries for the other projects.
+4. **Earlier**: name, one line and a GitHub link per entry of `content/earlier.yml`.
+
+Case studies and notes share the article header (`src/components/shared/article-header.tsx`), body typography and footer.
+
 ## Content
 
-`src/server/content/parse.ts` turns one Markdown file into a project: strict frontmatter schema (Zod), exactly two sections, paragraphs and inline links. `collect.ts` reads the whole folder, collects errors per file and sorts projects newest first. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
+`src/server/content/parse.ts` turns one Markdown file into a project or a note, and the YAML files into the stack and earlier lists: strict schemas (Zod), paragraphs and inline links. A project has exactly two sections; a note has paragraphs and optional `##` subheadings. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
 
 ## Security
 
