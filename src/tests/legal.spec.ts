@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const pages = [
-  { path: "/datenschutz", heading: "Privacy.", footerLink: "Privacy policy" },
+  { path: "/datenschutz", heading: "Privacy.", footerLink: "Privacy" },
   { path: "/barrierefreiheit", heading: "Accessibility.", footerLink: "Accessibility" }
 ];
 
