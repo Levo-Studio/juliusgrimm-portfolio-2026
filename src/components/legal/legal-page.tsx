@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/sections/site-header";
 import { Reveal } from "@/components/sections/reveal";
-import { MinimalFooter } from "@/components/sections/minimal-footer";
+import { SiteFooter } from "@/components/sections/site-footer";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 
 type LegalPageMetadataInput = { title: string; description: string; path: string };
@@ -37,7 +37,7 @@ type LegalPageProps = {
 };
 
 export const LegalPage = ({ label, heading, intro, children }: LegalPageProps): React.JSX.Element => (
-  <div className="min-h-screen bg-bg text-fg">
+  <div className="flex min-h-screen flex-col bg-bg text-fg">
     <Reveal />
     <SiteHeader back={{ label: "← Home", href: "/" }} />
 
@@ -61,6 +61,6 @@ export const LegalPage = ({ label, heading, intro, children }: LegalPageProps): 
       </div>
     </main>
 
-    <MinimalFooter />
+    <SiteFooter />
   </div>
 );

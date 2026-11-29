@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/sections/site-header";
-import { MinimalFooter } from "@/components/sections/minimal-footer";
+import { SiteFooter } from "@/components/sections/site-footer";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 
 export const metadata: Metadata = {
@@ -52,7 +52,7 @@ export default function NotFound(): React.JSX.Element {
         </div>
       </main>
 
-      <MinimalFooter />
+      <SiteFooter />
     </div>
   );
 }
