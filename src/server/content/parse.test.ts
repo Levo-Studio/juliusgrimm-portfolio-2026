@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile } from "@/server/content/parse";
+import { ContentError, parseNoteFile, parseProjectFile } from "@/server/content/parse";
 
 const FRONTMATTER = `title: Reps
 subtitle: A gym tracker.
@@ -134,30 +134,6 @@ describe("parseProjectFile", () => {
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource("title: [unclosed")))[0]).toMatch(
       /^frontmatter is not valid YAML/
     );
-  });
-});
-
-describe("parseEarlierFile", () => {
-  const ITEM = "  - name: Steady\n    url: https://github.com/example/steady\n";
-
-  it("parses the items in order", () => {
-    const source = `items:\n${ITEM}  - name: Loop\n    url: https://github.com/example/loop\n`;
-    expect(parseEarlierFile("content/earlier.yml", source)).toEqual([
-      { name: "Steady", url: "https://github.com/example/steady" },
-      { name: "Loop", url: "https://github.com/example/loop" }
-    ]);
-  });
-
-  it("rejects links that are not https, missing fields and unknown keys", () => {
-    const source = "items:\n  - url: http://github.com/example/steady\n    stars: 3\n";
-    const problems = problemsOf(() => parseEarlierFile("content/earlier.yml", source)).join("\n");
-    expect(problems).toMatch(/items\.0\.name/);
-    expect(problems).toMatch(/items\.0\.url: must be an https URL/);
-    expect(problems).toMatch(/"stars"/);
-  });
-
-  it("rejects a file without a list of items", () => {
-    expect(problemsOf(() => parseEarlierFile("content/earlier.yml", ITEM))[0]).toMatch(/^earlier file: /);
   });
 });
 

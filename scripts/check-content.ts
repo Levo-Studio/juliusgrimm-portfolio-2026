@@ -24,5 +24,5 @@ for (const warning of visibleProjects.map(missingFaviconWarning)) {
 }
 
 console.log(
-  `Content OK: ${snapshot.projects.length} projects (${visibleProjects.length} visible), ${snapshot.notes.length} notes, ${snapshot.earlier.length} earlier projects.`
+  `Content OK: ${snapshot.projects.length} projects (${visibleProjects.length} visible), ${snapshot.notes.length} notes.`
 );

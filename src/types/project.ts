@@ -27,11 +27,6 @@ export type Project = {
   whyBuilt: Paragraph[];
 };
 
-export type EarlierItem = {
-  name: string;
-  url: string;
-};
-
 export type NoteBlock =
   | { kind: "heading"; text: string }
   | { kind: "paragraph"; paragraph: Paragraph }

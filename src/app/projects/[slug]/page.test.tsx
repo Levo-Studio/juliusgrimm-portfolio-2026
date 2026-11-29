@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToDocument } from "@/lib/test-render";
-import { FIXTURE_EARLIER, fixtureProject, writeContentFixture } from "@/server/content/test-fixture";
+import { fixtureProject, writeContentFixture } from "@/server/content/test-fixture";
 
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -26,7 +26,6 @@ let root = "";
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "project-page-test-"));
   writeContentFixture(root, {
-    "earlier.yml": FIXTURE_EARLIER,
     "projects/velve-auth.md": withLinks(fixtureProject("Velve Auth", "2026-09", "section: focus\nlead: true\n")),
     "projects/score.md": withLinks(fixtureProject("Score", "2026-08"))
   });

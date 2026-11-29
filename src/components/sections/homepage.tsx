@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Fragment } from "react";
 import { ProjectIcon } from "@/components/shared/project-icon";
 import { SaveScrollLink } from "@/components/shared/save-scroll-link";
 import { NewTabHint } from "@/components/shared/new-tab-hint";
@@ -15,7 +14,7 @@ import { getProjectSiteUrl } from "@/lib/project-icon";
 import { readTime } from "@/lib/read-time";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { cn } from "@/lib/utils";
-import type { EarlierItem, Note, Project } from "@/types/project";
+import type { Note, Project } from "@/types/project";
 
 const META_CLASS = "font-mono text-meta text-fg-faint";
 
@@ -123,29 +122,8 @@ const ProjectEntry = ({ project, first }: { project: Project; first: boolean }):
   </article>
 );
 
-const EarlierLine = ({ items }: { items: EarlierItem[] }): React.JSX.Element => (
-  <p id="earlier" className="m-0 border-t border-line pt-6 text-sub text-fg-muted">
-    Earlier:{" "}
-    {items.map((item, index) => (
-      <Fragment key={item.url}>
-        {index > 0 ? " · " : null}
-        <Link
-          href={item.url}
-          target="_blank"
-          rel="noreferrer"
-          className="text-fg-body underline decoration-fg-faint/50 decoration-1 underline-offset-4 hover:decoration-fg-body"
-        >
-          {item.name}
-          <span className="sr-only"> on GitHub</span>
-          <NewTabHint />
-        </Link>
-      </Fragment>
-    ))}
-  </p>
-);
-
 export const Homepage = (): React.JSX.Element => {
-  const { lead, related, notes, maintained, earlier } = getHomepageSections();
+  const { lead, related, notes, maintained } = getHomepageSections();
 
   return (
     <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, "flex flex-col gap-28 pt-18 pb-30")}>
@@ -171,7 +149,6 @@ export const Homepage = (): React.JSX.Element => {
           {maintained.map((project, index) => (
             <ProjectEntry key={project.slug} project={project} first={index === 0} />
           ))}
-          {earlier.length > 0 ? <EarlierLine items={earlier} /> : null}
         </Section>
       ) : null}
     </main>

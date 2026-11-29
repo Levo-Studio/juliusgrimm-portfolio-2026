@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToDocument } from "@/lib/test-render";
-import { FIXTURE_EARLIER, writeContentFixture } from "@/server/content/test-fixture";
+import { writeContentFixture } from "@/server/content/test-fixture";
 
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -35,7 +35,7 @@ let root = "";
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "note-page-test-"));
-  writeContentFixture(root, { "earlier.yml": FIXTURE_EARLIER, "notes/first-week.md": NOTE });
+  writeContentFixture(root, { "notes/first-week.md": NOTE });
   vi.spyOn(process, "cwd").mockReturnValue(root);
 });
 

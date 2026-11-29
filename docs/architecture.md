@@ -33,7 +33,6 @@ The main column is a list of flat sections, each with a small mono label as its 
 1. **Focus**: the `section: focus` project with `lead: true` first, with its icon before the title. The other focus projects follow, indented by the icon's width, also with their icon (Velve Auth under Velve). From `md` up the lead's icon hangs in the gutter, so its title keeps the shared edge. Only these entries show icons.
 2. **Notes**: every note newest first with title, summary and date. Rendered only when at least one note exists.
 3. **Projects**: one entry per `maintained` project: title linking to the case study, subtitle and meta line.
-4. **Earlier**: one line, "Earlier:" followed by the names from `content/earlier.yml`, each linking to its repository.
 
 Every entry ends in a mono meta line: the date, then its links as plain text separated by " · ". Links carry no underline until hover or focus; titles turn accent on hover.
 
@@ -41,7 +40,7 @@ Rows on the case study and 404 pages share the `.row-link` hover in `src/app/glo
 
 ## Content
 
-`src/server/content/parse.ts` turns one Markdown file into a project or a note, and `content/earlier.yml` into the earlier list: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has exactly two sections; a note has paragraphs, optional `##` subheadings, bullet lists and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
+`src/server/content/parse.ts` turns one Markdown file into a project or a note: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has exactly two sections; a note has paragraphs, optional `##` subheadings, bullet lists and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
 
 ## Security
 

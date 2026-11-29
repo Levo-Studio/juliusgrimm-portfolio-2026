@@ -1,10 +1,9 @@
-import type { EarlierItem, Note, Project } from "@/types/project";
+import type { Note, Project } from "@/types/project";
 import { formatContentErrors, readContent } from "./collect";
 
 type Content = {
   visibleProjects: Project[];
   notes: Note[];
-  earlier: EarlierItem[];
 };
 
 let cached: Content | null = null;
@@ -16,8 +15,7 @@ const loadContent = (): Content => {
   }
   return {
     visibleProjects: snapshot.projects.filter((project) => project.visible),
-    notes: snapshot.notes,
-    earlier: snapshot.earlier
+    notes: snapshot.notes
   };
 };
 
@@ -41,17 +39,15 @@ type HomepageSections = {
   related: Project[];
   notes: Note[];
   maintained: Project[];
-  earlier: EarlierItem[];
 };
 
 export const getHomepageSections = (): HomepageSections => {
-  const { visibleProjects, notes, earlier } = content();
+  const { visibleProjects, notes } = content();
   const focus = visibleProjects.filter((project) => project.section === "focus");
   return {
     lead: focus.find((project) => project.lead),
     related: focus.filter((project) => !project.lead),
     notes,
-    maintained: visibleProjects.filter((project) => project.section === "maintained"),
-    earlier
+    maintained: visibleProjects.filter((project) => project.section === "maintained")
   };
 };

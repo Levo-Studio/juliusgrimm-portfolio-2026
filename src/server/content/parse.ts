@@ -1,7 +1,7 @@
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import type { EarlierItem, Note, NoteBlock, Paragraph, Project } from "../../types/project";
+import type { Note, NoteBlock, Paragraph, Project } from "../../types/project";
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -65,10 +65,6 @@ const noteFrontmatterSchema = z.strictObject({
   date: z.string().refine(isCalendarDay, "must be a date in the form YYYY-MM-DD"),
   summary: text,
   tags: z.array(text).default([])
-});
-
-const earlierSchema = z.strictObject({
-  items: z.array(z.strictObject({ name: text, url: httpsUrl }))
 });
 
 const describeIssues = (error: z.ZodError, scope: string): string[] =>
@@ -300,14 +296,3 @@ export const parseNoteFile = (file: string, source: string): Note => {
 
   return { slug, ...frontmatter.data, body: body.blocks };
 };
-
-const parseYamlFile = <Schema extends z.ZodType>(file: string, source: string, schema: Schema, scope: string): z.output<Schema> => {
-  const yaml = parseYamlDocument(source, scope);
-  if (yaml.problems.length > 0) throw new ContentError(file, yaml.problems);
-  const result = schema.safeParse(yaml.value);
-  if (!result.success) throw new ContentError(file, describeIssues(result.error, scope));
-  return result.data;
-};
-
-export const parseEarlierFile = (file: string, source: string): EarlierItem[] =>
-  parseYamlFile(file, source, earlierSchema, "earlier file").items;

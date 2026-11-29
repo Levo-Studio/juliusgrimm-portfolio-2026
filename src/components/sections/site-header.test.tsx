@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToDocument } from "@/lib/test-render";
-import { FIXTURE_EARLIER, fixtureNote, fixtureProject, writeContentFixture } from "@/server/content/test-fixture";
+import { fixtureNote, fixtureProject, writeContentFixture } from "@/server/content/test-fixture";
 
 let root = "";
 
@@ -27,7 +27,6 @@ const navLinks = async (): Promise<string[][]> => {
 describe("SiteHeader", () => {
   it("links the homepage sections that exist, naming the focus link after the lead project", async () => {
     writeContentFixture(root, {
-      "earlier.yml": FIXTURE_EARLIER,
       "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n"),
       "projects/score.md": fixtureProject("Score", "2026-08"),
       "notes/first.md": fixtureNote("First", "2026-11-02")
@@ -42,7 +41,6 @@ describe("SiteHeader", () => {
 
   it("leaves out the notes link without notes", async () => {
     writeContentFixture(root, {
-      "earlier.yml": FIXTURE_EARLIER,
       "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n"),
       "projects/score.md": fixtureProject("Score", "2026-08")
     });

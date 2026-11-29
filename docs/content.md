@@ -92,13 +92,3 @@ pnpm favicons
 ```
 
 Without an icon the project shows its first letter instead.
-
-## Earlier
-
-`content/earlier.yml` holds the Earlier line at the bottom of the homepage: older projects with a name and an `https` link to the repository.
-
-```yaml
-items:
-  - name: Steady
-    url: https://github.com/Levo-Studio/steady
-```

@@ -3,17 +3,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToDocument } from "@/lib/test-render";
-import {
-  FIXTURE_EARLIER,
-  fixtureNote,
-  fixtureProject,
-  writeContentFixture
-} from "@/server/content/test-fixture";
+import { fixtureNote, fixtureProject, writeContentFixture } from "@/server/content/test-fixture";
 
 vi.mock("@/server/github", () => ({ getLastMainCommit: async () => null }));
 
 const BASE_CONTENT = {
-  "earlier.yml": FIXTURE_EARLIER,
   "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n"),
   "projects/velve-auth.md": fixtureProject("Velve Auth", "2026-09", "section: focus\n"),
   "projects/score.md": fixtureProject("Score", "2026-08")
@@ -47,12 +41,13 @@ const mainHeadings = (document: Document): string[] =>
   Array.from(document.querySelectorAll("main h2, main h3, main h4")).map((node) => `${node.tagName} ${accessibleText(node)}`);
 
 describe("Homepage", () => {
-  it("shows the lead with its related project, then projects and earlier, and no notes without notes", async () => {
+  it("shows the lead with its related project, then the projects, and no notes without notes", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
     expect(mainHeadings(document)).toEqual(["H2 Focus", "H3 Velve", "H3 Velve Auth", "H2 Projects", "H3 Score"]);
     expect(document.querySelector("#notes")).toBeNull();
+    expect(document.querySelector("main")?.textContent).not.toContain("Earlier");
     expect(document.querySelector('a[href^="/notes/"]')).toBeNull();
   });
 
@@ -89,16 +84,6 @@ describe("Homepage", () => {
     ]);
     expect(document.querySelectorAll("#focus h3 [aria-hidden]")).toHaveLength(2);
     expect(document.querySelectorAll("#projects [aria-hidden]")).toHaveLength(0);
-  });
-
-  it("shows earlier projects as one line of GitHub links", async () => {
-    writeContentFixture(root, BASE_CONTENT);
-    const document = await renderHomepage();
-
-    const earlier = document.querySelector("#earlier");
-    expect(earlier?.tagName).toBe("P");
-    expect(accessibleText(earlier as Element)).toBe("Earlier: Loop on GitHub (opens in a new tab)");
-    expect(earlier?.querySelector("a")?.getAttribute("href")).toBe("https://github.com/example/loop");
   });
 
   it("links the profiles in the intro with accessible names", async () => {

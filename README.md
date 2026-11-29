@@ -9,7 +9,7 @@ The source of my portfolio at [juliusgrimm.dev](https://juliusgrimm.dev): case s
 
 ## Highlights
 
-- **A quiet homepage.** A short intro with profile links on the left; the current focus, notes, the projects and one line of earlier work on the right.
+- **A quiet homepage.** A short intro with profile links on the left; the current focus, notes and the projects on the right.
 - **Content as files.** Every case study and note is a Markdown file in `content/`. No database, no admin panel, nothing to log into.
 - **Validated before every build.** A broken case study fails the build instead of reaching the live site.
 - **No cookies, no tracking scripts.** Page views are counted on the server with truncated IP addresses.
@@ -41,7 +41,7 @@ The site runs at http://localhost:3000. No environment variables are needed.
 | `pnpm dev` | Development server |
 | `pnpm build` | Validates content, then builds for production |
 | `pnpm start` | Serves the production build |
-| `pnpm content:check` | Validates all case studies, notes and the earlier list |
+| `pnpm content:check` | Validates all case studies and notes |
 | `pnpm favicons` | Downloads project icons into `public/favicons/` |
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript |
 | `pnpm test` | Unit tests |
@@ -50,7 +50,7 @@ The site runs at http://localhost:3000. No environment variables are needed.
 ## Project structure
 
 ```
-content/          case studies and notes (Markdown), the earlier list (YAML)
+content/          case studies and notes (Markdown)
 docs/             documentation
 public/           static files, including project icons
 scripts/          content check and favicon download
@@ -64,7 +64,7 @@ src/tests/        Playwright end-to-end and accessibility tests
 ## Documentation
 
 - [Architecture](docs/architecture.md): how a request is handled, rendering, security and privacy
-- [Content](docs/content.md): adding and editing case studies, notes and the earlier list
+- [Content](docs/content.md): adding and editing case studies and notes
 - [Testing](docs/testing.md): unit, end-to-end and accessibility tests
 - [Deployment](docs/deployment.md): CI, the merge gate and the path to Scaleway
 
