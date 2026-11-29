@@ -18,7 +18,7 @@ The source of my portfolio at [juliusgrimm.dev](https://juliusgrimm.dev): case s
 
 ## Tech stack
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, GSAP, Zod. Tested with Vitest, Playwright and axe. Built and deployed with GitHub Actions.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, Zod. Tested with Vitest, Playwright and axe. Built and deployed with GitHub Actions.
 
 ## Getting started
 
