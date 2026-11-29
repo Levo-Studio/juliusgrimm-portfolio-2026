@@ -26,9 +26,9 @@ const findings = async (page: Page): Promise<Finding[]> => {
   }));
 };
 
-const projectPaths = async (page: Page): Promise<string[]> => {
+const articlePaths = async (page: Page): Promise<string[]> => {
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
-  return [...sitemap.matchAll(/\/projects\/([^<]+)<\/loc>/g)].map((match) => `/projects/${match[1]}`);
+  return [...sitemap.matchAll(/juliusgrimm\.dev(\/(?:projects|notes)\/[^<]+)<\/loc>/g)].map((match) => match[1]);
 };
 
 for (const colorScheme of COLOR_SCHEMES) {
@@ -43,9 +43,9 @@ for (const colorScheme of COLOR_SCHEMES) {
         });
       }
 
-      test("every project page has no WCAG 2.1 AA violation", async ({ page }) => {
+      test("every case study and note has no WCAG 2.1 AA violation", async ({ page }) => {
         test.setTimeout(120_000);
-        const paths = await projectPaths(page);
+        const paths = await articlePaths(page);
         expect(paths.length).toBeGreaterThan(0);
         for (const path of paths) {
           await open(page, path);

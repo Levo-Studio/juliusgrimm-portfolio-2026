@@ -1,6 +1,5 @@
 const applyStoredThemeBeforeFirstPaint = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}`;
-const hideRevealSectionsOnlyWhenJavaScriptRuns = `document.documentElement.classList.add("reveal-ready")`;
-const prePaintScript = `(function(){${applyStoredThemeBeforeFirstPaint}${hideRevealSectionsOnlyWhenJavaScriptRuns}})()`;
+const prePaintScript = `(function(){${applyStoredThemeBeforeFirstPaint}})()`;
 
 type PrePaintScriptProps = { cspNonce: string | undefined };
 

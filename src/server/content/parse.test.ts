@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContentError, parseProjectFile, parseStackFile } from "@/server/content/parse";
+import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile, parseStackFile } from "@/server/content/parse";
 
 const FRONTMATTER = `title: Reps
 subtitle: A gym tracker.
@@ -56,6 +56,17 @@ describe("parseProjectFile", () => {
         { text: " was a CRM.", href: null }
       ]
     ]);
+  });
+
+  it("puts a project in the maintained section unless it says otherwise", () => {
+    expect(parseProjectFile("reps.md", projectSource()).section).toBe("maintained");
+    expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus`)).section).toBe("focus");
+  });
+
+  it("rejects an unknown section", () => {
+    const problems = problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: archive`)));
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^section: /);
   });
 
   it("keeps visible: false", () => {
@@ -132,5 +143,95 @@ describe("parseStackFile", () => {
     expect(problems).toHaveLength(2);
     expect(problems.join("\n")).toMatch(/groups\.0\.color/);
     expect(problems.join("\n")).toMatch(/"icon"/);
+  });
+});
+
+describe("parseEarlierFile", () => {
+  const ITEM = "  - name: Steady\n    description: iOS weight tracker.\n    url: https://github.com/example/steady\n";
+
+  it("parses the items in order", () => {
+    const source = `items:\n${ITEM}  - name: Loop\n    description: iOS study timer.\n    url: https://github.com/example/loop\n`;
+    expect(parseEarlierFile("content/earlier.yml", source)).toEqual([
+      { name: "Steady", description: "iOS weight tracker.", url: "https://github.com/example/steady" },
+      { name: "Loop", description: "iOS study timer.", url: "https://github.com/example/loop" }
+    ]);
+  });
+
+  it("rejects links that are not https, missing fields and unknown keys", () => {
+    const source = "items:\n  - name: Steady\n    url: http://github.com/example/steady\n    stars: 3\n";
+    const problems = problemsOf(() => parseEarlierFile("content/earlier.yml", source)).join("\n");
+    expect(problems).toMatch(/items\.0\.description/);
+    expect(problems).toMatch(/items\.0\.url: must be an https URL/);
+    expect(problems).toMatch(/"stars"/);
+  });
+
+  it("rejects a file without a list of items", () => {
+    expect(problemsOf(() => parseEarlierFile("content/earlier.yml", ITEM))[0]).toMatch(/^earlier file: /);
+  });
+});
+
+describe("parseNoteFile", () => {
+  const NOTE_FRONTMATTER = "title: First week\ndate: 2026-11-02\nsummary: What broke first.";
+  const NOTE_BODY = `The first paragraph,
+over two lines.
+
+## What broke
+
+It was the [kernel](https://example.com/kernel).
+
+Then the tests.`;
+
+  const noteSource = (frontmatter = NOTE_FRONTMATTER, body = NOTE_BODY): string => `---\n${frontmatter}\n---\n\n${body}\n`;
+
+  it("parses frontmatter, paragraphs, subheadings and inline links", () => {
+    expect(parseNoteFile("content/notes/first-week.md", noteSource())).toEqual({
+      slug: "first-week",
+      title: "First week",
+      date: "2026-11-02",
+      summary: "What broke first.",
+      body: [
+        { kind: "paragraph", paragraph: [{ text: "The first paragraph, over two lines.", href: null }] },
+        { kind: "heading", text: "What broke" },
+        {
+          kind: "paragraph",
+          paragraph: [
+            { text: "It was the ", href: null },
+            { text: "kernel", href: "https://example.com/kernel" },
+            { text: ".", href: null }
+          ]
+        },
+        { kind: "paragraph", paragraph: [{ text: "Then the tests.", href: null }] }
+      ]
+    });
+  });
+
+  it("rejects dates that are not real days in the form YYYY-MM-DD", () => {
+    for (const date of ["2026-11", "2026-02-30", "2026-1-02", "November 2, 2026"]) {
+      const frontmatter = NOTE_FRONTMATTER.replace("date: 2026-11-02", `date: ${date}`);
+      expect(problemsOf(() => parseNoteFile("first-week.md", noteSource(frontmatter)))).toEqual([
+        "date: must be a date in the form YYYY-MM-DD"
+      ]);
+    }
+  });
+
+  it("rejects missing and unknown frontmatter keys", () => {
+    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource("title: First week\ndate: 2026-11-02\ntags: [a]")));
+    expect(problems.join("\n")).toMatch(/summary/);
+    expect(problems.join("\n")).toMatch(/"tags"/);
+  });
+
+  it("rejects other heading levels, empty subheadings, http links and a bad file name", () => {
+    const body = "# Title\n\nText with an [old link](http://example.com).\n\n### Deep\n\n## Empty";
+    expect(problemsOf(() => parseNoteFile("First_Week.md", noteSource(NOTE_FRONTMATTER, body)))).toEqual([
+      'file name "First_Week" must match ^[a-z0-9-]+$',
+      '"# Title" is not allowed, use ## for subheadings',
+      '"### Deep" is not allowed, use ## for subheadings',
+      'subheading "## Empty" has no text under it',
+      'body: link "http://example.com" must be an https URL'
+    ]);
+  });
+
+  it("rejects a note without text", () => {
+    expect(problemsOf(() => parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "")))).toEqual(["the note has no text"]);
   });
 });

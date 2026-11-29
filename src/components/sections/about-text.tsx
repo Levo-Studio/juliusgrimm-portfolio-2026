@@ -30,7 +30,7 @@ export const AboutText = ({ children }: AboutTextProps): React.JSX.Element => {
   const words = splitHandPickedHighlights(children);
 
   return (
-    <p className="m-0 max-w-[56ch] text-[15px] leading-[1.6] text-pretty md:text-[17px] md:leading-[1.62] lg:max-w-[63ch]">
+    <p className="m-0 text-[16px] leading-[1.65] text-pretty">
       {words.map(({ display, highlighted }, index) => (
         <span key={`${display}-${index}`}>
           <span data-word className={highlighted ? "text-accent" : undefined}>

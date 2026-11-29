@@ -1,0 +1,7 @@
+items:
+  - name: Steady
+    description: iOS weight tracker. Data stays in Apple Health.
+    url: https://github.com/Levo-Studio/steady
+  - name: Loop
+    description: iOS study timer. No account, no tracking.
+    url: https://github.com/Levo-Studio/loop

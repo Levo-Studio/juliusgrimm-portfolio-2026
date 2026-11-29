@@ -35,7 +35,6 @@ const hydrated = (page: Page): Promise<boolean> =>
 
 const expectCleanPage = async (page: Page, seen: Watch): Promise<void> => {
   await expect.poll(() => hydrated(page), { message: "React hydrated the page" }).toBe(true);
-  await expect(page.locator("html")).toHaveClass(/\breveal-ready\b/);
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
   expect(seen.consoleErrors).toEqual([]);
@@ -51,13 +50,13 @@ const expectNonceCsp = (csp: string | undefined): string => {
 };
 
 test.describe("public pages under the CSP", () => {
-  const projectSlugs = async (page: Page): Promise<string[]> => {
+  const articlePaths = async (page: Page): Promise<string[]> => {
     const sitemap = await (await page.request.get("/sitemap.xml")).text();
-    return [...sitemap.matchAll(/\/projects\/([^<]+)<\/loc>/g)].map((match) => match[1]);
+    return [...sitemap.matchAll(/juliusgrimm\.dev(\/(?:projects|notes)\/[^<]+)<\/loc>/g)].map((match) => match[1]);
   };
 
   test("project pages exist to check", async ({ page }) => {
-    expect((await projectSlugs(page)).length).toBeGreaterThan(0);
+    expect((await articlePaths(page)).filter((path) => path.startsWith("/projects/")).length).toBeGreaterThan(0);
   });
 
   for (const path of ["/", "/impressum", ...NOT_FOUND_PATHS]) {
@@ -77,12 +76,12 @@ test.describe("public pages under the CSP", () => {
     });
   }
 
-  test("every project page renders with no CSP violation", async ({ page }) => {
+  test("every case study and note renders with no CSP violation", async ({ page }) => {
     test.setTimeout(120_000);
     const seen = await watch(page);
-    for (const slug of await projectSlugs(page)) {
-      const response = await page.goto(`/projects/${slug}`);
-      expect(response?.status(), slug).toBe(200);
+    for (const path of await articlePaths(page)) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(200);
       expectNonceCsp(response?.headers()["content-security-policy"]);
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
       await expectCleanPage(page, seen);
@@ -144,7 +143,7 @@ test.describe("routes after the content move", () => {
 
   test("project rows show their local favicon files", async ({ page }) => {
     await page.goto("/");
-    const icons = page.locator('#projects img[src^="/favicons/"]');
+    const icons = page.locator('main img[src^="/favicons/"]');
     await expect(icons).not.toHaveCount(0);
     for (const icon of await icons.all()) {
       await icon.scrollIntoViewIfNeeded();

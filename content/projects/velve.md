@@ -2,6 +2,7 @@
 title: Velve
 subtitle: A European cloud platform, built from further down than usual.
 date: 2026-09
+section: focus
 stack: [Caprock (own microkernel), Gabbro (own systems language), Rust, TypeScript, PostgreSQL]
 links:
   - label: Velve waitlist

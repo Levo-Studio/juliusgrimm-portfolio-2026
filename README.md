@@ -18,7 +18,7 @@ The source of my portfolio at [juliusgrimm.dev](https://juliusgrimm.dev): case s
 
 ## Tech stack
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, GSAP, Zod. Tested with Vitest, Playwright and axe. Built and deployed with GitHub Actions.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, Zod. Tested with Vitest, Playwright and axe. Built and deployed with GitHub Actions.
 
 ## Getting started
 
@@ -40,7 +40,7 @@ The site runs at http://localhost:3000. No environment variables are needed.
 | `pnpm dev` | Development server |
 | `pnpm build` | Validates content, then builds for production |
 | `pnpm start` | Serves the production build |
-| `pnpm content:check` | Validates all case studies and the stack |
+| `pnpm content:check` | Validates all case studies, notes, the stack and the earlier list |
 | `pnpm favicons` | Downloads project icons into `public/favicons/` |
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript |
 | `pnpm test` | Unit tests |
@@ -49,7 +49,7 @@ The site runs at http://localhost:3000. No environment variables are needed.
 ## Project structure
 
 ```
-content/          case studies (Markdown) and the stack section (YAML)
+content/          case studies and notes (Markdown), the stack and earlier lists (YAML)
 docs/             documentation
 public/           static files, including project icons
 scripts/          content check and favicon download

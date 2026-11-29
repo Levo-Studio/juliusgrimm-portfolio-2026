@@ -2,6 +2,7 @@
 title: Velve Auth
 subtitle: We wrote the operating system. The login was not going to be someone else's.
 date: 2026-09
+section: focus
 stack: [TypeScript, PostgreSQL, Node.js, Argon2id, WebAuthn, "@noble/hashes", GitHub Actions]
 links:
   - label: GitHub
