@@ -19,7 +19,7 @@ import type { Note, Project } from "@/types/project";
 const META_CLASS = "font-mono text-meta text-fg-faint";
 
 const Intro = (): React.JSX.Element => (
-  <section aria-labelledby="name" className="flex flex-col gap-[22px]">
+  <section id="about" aria-labelledby="name" className="flex scroll-mt-6 flex-col gap-[22px]">
     <h1 id="name" className="m-0 text-display">
       Julius Grimm
     </h1>

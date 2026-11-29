@@ -4,6 +4,7 @@ import { BackLink } from "@/components/shared/back-link";
 import { PageHeading } from "@/components/shared/page-heading";
 import { ARTICLE_MAIN_CLASS, CONTAINER_CLASS } from "@/components/shared/layout";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
+import { contactEmailHref } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 const DESTINATIONS = [
   { label: "Projects", note: "A collection of overengineered ideas.", href: "/#projects" },
   { label: "About", note: "Who is behind all of this.", href: "/#about" },
-  { label: "Contact", note: "One more side project won't hurt.", href: "/#contact" }
+  { label: "Contact", note: "One more side project won't hurt.", href: contactEmailHref }
 ];
 
 export default function NotFound(): React.JSX.Element {

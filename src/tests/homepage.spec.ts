@@ -17,3 +17,12 @@ test("homepage shows notes only when notes exist, and every note link works", as
   expect(noteLinks).toEqual(notePaths);
   for (const path of notePaths) expect((await page.request.get(path)).status(), path).toBe(200);
 });
+
+test("the 404 page links only to homepage sections that exist", async ({ page }) => {
+  await page.goto("/this-page-does-not-exist");
+  const hashes = await page.locator('main a[href^="/#"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")?.slice(1)));
+  expect(hashes.length).toBeGreaterThan(0);
+
+  await page.goto("/");
+  for (const hash of hashes) await expect(page.locator(hash ?? ""), hash).toHaveCount(1);
+});
