@@ -1,11 +1,7 @@
 FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS base
 
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-
-RUN corepack enable
 RUN --mount=type=bind,source=package.json,target=/tmp/package.json \
-    corepack install --global "$(node -p "require('/tmp/package.json').packageManager")"
+    npm install --global --no-fund --no-audit "$(node -p "require('/tmp/package.json').packageManager")"
 
 FROM base AS deps
 WORKDIR /app
