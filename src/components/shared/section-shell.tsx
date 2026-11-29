@@ -23,9 +23,9 @@ export const SectionShell = ({
     <section
       id={id}
       {...(reveal ? { "data-reveal": "" } : {})}
-      className={cn("grid grid-cols-1 gap-x-10 gap-y-3 lg:grid-cols-[120px_minmax(0,1fr)]", className)}
+      className={cn("grid grid-cols-1 gap-x-10 gap-y-3 lg:grid-cols-[136px_minmax(0,1fr)]", className)}
     >
-      <Label className="m-0 font-mono text-[10px] font-medium uppercase leading-[1.6] tracking-[0.16em] text-fg-muted md:pt-[7px]">
+      <Label className="m-0 font-mono text-[12px] font-medium uppercase leading-[1.6] tracking-[0.14em] text-fg-muted md:pt-[4px]">
         {label}
       </Label>
       <div className="min-w-0">{children}</div>

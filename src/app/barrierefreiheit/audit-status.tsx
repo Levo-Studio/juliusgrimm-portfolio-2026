@@ -34,10 +34,5 @@ export const AuditStatus = (): React.JSX.Element => (
       Geprüft wurde im Browser Chromium. Ein Test mit Screenreadern selbst, etwa VoiceOver oder NVDA, hat nicht
       stattgefunden; geprüft wurde der Code, den diese Programme auswerten.
     </p>
-    <p className="m-0">
-      Die Zeichengrafik im Kopfbereich der Startseite hat bewusst einen geringen Kontrast. Sie ist rein dekorativ,
-      enthält keine Information, ist für Screenreader ausgeblendet und deshalb von der Kontrastanforderung
-      ausgenommen.
-    </p>
   </LegalSection>
 );

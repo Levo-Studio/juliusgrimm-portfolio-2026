@@ -96,38 +96,38 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
       <main id={MAIN_CONTENT_ID} className="flex flex-col">
         <div
           data-reveal
-          className="grid grid-cols-1 gap-x-10 gap-y-4 px-[22px] pt-10 pb-8 md:px-14 md:pt-16 md:pb-12 lg:grid-cols-[120px_minmax(0,min(1380px,60vw))]"
+          className="grid grid-cols-1 gap-x-10 gap-y-4 px-[22px] pt-10 pb-8 md:px-14 md:pt-16 md:pb-12 lg:grid-cols-[136px_minmax(0,min(1380px,60vw))]"
         >
-          <p className="flex h-[18px] items-center font-mono text-[10px] font-medium uppercase leading-none tracking-[0.16em] text-fg-muted">
+          <p className="m-0 flex h-[18px] items-center font-mono text-[12px] font-medium uppercase leading-none tracking-[0.14em] text-fg-muted">
             Case study
           </p>
           <div>
             <div className="mb-4 flex h-[18px] items-center gap-[9px] md:mb-[22px] md:gap-2.5">
               <ProjectIcon faviconUrl={favicon} title={project.title} />
-              <span className="font-mono text-[10px] leading-none tracking-[0.06em] text-fg-faint md:text-[11px]">
+              <span className="font-mono text-[12px] leading-none tracking-[0.06em] text-fg-faint">
                 {getProjectMonthShort(project.date)}
               </span>
             </div>
             <h1 className="m-0 mb-2.5 text-[30px] font-light leading-[1.16] tracking-[-0.022em] md:mb-3 md:text-[42px] md:leading-[1.14] md:tracking-[-0.024em]">
               {project.title}
             </h1>
-            <p className="m-0 text-[15px] leading-[1.55] text-fg-muted md:text-[17px] md:leading-[1.6]">
+            <p className="m-0 text-[16px] leading-[1.55] text-fg-muted md:text-[17px] md:leading-[1.6]">
               {project.subtitle}
             </p>
           </div>
         </div>
 
         <div className="flex flex-col gap-7 px-[22px] pb-10 md:gap-[34px] md:px-14 md:pb-16">
-          <SectionShell label="Context" reveal={false} className="lg:grid-cols-[120px_minmax(0,min(1380px,60vw))]">
-            <div className="flex flex-col gap-[18px] text-[15px] leading-[1.68] text-fg-body md:text-[16px]">
+          <SectionShell label="Context" reveal={false} className="lg:grid-cols-[136px_minmax(0,min(1380px,60vw))]">
+            <div className="flex flex-col gap-[18px] text-[16px] leading-[1.68] text-fg-body">
               {project.context.map((paragraph, index) => (
                 <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
               ))}
             </div>
           </SectionShell>
 
-          <SectionShell label="Why I built it" reveal={false} className="lg:grid-cols-[120px_minmax(0,min(1380px,60vw))]">
-            <div className="flex flex-col gap-3.5 text-[15px] leading-[1.68] text-fg-body md:gap-[18px] md:text-[16px]">
+          <SectionShell label="Why I built it" reveal={false} className="lg:grid-cols-[136px_minmax(0,min(1380px,60vw))]">
+            <div className="flex flex-col gap-3.5 text-[16px] leading-[1.68] text-fg-body md:gap-[18px]">
               {project.whyBuilt.map((paragraph, index) => (
                 <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
               ))}
@@ -151,7 +151,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
 
           {project.links.length > 0 ? (
             <SectionShell label="Links" reveal={false}>
-              <div className="flex flex-col gap-2.5 text-[14px] md:flex-row md:gap-[22px]">
+              <div className="flex flex-col gap-2.5 text-[15px] md:flex-row md:flex-wrap md:gap-x-[22px]">
                 {project.links.map((link, position) => (
                   <Link
                     key={link.url}
@@ -182,8 +182,8 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
                       <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(entry.links))} title={entry.title} />
                     </span>
                     <span className="flex min-w-0 flex-col gap-1 md:contents">
-                      <span className="text-[14px] leading-[1.25] md:text-[15px]">{entry.title}</span>
-                      <span className="text-[12px] leading-[1.35] text-fg-muted md:text-[13px]">
+                      <span className="text-[15px] leading-[1.3] md:text-[16px]">{entry.title}</span>
+                      <span className="text-[13px] leading-[1.4] text-fg-muted">
                         {entry.subtitle}
                       </span>
                     </span>

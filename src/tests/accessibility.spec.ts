@@ -2,7 +2,6 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const WCAG_21_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-const DECORATIVE_ASCII_ART = 'pre[aria-hidden="true"]';
 const STATIC_PATHS = ["/", "/impressum", "/datenschutz", "/barrierefreiheit", "/this-page-does-not-exist"];
 const COLOR_SCHEMES = ["light", "dark"] as const;
 const VIEWPORTS = [
@@ -18,7 +17,7 @@ const open = async (page: Page, path: string): Promise<void> => {
 };
 
 const findings = async (page: Page): Promise<Finding[]> => {
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).exclude(DECORATIVE_ASCII_ART).analyze();
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
   return violations.map((violation) => ({
     rule: violation.id,
     impact: violation.impact,

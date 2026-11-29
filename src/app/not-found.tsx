@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/sections/site-header";
-import { MinimalFooter } from "@/components/sections/minimal-footer";
+import { SiteFooter } from "@/components/sections/site-footer";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 
 export const metadata: Metadata = {
@@ -24,15 +24,15 @@ export default function NotFound(): React.JSX.Element {
       <SiteHeader back={{ label: "← Home", href: "/" }} />
 
       <main id={MAIN_CONTENT_ID} className="flex flex-1 flex-col">
-        <div className="grid flex-1 grid-cols-1 content-start gap-x-10 gap-y-4 px-[22px] pt-16 pb-10 md:grid-cols-[120px_minmax(0,640px)] md:px-14 md:pt-24">
-          <p className="font-mono text-[10px] font-medium uppercase leading-[1.6] tracking-[0.16em] text-accent md:pt-[7px]">
+        <div className="grid flex-1 grid-cols-1 content-start gap-x-10 gap-y-4 px-[22px] pt-16 pb-10 md:grid-cols-[136px_minmax(0,640px)] md:px-14 md:pt-24">
+          <p className="m-0 font-mono text-[12px] font-medium uppercase leading-[1.6] tracking-[0.14em] text-accent md:pt-[14px]">
             404
           </p>
           <div>
             <h1 className="m-0 text-[30px] font-light leading-[1.16] tracking-[-0.022em] md:text-[42px] md:leading-[1.14] md:tracking-[-0.024em]">
               This page does not exist.
             </h1>
-            <p className="m-0 mt-2.5 text-[15px] leading-[1.55] text-fg-muted md:mt-3 md:text-[17px] md:leading-[1.6]">
+            <p className="m-0 mt-2.5 text-[16px] leading-[1.55] text-fg-muted md:mt-3 md:text-[17px] md:leading-[1.6]">
               Probably overengineered into another route.
             </p>
 
@@ -43,8 +43,8 @@ export default function NotFound(): React.JSX.Element {
                   href={item.href}
                   className="row-link flex flex-col gap-1 border-b border-line px-1 py-[13px] md:grid md:grid-cols-[140px_minmax(0,1fr)] md:items-baseline md:gap-[18px] md:px-3 md:py-3.5"
                 >
-                  <span className="text-[14px] md:text-[15px]">{item.label}</span>
-                  <span className="text-[12px] leading-[1.35] text-fg-muted md:text-[13px]">{item.note}</span>
+                  <span className="text-[15px] md:text-[16px]">{item.label}</span>
+                  <span className="text-[13px] leading-[1.4] text-fg-muted">{item.note}</span>
                 </Link>
               ))}
             </div>
@@ -52,7 +52,7 @@ export default function NotFound(): React.JSX.Element {
         </div>
       </main>
 
-      <MinimalFooter />
+      <SiteFooter />
     </div>
   );
 }

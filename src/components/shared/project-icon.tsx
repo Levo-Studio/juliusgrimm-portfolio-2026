@@ -15,7 +15,7 @@ export const ProjectIcon = ({ faviconUrl, title }: ProjectIconProps): React.JSX.
     return (
       <span
         aria-hidden
-        className="size-[18px] text-[9px] grid shrink-0 place-items-center rounded-full bg-accent font-mono font-medium text-accent-fg"
+        className="grid size-[18px] text-[12px] leading-none shrink-0 place-items-center rounded-full bg-accent font-mono font-medium text-accent-fg"
       >
         {fallbackInitial}
       </span>

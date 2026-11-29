@@ -111,6 +111,10 @@ body {
   outline-offset: -2px;
 }
 
+.row-link:has(:focus-visible) {
+  background-color: var(--tint);
+}
+
 .row-flash {
   animation: row-flash 4s ease-in-out;
 }
