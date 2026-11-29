@@ -119,9 +119,7 @@ describe("Homepage", () => {
     expect(firstNote?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
     expect(firstNote?.querySelector("p")?.textContent).toBe("02 / 11 / 2026");
     expect(firstNote?.textContent).toContain("Summary of Newer.");
-    const readLink = Array.from(firstNote?.querySelectorAll("a") ?? []).at(-1);
-    expect(readLink?.getAttribute("href")).toBe("/notes/newer");
-    expect(accessibleText(readLink as Element)).toBe("Read the note: Newer");
+    expect(firstNote?.querySelectorAll("a")).toHaveLength(1);
   });
 
   it("renders no Notes section when every note is a draft", async () => {

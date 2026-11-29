@@ -39,10 +39,10 @@ The intro opens the page at full width: the name as the only `h1`, the `@levo-st
 Below follow labelled rows, each with a small mono label as its `h2` and every entry title as an `h3`:
 
 1. **Focus**: the `section: focus` project with `lead: true` first, then the other focus projects (Velve, then Velve Auth).
-2. **Notes**: every published note newest first with date, title, summary and a read link. Rendered only when at least one published note exists; notes with `draft: true` only show in `next dev`, marked "Draft".
+2. **Notes**: every published note newest first, as entries like the ones below with the date in place of the month and the summary in place of the subtitle. Rendered only when at least one published note exists; notes with `draft: true` only show in `next dev`, marked "Draft".
 3. **Projects**: one entry per `maintained` project.
 
-Focus and Projects share one entry: title with the month at the right of the same row, then the subtitle, separated by hairlines. The title link stretches over the whole entry, so the entry is the tap target and takes the `.row-link` hover from `src/app/globals.css` (tint, accent edge, an 8 px indent). The list pulls the entries' padding outwards, so titles and subtitles start on the label's left edge, months end on the container's right edge and only the hover tint reaches past them; the visible gap between intro, Focus and Projects is the same (64 px on desktop, 48 px on phones). Focus entries show their 16 px project icon in front of the title.
+Focus, Notes and Projects share one entry: title with the month at the right of the same row, then the subtitle, separated by hairlines. The title link stretches over the whole entry, so the entry is the tap target and takes the `.row-link` hover from `src/app/globals.css` (tint, accent edge, an 8 px indent). The list pulls the entries' padding outwards, so titles and subtitles start on the label's left edge, months end on the container's right edge and only the hover tint reaches past them; the visible gap between intro, Focus and Projects is the same (64 px on desktop, 48 px on phones). Focus entries show their 16 px project icon in front of the title.
 
 ## Case studies and notes
 

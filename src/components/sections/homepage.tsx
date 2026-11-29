@@ -91,21 +91,21 @@ const ProjectEntry = ({ project, first }: { project: Project; first: boolean }):
 );
 
 const NoteEntry = ({ note }: { note: Note }): React.JSX.Element => (
-  <article id={`note-${note.slug}`} aria-labelledby={`note-${note.slug}-title`} className="flex flex-col gap-2">
-    <p className={cn(META_CLASS, "m-0")}>
-      <time dateTime={note.date}>{getNoteDateShort(note.date)}</time>
-      {note.draft ? <span className="text-accent"> · Draft</span> : null}
-    </p>
-    <h3 id={`note-${note.slug}-title`} className="m-0 text-heading">
-      <SaveScrollLink href={`/notes/${note.slug}`} className="-my-2 inline-flex min-h-11 items-center py-2">
+  <article
+    id={`note-${note.slug}`}
+    aria-labelledby={`note-${note.slug}-title`}
+    className="row-link relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-4 pr-1 md:py-5 md:pr-3"
+  >
+    <h3 id={`note-${note.slug}-title`} className="m-0 text-entry">
+      <SaveScrollLink href={`/notes/${note.slug}`} className="after:absolute after:inset-0 hover:no-underline">
         {note.title}
       </SaveScrollLink>
     </h3>
-    <p className="m-0 max-w-[720px] text-sub text-fg-muted">{note.summary}</p>
-    <SaveScrollLink href={`/notes/${note.slug}`} className="inline-flex min-h-11 items-center self-start text-nav text-accent">
-      Read the note<span aria-hidden> →</span>
-      <span className="sr-only">: {note.title}</span>
-    </SaveScrollLink>
+    <p className={cn(META_CLASS, "m-0 whitespace-nowrap")}>
+      <time dateTime={note.date}>{getNoteDateShort(note.date)}</time>
+      {note.draft ? <span className="text-accent"> · Draft</span> : null}
+    </p>
+    <p className="col-span-2 m-0 text-sub text-fg-muted">{note.summary}</p>
   </article>
 );
 
@@ -124,7 +124,7 @@ export const Homepage = (): React.JSX.Element => {
         </Section>
       ) : null}
       {notes.length > 0 ? (
-        <Section id="notes" label="Notes" labelClassName="md:pt-1" className="gap-12">
+        <Section id="notes" label="Notes" labelClassName={ENTRY_LABEL_CLASS} className={ENTRY_LIST_CLASS}>
           {notes.map((note) => (
             <NoteEntry key={note.slug} note={note} />
           ))}
