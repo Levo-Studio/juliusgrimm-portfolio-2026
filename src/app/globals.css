@@ -136,8 +136,7 @@ body {
   .row-link {
     --row-pad: 4px;
     padding-left: var(--row-pad);
-    border-left: 1px solid transparent;
-    transition: background-color 0.18s ease, padding-left 0.18s ease, border-left-color 0.18s ease, color 0.25s ease;
+    transition: background-color 0.18s ease, padding-left 0.18s ease, box-shadow 0.18s ease, color 0.25s ease;
   }
 
   @media (width >= 48rem) {
@@ -149,7 +148,7 @@ body {
   @media (hover: hover) {
     .row-link:hover {
       background-color: var(--tint);
-      border-left-color: var(--accent);
+      box-shadow: inset 1px 0 0 var(--accent);
       padding-left: calc(var(--row-pad) + 8px);
     }
   }

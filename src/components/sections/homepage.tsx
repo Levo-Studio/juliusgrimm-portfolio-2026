@@ -16,7 +16,8 @@ import { cn } from "@/lib/utils";
 import type { Note, Project } from "@/types/project";
 
 const META_CLASS = "font-mono text-meta text-fg-faint";
-const ENTRY_LABEL_CLASS = "md:pt-6";
+const ENTRY_LABEL_CLASS = "md:pt-1";
+const ENTRY_LIST_CLASS = "-mx-1 -mb-4 md:-mx-3 md:-my-5";
 
 const Intro = (): React.JSX.Element => (
   <section id="about" aria-labelledby="name" className="flex scroll-mt-6 flex-col gap-3">
@@ -68,24 +69,24 @@ const ProjectEntry = ({ project, first }: { project: Project; first: boolean }):
     id={`project-${project.slug}`}
     aria-labelledby={`project-${project.slug}-title`}
     className={cn(
-      "row-link relative grid grid-cols-[16px_minmax(0,1fr)] gap-x-2 gap-y-1 py-4 pr-1 md:grid-cols-[16px_minmax(0,1fr)_auto] md:items-baseline md:py-5 md:pr-3",
-      !first && "border-t"
+      "row-link relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-4 pr-1 md:py-5 md:pr-3",
+      !first && "before:absolute before:inset-x-1 before:top-0 before:h-px before:bg-line md:before:inset-x-3"
     )}
   >
-    <span aria-hidden className="row-start-2 flex h-[1lh] items-center self-start text-entry md:row-start-1">
+    <h3 id={`project-${project.slug}-title`} className="m-0 text-entry">
       {project.section === "focus" ? (
-        <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} size={16} />
+        <span aria-hidden className="mr-2 inline-flex h-[1lh] items-center align-top">
+          <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} size={16} />
+        </span>
       ) : null}
-    </span>
-    <h3 id={`project-${project.slug}-title`} className="row-start-2 m-0 text-entry md:row-start-1">
       <SaveScrollLink href={`/projects/${project.slug}`} className="after:absolute after:inset-0 hover:no-underline">
         {project.title}
       </SaveScrollLink>
     </h3>
-    <time dateTime={project.date} className={cn(META_CLASS, "col-start-2 row-start-1 whitespace-nowrap md:col-start-3")}>
+    <time dateTime={project.date} className={cn(META_CLASS, "whitespace-nowrap")}>
       {getProjectMonthShort(project.date)}
     </time>
-    <p className="col-start-2 m-0 text-sub text-fg-muted md:col-end-4">{project.subtitle}</p>
+    <p className="col-span-2 m-0 text-sub text-fg-muted">{project.subtitle}</p>
   </article>
 );
 
@@ -112,11 +113,11 @@ export const Homepage = (): React.JSX.Element => {
   const { lead, related, notes, maintained } = getHomepageSections();
 
   return (
-    <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, "flex flex-col gap-12 pt-8 pb-16 md:gap-20 md:pt-16 md:pb-24")}>
+    <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, "flex flex-col gap-12 pt-8 pb-16 md:gap-16 md:pt-16 md:pb-24")}>
       <ScrollToHash />
       <Intro />
       {lead ? (
-        <Section id="focus" label="Focus" labelClassName={ENTRY_LABEL_CLASS}>
+        <Section id="focus" label="Focus" labelClassName={ENTRY_LABEL_CLASS} className={ENTRY_LIST_CLASS}>
           {[lead, ...related].map((project, index) => (
             <ProjectEntry key={project.slug} project={project} first={index === 0} />
           ))}
@@ -130,7 +131,7 @@ export const Homepage = (): React.JSX.Element => {
         </Section>
       ) : null}
       {maintained.length > 0 ? (
-        <Section id="projects" label="Projects" labelClassName={ENTRY_LABEL_CLASS}>
+        <Section id="projects" label="Projects" labelClassName={ENTRY_LABEL_CLASS} className={ENTRY_LIST_CLASS}>
           {maintained.map((project, index) => (
             <ProjectEntry key={project.slug} project={project} first={index === 0} />
           ))}
