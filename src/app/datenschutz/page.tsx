@@ -108,8 +108,8 @@ export default function DatenschutzPage(): React.JSX.Element {
             erhalten bleibt. Der Eintrag bleibt bestehen, bis Sie ihn in Ihrem Browser löschen.
           </li>
           <li>
-            <span className={codeClass}>scrollToHash:y</span>, <span className={codeClass}>scrollToHash:target</span>{" "}
-            und <span className={codeClass}>scrollToHash:skipEntrance</span> (sessionStorage): Wenn Sie von der
+            <span className={codeClass}>scrollToHash:y</span> und <span className={codeClass}>scrollToHash:target</span>{" "}
+            (sessionStorage): Wenn Sie von der
             Startseite eine Projektseite öffnen und wieder zurückkehren, wird die vorherige Position auf der
             Startseite kurz zwischengespeichert, damit die Startseite an derselben Stelle fortgesetzt wird. Die
             Einträge werden bei der Rückkehr gelöscht, spätestens beim Schließen des Tabs.
