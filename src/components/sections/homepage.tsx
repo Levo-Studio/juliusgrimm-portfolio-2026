@@ -293,7 +293,9 @@ const EarlierList = ({ items }: { items: EarlierItem[] }): React.JSX.Element => 
 
 export const Homepage = (): React.JSX.Element => {
   const projects = getVisibleProjects();
-  const [lead, ...related] = projects.filter((project) => project.section === "focus");
+  const focus = projects.filter((project) => project.section === "focus");
+  const lead = focus.find((project) => project.lead);
+  const related = focus.filter((project) => !project.lead);
   const maintained = projects.filter((project) => project.section === "maintained");
   const notes = getNotes();
   const earlier = getEarlierItems();

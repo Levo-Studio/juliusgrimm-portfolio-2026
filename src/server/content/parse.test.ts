@@ -63,6 +63,14 @@ describe("parseProjectFile", () => {
     expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus`)).section).toBe("focus");
   });
 
+  it("lets only a focus project lead", () => {
+    expect(parseProjectFile("reps.md", projectSource()).lead).toBe(false);
+    expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus\nlead: true`)).lead).toBe(true);
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nlead: true`)))).toEqual([
+      "lead: only a project with section: focus can lead"
+    ]);
+  });
+
   it("rejects an unknown section", () => {
     const problems = problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: archive`)));
     expect(problems).toHaveLength(1);

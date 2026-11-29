@@ -51,6 +51,7 @@ const projectFrontmatterSchema = z.strictObject({
   date: z.string().regex(MONTH_PATTERN, "must be a month in the form YYYY-MM"),
   visible: z.boolean().default(true),
   section: z.enum(["focus", "maintained"]).default("maintained"),
+  lead: z.boolean().default(false),
   stack: z.array(text),
   links: z.array(z.strictObject({ label: text, url: httpsUrl }))
 });
@@ -192,6 +193,7 @@ export const parseProjectFile = (file: string, source: string): Project => {
   const problems = slugProblems(slug);
   const frontmatter = readFrontmatter(file, source, projectFrontmatterSchema, problems);
   problems.push(...frontmatter.problems);
+  if (frontmatter.data?.lead && frontmatter.data.section !== "focus") problems.push("lead: only a project with section: focus can lead");
 
   const body = parseBody(frontmatter.body);
   problems.push(...body.problems);

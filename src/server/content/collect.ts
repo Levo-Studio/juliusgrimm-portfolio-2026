@@ -22,6 +22,14 @@ const newestFirstThenBySlug = (a: Project | Note, b: Project | Note): number => 
   return a.slug < b.slug ? -1 : 1;
 };
 
+const focusLeadErrors = (projects: Project[]): ContentError[] => {
+  const focus = projects.filter((project) => project.visible && project.section === "focus");
+  const leads = focus.filter((project) => project.lead).map((project) => project.slug);
+  if (focus.length === 0 || leads.length === 1) return [];
+  const found = leads.length === 0 ? "none has it" : `${leads.join(", ")} all have it`;
+  return [new ContentError(PROJECTS_DIRECTORY, [`exactly one visible focus project needs lead: true, ${found}`])];
+};
+
 const asContentError = (file: string, error: unknown): ContentError =>
   error instanceof ContentError ? error : new ContentError(file, [(error as Error).message]);
 
@@ -67,6 +75,7 @@ const noteFiles = (root: string): string[] =>
 export const readContent = (root: string): ContentSnapshot => {
   const errors: ContentError[] = [];
   const projects = readFolder(root, markdownFiles(root, PROJECTS_DIRECTORY), parseProjectFile, errors);
+  errors.push(...focusLeadErrors(projects));
   const notes = readFolder(root, noteFiles(root), parseNoteFile, errors);
   const stack = readList(root, STACK_FILE, parseStackFile, errors);
   const earlier = readList(root, EARLIER_FILE, parseEarlierFile, errors);

@@ -69,6 +69,28 @@ describe("readContent", () => {
     expect(readContent(root).projects.map((entry) => entry.slug)).toEqual(["velve", "velve-auth", "reps"]);
   });
 
+  it("needs exactly one visible lead among the focus projects", () => {
+    const leadErrors = (files: Record<string, string>): string[] => {
+      rmSync(path.join(root, "content"), { recursive: true, force: true });
+      writeContent({ "stack.yml": STACK, "earlier.yml": EARLIER, ...files });
+      return readContent(root).errors.flatMap((error) => error.problems);
+    };
+    const focus = "section: focus\n";
+    const lead = "section: focus\nlead: true\n";
+
+    expect(leadErrors({ "projects/reps.md": project("Reps", "2026-08") })).toEqual([]);
+    expect(leadErrors({ "projects/a.md": project("A", "2026-09", lead), "projects/b.md": project("B", "2026-09", focus) })).toEqual([]);
+    expect(leadErrors({ "projects/a.md": project("A", "2026-09", focus) })).toEqual([
+      "exactly one visible focus project needs lead: true, none has it"
+    ]);
+    expect(leadErrors({ "projects/a.md": project("A", "2026-09", lead), "projects/b.md": project("B", "2026-09", lead) })).toEqual([
+      "exactly one visible focus project needs lead: true, a, b all have it"
+    ]);
+    expect(
+      leadErrors({ "projects/a.md": project("A", "2026-09", `${lead}visible: false\n`), "projects/b.md": project("B", "2026-09", focus) })
+    ).toEqual(["exactly one visible focus project needs lead: true, none has it"]);
+  });
+
   it("collects errors per file instead of stopping at the first", () => {
     writeContent({
       "stack.yml": "groups: nope\n",

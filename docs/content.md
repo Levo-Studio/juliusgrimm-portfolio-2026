@@ -36,6 +36,7 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 | `stack` | yes | Shown as tags on the case study. |
 | `links` | yes | `https` only. The first link is highlighted. The first link that is not GitHub, GitLab or Bitbucket provides the icon. |
 | `section` | no | `focus` or `maintained` (default). See [Homepage sections](#homepage-sections). |
+| `lead` | no | `true` makes this focus project the large lead entry. Only allowed with `section: focus`. |
 | `visible` | no | `false` hides the case study from the site. |
 
 Both sections, `## Context` and `## Why I built it`, are required. Any other field fails the check.
@@ -46,7 +47,7 @@ Both sections, `## Context` and `## Why I built it`, are required. Any other fie
 
 The homepage lists case studies in two sections, both newest first:
 
-- **Focus**: projects with `section: focus`. The first one leads as a large entry; the others sit beneath it as sub-entries of the same block. Today that is Velve with Velve Auth under it.
+- **Focus**: projects with `section: focus`. The one with `lead: true` leads as a large entry; the others sit beneath it as sub-entries of the same block. Today that is Velve with Velve Auth under it. Exactly one visible focus project must have `lead: true`, or the check fails.
 - **Maintained**: everything else, as compact entries.
 
 ## Notes

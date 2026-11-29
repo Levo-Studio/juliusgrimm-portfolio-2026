@@ -21,6 +21,7 @@ export type Project = {
   date: string;
   visible: boolean;
   section: ProjectSection;
+  lead: boolean;
   stack: string[];
   links: ProjectLink[];
   context: Paragraph[];

@@ -28,7 +28,7 @@ Pages render per request because the nonce must be new for every response. Stati
 
 Two columns from `lg` up, stacked below. The left column is the intro: name, About, Contact, Levo Studio and Stack. The main column holds, top to bottom:
 
-1. **Focus**: the first `section: focus` project as a large entry, the other focus projects nested beneath it in the same block (Velve, with Velve Auth under it).
+1. **Focus**: the `section: focus` project with `lead: true` as a large entry, the other focus projects nested beneath it in the same block (Velve, with Velve Auth under it).
 2. **Notes**: every note, newest first, with date, title and summary. Rendered only when at least one note exists.
 3. **Maintained**: compact entries for the other projects.
 4. **Earlier**: name, one line and a GitHub link per entry of `content/earlier.yml`.

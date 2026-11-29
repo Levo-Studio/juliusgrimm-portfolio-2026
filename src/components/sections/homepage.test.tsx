@@ -16,7 +16,7 @@ vi.mock("@/server/github", () => ({ getLastMainCommit: async () => null }));
 const BASE_CONTENT = {
   "stack.yml": FIXTURE_STACK,
   "earlier.yml": FIXTURE_EARLIER,
-  "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\n"),
+  "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n"),
   "projects/velve-auth.md": fixtureProject("Velve Auth", "2026-09", "section: focus\n"),
   "projects/score.md": fixtureProject("Score", "2026-08")
 };
