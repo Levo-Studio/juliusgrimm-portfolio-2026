@@ -129,6 +129,13 @@ test.describe("narrow screens", () => {
     }
   });
 
+  test("the copyright and the last commit date each stay on one line", async ({ page }) => {
+    await open(page, "/");
+    const phrases = await singleLineFlags(page.locator("footer p > :not([aria-hidden])"));
+    expect(phrases.length).toBeGreaterThan(0);
+    expect(phrases).not.toContain(false);
+  });
+
   test("entry titles on the homepage are at least 44 px tall to tap", async ({ page }) => {
     await open(page, "/");
     const heights = await page.locator("main h3 a").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
