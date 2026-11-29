@@ -9,10 +9,10 @@ The source of my portfolio at [juliusgrimm.dev](https://juliusgrimm.dev): case s
 
 ## Highlights
 
-- **A quiet homepage.** A short intro with profile links, then the current focus, notes and projects in labelled rows that line up with the header.
-- **Content as files.** Every case study and note is a Markdown file in `content/`. No database, no admin panel, nothing to log into.
+- **A quiet homepage.** One column, one typeface, dark only: a short intro with profile links, then what I am building, my writing, my projects and how to reach me, each in a labelled section.
+- **Content as files.** Every case study and note is a Markdown file in `content/`. No database, no admin panel, nothing to log into. Notes are also published as an RSS feed.
 - **Validated before every build.** A broken case study fails the build instead of reaching the live site.
-- **No cookies, no tracking scripts.** Page views are counted on the server with truncated IP addresses.
+- **No cookies, nothing stored in the browser, no tracking scripts.** Page views are counted on the server with truncated IP addresses.
 - **Strict security headers.** A per-request CSP nonce, no third-party origins, HSTS.
 - **Accessible.** WCAG 2.1 AA, checked with axe on every page in CI.
 - **Hosted in Europe.** Docker image on Scaleway Serverless Containers in Amsterdam.
@@ -42,7 +42,6 @@ The site runs at http://localhost:3000. No environment variables are needed.
 | `pnpm build` | Validates content, then builds for production |
 | `pnpm start` | Serves the production build |
 | `pnpm content:check` | Validates all case studies and notes |
-| `pnpm favicons` | Downloads project icons into `public/favicons/` |
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript |
 | `pnpm test` | Unit tests |
 | `pnpm test:e2e` | End-to-end and accessibility tests against a running server |
@@ -52,12 +51,12 @@ The site runs at http://localhost:3000. No environment variables are needed.
 ```
 content/          case studies and notes (Markdown)
 docs/             documentation
-public/           static files, including project icons
-scripts/          content check and favicon download
-src/app/          routes: home, case studies, notes, legal pages, health check
+public/           static files: logo, site icons, social image
+scripts/          content check
+src/app/          routes: home, case studies, writing, notes, RSS, legal pages, health check
 src/components/   page sections and shared UI
-src/lib/          helpers without server access (analytics, CSP, contact and profile links, formatting)
-src/server/       content loading, favicon lookup, GitHub API
+src/lib/          helpers without server access (analytics, CSP, contact and profile links, dates, reading time, RSS)
+src/server/       content loading
 src/tests/        Playwright end-to-end and accessibility tests
 ```
 
