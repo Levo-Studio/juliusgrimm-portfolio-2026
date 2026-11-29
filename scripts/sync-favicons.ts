@@ -113,7 +113,7 @@ const removeUnusedIcons = (directory: string, hostnames: Set<string>): void => {
   for (const file of listFaviconFiles(directory)) {
     if (hostnames.has(hostnameOfFaviconFile(file))) continue;
     rmSync(path.join(directory, file));
-    console.log(`removed ${file}, no visible project links to it`);
+    console.log(`removed ${file}, no visible focus project links to it`);
   }
 };
 
@@ -125,7 +125,7 @@ const projectSites = (): Site[] => {
   }
 
   const sites = new Map<string, Site>();
-  for (const project of snapshot.projects.filter((entry) => entry.visible)) {
+  for (const project of snapshot.projects.filter((entry) => entry.visible && entry.section === "focus")) {
     const url = getProjectSiteUrl(project.links);
     const hostname = url ? hostnameOf(url) : null;
     if (url && hostname && !sites.has(hostname)) sites.set(hostname, { hostname, url });
