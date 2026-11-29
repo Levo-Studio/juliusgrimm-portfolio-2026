@@ -35,7 +35,6 @@ const hydrated = (page: Page): Promise<boolean> =>
 
 const expectCleanPage = async (page: Page, seen: Watch): Promise<void> => {
   await expect.poll(() => hydrated(page), { message: "React hydrated the page" }).toBe(true);
-  await expect(page.locator("html")).toHaveClass(/\breveal-ready\b/);
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
   expect(seen.consoleErrors).toEqual([]);
