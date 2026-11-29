@@ -2,6 +2,7 @@
 title: Julius Grimm Portfolio 2026
 subtitle: Overengineered since day one.
 date: 2026-05
+visible: false
 stack: [React, TypeScript, Next.js, Tailwind, GitHub Actions, Scaleway]
 links:
   - label: GitHub
