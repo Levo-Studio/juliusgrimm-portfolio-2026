@@ -5,6 +5,8 @@ const HINTS = {
 
 type NewTabHintProps = { locale?: keyof typeof HINTS };
 
+export const newTabHintText = (locale: keyof typeof HINTS = "en"): string => ` ${HINTS[locale]}`;
+
 export const NewTabHint = ({ locale = "en" }: NewTabHintProps): React.JSX.Element => (
-  <span className="sr-only">{` ${HINTS[locale]}`}</span>
+  <span className="sr-only">{newTabHintText(locale)}</span>
 );

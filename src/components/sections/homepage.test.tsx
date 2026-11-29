@@ -65,7 +65,30 @@ describe("Homepage", () => {
     expect(document.querySelector("#project-velve h3 a")?.getAttribute("href")).toBe("/projects/velve");
     expect(document.querySelector("#project-velve-auth h3 a")?.getAttribute("href")).toBe("/projects/velve-auth");
     expect(document.querySelector("#project-score h3 a")?.getAttribute("href")).toBe("/projects/score");
-    expect(document.querySelector("#project-score p:last-child time")?.textContent).toBe("08 / 2026");
+    expect(document.querySelector("#project-score time")?.textContent).toBe("08 / 2026");
+  });
+
+  it("shows icons and line icon links only for the focus projects", async () => {
+    writeContentFixture(root, {
+      ...BASE_CONTENT,
+      "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n").replace(
+        "links: []",
+        "links:\n  - label: GitHub\n    url: https://github.com/velve-dev\n  - label: \"@velve/auth on npm\"\n    url: https://www.npmjs.com/package/@velve/auth"
+      )
+    });
+    const document = await renderHomepage();
+
+    const links = Array.from(document.querySelectorAll("#project-velve li a"), (link) => [
+      link.getAttribute("aria-label"),
+      link.getAttribute("href"),
+      link.textContent
+    ]);
+    expect(links).toEqual([
+      ["GitHub (opens in a new tab)", "https://github.com/velve-dev", ""],
+      ["@velve/auth on npm (opens in a new tab)", "https://www.npmjs.com/package/@velve/auth", ""]
+    ]);
+    expect(document.querySelectorAll("#focus h3 [aria-hidden]")).toHaveLength(2);
+    expect(document.querySelectorAll("#projects [aria-hidden]")).toHaveLength(0);
   });
 
   it("shows earlier projects as one line of GitHub links", async () => {
@@ -82,7 +105,10 @@ describe("Homepage", () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
-    const links = Array.from(document.querySelectorAll("main li a"), (link) => [accessibleText(link), link.getAttribute("href")]);
+    const links = Array.from(document.querySelectorAll('section[aria-labelledby="name"] li a'), (link) => [
+      link.getAttribute("aria-label"),
+      link.getAttribute("href")
+    ]);
     expect(links).toEqual([
       ["GitHub (opens in a new tab)", "https://github.com/justthatrandomcoder"],
       ["LinkedIn (opens in a new tab)", "https://linkedin.com/in/julius-gr/"],
@@ -105,9 +131,12 @@ describe("Homepage", () => {
     expect(mainHeadings(document).slice(3, 7)).toEqual(["H2 Notes", "H3 Newer", "H3 Older", "H2 Projects"]);
     expect(document.querySelector("#notes")?.closest("article")).toBeNull();
     const firstNote = document.querySelector("#notes article");
-    expect(firstNote?.querySelector("a")?.getAttribute("href")).toBe("/notes/newer");
+    expect(firstNote?.querySelector("h3 a")?.getAttribute("href")).toBe("/notes/newer");
     expect(firstNote?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
-    expect(firstNote?.querySelector("time")?.textContent).toBe("02 / 11 / 2026");
+    expect(firstNote?.querySelector("p")?.textContent).toBe("02 / 11 / 2026 · 1 min read");
     expect(firstNote?.textContent).toContain("Summary of Newer.");
+    const readLink = Array.from(firstNote?.querySelectorAll("a") ?? []).at(-1);
+    expect(readLink?.getAttribute("href")).toBe("/notes/newer");
+    expect(accessibleText(readLink as Element)).toBe("Read the note: Newer");
   });
 });
