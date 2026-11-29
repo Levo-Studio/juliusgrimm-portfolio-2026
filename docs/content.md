@@ -87,7 +87,7 @@ The body is paragraphs, `##` subheadings, bullet lists (`-` or `*`) and fenced c
 
 ### Write, preview, publish
 
-1. **Write.** Create `content/notes/<slug>.md` with `draft: true`.
+1. **Write.** Copy `content/notes/_template.md` to `content/notes/<slug>.md`. It lists every field with a one-line hint and starts as `draft: true`; delete the hints (everything after `#` on a frontmatter line) and the example body as you go.
 2. **Preview.** Run `pnpm dev` and open http://localhost:3000. In development drafts render like published notes, on the homepage, in the header and at `/notes/<slug>`, with "Draft" next to the date. Run `pnpm content:check` to validate it; drafts are checked like any other note.
 3. **Publish.** Remove `draft: true` (or set it to `false`), set `date` to the day it goes out and merge. Production builds (`pnpm build`, `pnpm start`, the live site) leave drafts out completely: no homepage entry, no header link, no sitemap entry, and `/notes/<slug>` answers 404.
 

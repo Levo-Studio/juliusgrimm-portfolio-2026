@@ -28,6 +28,7 @@ test("draft notes and files starting with an underscore are never published", as
   const underscored = readdirSync(path.join("content", "notes"))
     .filter((name) => name.startsWith("_"))
     .map((name) => name.replace(/\.md$/, ""));
+  expect(underscored).toContain("_template");
 
   for (const slug of [...drafts, ...underscored]) {
     expect(sitemap, slug).not.toContain(`/notes/${slug}<`);

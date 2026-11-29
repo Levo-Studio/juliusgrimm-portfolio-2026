@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readContent } from "@/server/content/collect";
+import { parseNoteFile } from "@/server/content/parse";
 import { fixtureNote as note, fixtureProject as project, writeContentFixture } from "@/server/content/test-fixture";
 
 let root = "";
@@ -25,6 +26,14 @@ describe("readContent", () => {
     const snapshot = readContent(process.cwd());
     expect(snapshot.errors).toEqual([]);
     expect(snapshot.projects.length).toBeGreaterThan(0);
+  });
+
+  it("keeps the note template valid and marked as a draft", () => {
+    const source = readFileSync(path.join(process.cwd(), "content", "notes", "_template.md"), "utf8");
+    const template = parseNoteFile("content/notes/template.md", source);
+    expect(template.draft).toBe(true);
+    expect(template.tags.length).toBeGreaterThan(0);
+    expect(template.body.map((block) => block.kind)).toEqual(expect.arrayContaining(["paragraph", "heading", "list", "code"]));
   });
 
   it("reads no notes when the notes folder is missing or empty", () => {
