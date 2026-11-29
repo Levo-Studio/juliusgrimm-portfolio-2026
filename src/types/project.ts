@@ -28,7 +28,6 @@ export type Project = {
 
 export type EarlierItem = {
   name: string;
-  description: string;
   url: string;
 };
 

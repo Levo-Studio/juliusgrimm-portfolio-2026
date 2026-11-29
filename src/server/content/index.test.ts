@@ -118,7 +118,7 @@ describe("content getters", () => {
     expect(getVisibleProjects().map((entry) => entry.slug)).toEqual(["shown"]);
     expect(getProjectBySlug("hidden")).toBeNull();
     expect(getProjectBySlug("shown")?.title).toBe("Shown");
-    expect(getEarlierItems()).toEqual([{ name: "Loop", description: "Timer.", url: "https://github.com/example/loop" }]);
+    expect(getEarlierItems()).toEqual([{ name: "Loop", url: "https://github.com/example/loop" }]);
     expect(getNotes().map((entry) => entry.slug)).toEqual(["first"]);
     expect(getNoteBySlug("first")?.title).toBe("First");
     expect(getNoteBySlug("missing")).toBeNull();

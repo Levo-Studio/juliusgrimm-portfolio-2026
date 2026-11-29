@@ -63,7 +63,7 @@ const noteFrontmatterSchema = z.strictObject({
 });
 
 const earlierSchema = z.strictObject({
-  items: z.array(z.strictObject({ name: text, description: text, url: httpsUrl }))
+  items: z.array(z.strictObject({ name: text, url: httpsUrl }))
 });
 
 const describeIssues = (error: z.ZodError, scope: string): string[] =>

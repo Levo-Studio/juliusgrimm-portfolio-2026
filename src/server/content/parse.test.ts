@@ -138,20 +138,20 @@ describe("parseProjectFile", () => {
 });
 
 describe("parseEarlierFile", () => {
-  const ITEM = "  - name: Steady\n    description: iOS weight tracker.\n    url: https://github.com/example/steady\n";
+  const ITEM = "  - name: Steady\n    url: https://github.com/example/steady\n";
 
   it("parses the items in order", () => {
-    const source = `items:\n${ITEM}  - name: Loop\n    description: iOS study timer.\n    url: https://github.com/example/loop\n`;
+    const source = `items:\n${ITEM}  - name: Loop\n    url: https://github.com/example/loop\n`;
     expect(parseEarlierFile("content/earlier.yml", source)).toEqual([
-      { name: "Steady", description: "iOS weight tracker.", url: "https://github.com/example/steady" },
-      { name: "Loop", description: "iOS study timer.", url: "https://github.com/example/loop" }
+      { name: "Steady", url: "https://github.com/example/steady" },
+      { name: "Loop", url: "https://github.com/example/loop" }
     ]);
   });
 
   it("rejects links that are not https, missing fields and unknown keys", () => {
-    const source = "items:\n  - name: Steady\n    url: http://github.com/example/steady\n    stars: 3\n";
+    const source = "items:\n  - url: http://github.com/example/steady\n    stars: 3\n";
     const problems = problemsOf(() => parseEarlierFile("content/earlier.yml", source)).join("\n");
-    expect(problems).toMatch(/items\.0\.description/);
+    expect(problems).toMatch(/items\.0\.name/);
     expect(problems).toMatch(/items\.0\.url: must be an https URL/);
     expect(problems).toMatch(/"stars"/);
   });
