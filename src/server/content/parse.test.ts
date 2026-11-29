@@ -231,6 +231,14 @@ Then the tests.`;
     ]);
   });
 
+  it("keeps lines that only start with a hash sign as text", () => {
+    const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "#1 lesson: ship it.\n\n#hashtag stays text."));
+    expect(note.body.map((block) => (block.kind === "paragraph" ? block.paragraph[0].text : block.text))).toEqual([
+      "#1 lesson: ship it.",
+      "#hashtag stays text."
+    ]);
+  });
+
   it("rejects a note without text", () => {
     expect(problemsOf(() => parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "")))).toEqual(["the note has no text"]);
   });

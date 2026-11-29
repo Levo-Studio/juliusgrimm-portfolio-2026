@@ -8,7 +8,7 @@ const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const DAY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n([\s\S]*))?$/;
 const HEADING_PATTERN = /^##\s+(.+?)\s*$/;
-const OTHER_HEADING_PATTERN = /^\s*#/;
+const OTHER_HEADING_PATTERN = /^ {0,3}#{1,6}(?:\s|$)/;
 const INLINE_LINK_PATTERN = /\[([^\]]+)\]\(([^)\s]+)\)/g;
 
 const SECTIONS = { Context: "context", "Why I built it": "whyBuilt" } as const;
