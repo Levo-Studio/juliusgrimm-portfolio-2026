@@ -48,16 +48,15 @@ const ProfileIconLink = ({ link }: { link: ProfileLink }): React.JSX.Element => 
 };
 
 const Intro = (): React.JSX.Element => (
-  <div className="px-[22px] pt-5 pb-12 md:px-14 md:pt-7 md:pb-16 lg:sticky lg:top-0 lg:self-start lg:pr-10">
+  <div className="relative px-[22px] pt-5 pb-12 md:px-14 md:pt-7 md:pb-16 lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:justify-center lg:self-start lg:overflow-y-auto lg:py-20 lg:pr-10">
     <header className="flex flex-col">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between lg:absolute lg:top-7 lg:right-10 lg:left-14">
         <Link href="/" aria-label="Julius Grimm — home">
           <Image src="/jg_logo.png" alt="" width={22} height={22} className="size-[22px]" preload />
         </Link>
         <ThemeToggle />
       </div>
-      <div className="flex flex-col items-center text-center">
-      <h1 className="m-0 mt-12 text-[32px] font-light leading-[1.15] tracking-[-0.022em] md:mt-16 lg:mt-14 lg:text-[30px]">
+      <h1 className="m-0 mt-12 text-[32px] font-light leading-[1.15] tracking-[-0.022em] md:mt-16 lg:mt-0 lg:text-[30px]">
         Julius Grimm
       </h1>
       <p className="m-0 mt-2.5 font-mono text-[14px] leading-none">
@@ -66,17 +65,16 @@ const Intro = (): React.JSX.Element => (
           <NewTabHint />
         </Link>
       </p>
-      <ul className="m-0 mt-5 flex list-none flex-wrap justify-center gap-0.5 p-0">
+      <ul className="m-0 mt-5 -ml-2 flex list-none flex-wrap gap-0.5 p-0">
         {PROFILE_LINKS.map((link) => (
           <li key={link.label}>
             <ProfileIconLink link={link} />
           </li>
         ))}
       </ul>
-      </div>
     </header>
 
-    <aside aria-label="About Julius" className="mx-auto mt-6 max-w-[600px] text-center">
+    <aside aria-label="About Julius" className="mt-6 max-w-[600px]">
       <AboutText>
         {"I'm Julius, a *privacy advocate* who builds software. I care about who can see your data, where it lives and who gets to decide, and I'd rather *build the alternative* than complain about it. I love finding tools that respect their users, and I'm *always down to talk* about them, whether you're switching your email or rethinking a whole stack."}
       </AboutText>
