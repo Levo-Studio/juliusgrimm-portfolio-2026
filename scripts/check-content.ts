@@ -18,11 +18,12 @@ if (snapshot.errors.length > 0) {
 }
 
 const visibleProjects = snapshot.projects.filter((project) => project.visible);
+const draftNotes = snapshot.notes.filter((note) => note.draft);
 
 for (const warning of visibleProjects.map(missingFaviconWarning)) {
   if (warning) console.warn(`warning: ${warning}`);
 }
 
 console.log(
-  `Content OK: ${snapshot.projects.length} projects (${visibleProjects.length} visible), ${snapshot.notes.length} notes.`
+  `Content OK: ${snapshot.projects.length} projects (${visibleProjects.length} visible), ${snapshot.notes.length} notes (${draftNotes.length} drafts).`
 );

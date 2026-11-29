@@ -19,7 +19,7 @@ Pages render per request because the nonce must be new for every response. Stati
 |---|---|
 | `/` | `src/app/page.tsx` → `src/components/sections/homepage.tsx` |
 | `/projects/[slug]` | `src/app/projects/[slug]/page.tsx` |
-| `/notes/[slug]` | `src/app/notes/[slug]/page.tsx`, only answers for notes that exist |
+| `/notes/[slug]` | `src/app/notes/[slug]/page.tsx`, only answers for published notes (drafts too in `next dev`) |
 | `/impressum`, `/datenschutz`, `/barrierefreiheit` | `src/app/…/page.tsx`, shared layout in `src/components/legal/` |
 | `/api/health` | `src/app/api/health/route.ts`, used by uptime monitoring |
 | `/sitemap.xml`, `/robots.txt` | `src/app/sitemap.ts`, `src/app/robots.ts` |
@@ -39,7 +39,7 @@ The intro opens the page at full width: the name as the only `h1`, the `@levo-st
 Below follow labelled rows, each with a small mono label as its `h2` and every entry title as an `h3`:
 
 1. **Focus**: the `section: focus` project with `lead: true` first and large, the other focus projects indented under it (Velve Auth under Velve). Each shows its project icon, month, subtitle and its links as line icons. Only these entries show icons.
-2. **Notes**: every note newest first with date, read time, title, summary and a read link. Rendered only when at least one note exists.
+2. **Notes**: every published note newest first with date, read time, title, summary and a read link. Rendered only when at least one published note exists; notes with `draft: true` only show in `next dev`, marked "Draft".
 3. **Projects**: one ruled entry per `maintained` project: title linking to the case study, month and subtitle.
 
 ## Case studies and notes
@@ -50,7 +50,7 @@ The 404 page keeps the `.row-link` hover from `src/app/globals.css` for its dest
 
 ## Content
 
-`src/server/content/parse.ts` turns one Markdown file into a project or a note: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has exactly two sections; a note has paragraphs, optional `##` subheadings, bullet lists and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
+`src/server/content/parse.ts` turns one Markdown file into a project or a note: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has exactly two sections; a note has paragraphs, optional `##` subheadings, bullet lists and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything except files starting with `_`, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `index.ts` drops draft notes unless `NODE_ENV` is `development`, so every page, the header and the sitemap see the same set. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
 
 ## Security
 

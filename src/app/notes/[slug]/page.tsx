@@ -83,6 +83,7 @@ export default async function NotePage({ params }: Props): Promise<React.JSX.Ele
           <>
             <time dateTime={note.date}>{getNoteDateShort(note.date)}</time>
             <span>{readTime(note.body)}</span>
+            {note.draft ? <span className="text-accent">Draft</span> : null}
           </>
         }
       >

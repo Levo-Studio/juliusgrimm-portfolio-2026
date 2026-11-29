@@ -42,6 +42,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   vi.resetModules();
 });
 
@@ -110,6 +111,26 @@ describe("note page", () => {
   it("is not found for an unknown slug", async () => {
     const { default: NotePage } = await import("@/app/notes/[slug]/page");
     await expect(NotePage(params("missing"))).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
+  });
+
+  it("is not found and not in the sitemap as a draft, except in next dev where it is marked", async () => {
+    writeContentFixture(root, { "notes/draft-week.md": NOTE.replace("tags:", "draft: true\ntags:") });
+    vi.stubEnv("NODE_ENV", "production");
+    const { default: NotePage } = await import("@/app/notes/[slug]/page");
+    const { default: sitemap } = await import("@/app/sitemap");
+    await expect(NotePage(params("draft-week"))).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
+    expect(sitemap().map((entry) => entry.url)).not.toContain("https://juliusgrimm.dev/notes/draft-week");
+
+    vi.stubEnv("NODE_ENV", "development");
+    vi.resetModules();
+    const { default: DevNotePage } = await import("@/app/notes/[slug]/page");
+    const document = await renderToDocument(await DevNotePage(params("draft-week")));
+    expect(document.querySelector("h1")?.textContent).toBe("First week of Velve");
+    expect(Array.from(document.querySelectorAll("main article > div:first-child > *"), (node) => node.textContent)).toEqual([
+      "02 / 11 / 2026",
+      "1 min read",
+      "Draft"
+    ]);
   });
 
   it("is listed in the sitemap", async () => {

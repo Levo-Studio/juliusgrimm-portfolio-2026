@@ -15,6 +15,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   vi.resetModules();
 });
 
@@ -49,5 +50,15 @@ describe("SiteHeader", () => {
       ["Velve", "/#focus"],
       ["Projects", "/#projects"]
     ]);
+  });
+
+  it("leaves out the notes link when every note is a draft", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    writeContentFixture(root, {
+      "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n"),
+      "notes/draft.md": fixtureNote("Draft", "2026-11-02", "draft: true\n")
+    });
+
+    expect(await navLinks()).toEqual([["Velve", "/#focus"]]);
   });
 });

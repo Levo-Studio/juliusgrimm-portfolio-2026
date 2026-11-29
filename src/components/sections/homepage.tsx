@@ -96,6 +96,7 @@ const NoteEntry = ({ note }: { note: Note }): React.JSX.Element => (
   <article id={`note-${note.slug}`} aria-labelledby={`note-${note.slug}-title`} className="flex flex-col gap-3">
     <p className={cn(META_CLASS, "m-0")}>
       <time dateTime={note.date}>{getNoteDateShort(note.date)}</time> · {readTime(note.body)}
+      {note.draft ? <span className="text-accent"> · Draft</span> : null}
     </p>
     <h3 id={`note-${note.slug}-title`} className="m-0 text-heading leading-[1.25] tracking-[-0.016em]">
       <SaveScrollLink href={`/notes/${note.slug}`} className={TITLE_LINK_CLASS}>

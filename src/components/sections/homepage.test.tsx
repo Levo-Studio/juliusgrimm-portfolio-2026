@@ -23,6 +23,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   vi.resetModules();
 });
 
@@ -125,5 +126,23 @@ describe("Homepage", () => {
     const readLink = Array.from(firstNote?.querySelectorAll("a") ?? []).at(-1);
     expect(readLink?.getAttribute("href")).toBe("/notes/newer");
     expect(accessibleText(readLink as Element)).toBe("Read the note: Newer");
+  });
+
+  it("renders no Notes section when every note is a draft", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    writeContentFixture(root, { ...BASE_CONTENT, "notes/draft.md": fixtureNote("Draft", "2026-11-02", "draft: true\n") });
+    const document = await renderHomepage();
+
+    expect(mainHeadings(document)).toEqual(["H2 Focus", "H3 Velve", "H3 Velve Auth", "H2 Projects", "H3 Score"]);
+    expect(document.querySelector("#notes")).toBeNull();
+    expect(document.querySelector('a[href^="/notes/"]')).toBeNull();
+  });
+
+  it("previews a draft marked as such in next dev", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    writeContentFixture(root, { ...BASE_CONTENT, "notes/draft.md": fixtureNote("Draft", "2026-11-02", "draft: true\n") });
+    const document = await renderHomepage();
+
+    expect(document.querySelector("#notes article p")?.textContent).toBe("02 / 11 / 2026 · 1 min read · Draft");
   });
 });

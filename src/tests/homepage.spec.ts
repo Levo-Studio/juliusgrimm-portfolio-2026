@@ -1,4 +1,7 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import { test, expect } from "@playwright/test";
+import { readContent } from "../server/content/collect";
 
 test("homepage loads", async ({ page }) => {
   await page.goto("/");
@@ -12,10 +15,24 @@ test("homepage shows notes only when notes exist, and every note link works", as
   await page.goto("/");
   await expect(page.locator("main h2")).toHaveText(notePaths.length > 0 ? ["Focus", "Notes", "Projects"] : ["Focus", "Projects"]);
   await expect(page.locator("#notes")).toHaveCount(notePaths.length > 0 ? 1 : 0);
+  await expect(page.locator('header a[href="/#notes"]')).toHaveCount(notePaths.length > 0 ? 1 : 0);
 
   const noteLinks = await page.locator('main h3 a[href^="/notes/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   expect(noteLinks).toEqual(notePaths);
   for (const path of notePaths) expect((await page.request.get(path)).status(), path).toBe(200);
+});
+
+test("draft notes and files starting with an underscore are never published", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const drafts = readContent(process.cwd()).notes.filter((note) => note.draft).map((note) => note.slug);
+  const underscored = readdirSync(path.join("content", "notes"))
+    .filter((name) => name.startsWith("_"))
+    .map((name) => name.replace(/\.md$/, ""));
+
+  for (const slug of [...drafts, ...underscored]) {
+    expect(sitemap, slug).not.toContain(`/notes/${slug}<`);
+    expect((await request.get(`/notes/${slug}`)).status(), slug).toBe(404);
+  }
 });
 
 test("the 404 page links only to homepage sections that exist", async ({ page }) => {

@@ -16,6 +16,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   vi.resetModules();
 });
 
@@ -142,6 +143,30 @@ describe("content getters", () => {
     expect(sections.related.map((entry) => entry.slug)).toEqual(["related"]);
     expect(sections.maintained.map((entry) => entry.slug)).toEqual(["kept"]);
     expect(sections.notes).toEqual([]);
+  });
+
+  it("hide draft notes everywhere except in next dev", async () => {
+    writeContent({
+      "projects/kept.md": project("Kept", "2026-07"),
+      "notes/published.md": note("Published", "2026-11-02"),
+      "notes/draft.md": note("Draft", "2026-11-03", "draft: true\n")
+    });
+    vi.spyOn(process, "cwd").mockReturnValue(root);
+
+    for (const env of ["production", "test"]) {
+      vi.stubEnv("NODE_ENV", env);
+      vi.resetModules();
+      const { getHomepageSections, getNoteBySlug, getNotes } = await import("@/server/content");
+      expect(getNotes().map((entry) => entry.slug), env).toEqual(["published"]);
+      expect(getHomepageSections().notes.map((entry) => entry.slug), env).toEqual(["published"]);
+      expect(getNoteBySlug("draft"), env).toBeNull();
+    }
+
+    vi.stubEnv("NODE_ENV", "development");
+    vi.resetModules();
+    const { getNoteBySlug, getNotes } = await import("@/server/content");
+    expect(getNotes().map((entry) => entry.slug)).toEqual(["draft", "published"]);
+    expect(getNoteBySlug("draft")?.draft).toBe(true);
   });
 
   it("throw a readable error when a file is invalid", async () => {

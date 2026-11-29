@@ -65,7 +65,8 @@ const noteFrontmatterSchema = z.strictObject({
   title: text,
   date: z.string().refine(isCalendarDay, "must be a date in the form YYYY-MM-DD"),
   summary: text,
-  tags: z.array(text).default([])
+  tags: z.array(text).default([]),
+  draft: z.boolean().default(false)
 });
 
 const describeIssues = (error: z.ZodError, scope: string): string[] =>
