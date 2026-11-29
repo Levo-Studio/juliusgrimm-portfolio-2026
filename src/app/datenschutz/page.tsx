@@ -4,7 +4,7 @@ import { LegalPage, legalPageMetadata } from "@/components/legal/legal-page";
 import { SectionShell } from "@/components/shared/section-shell";
 import { NewTabHint } from "@/components/shared/new-tab-hint";
 import { LegalSection, legalLinkClass } from "@/components/legal/legal-section";
-import { contactEmail, contactEmailHref, contactPhone, contactPhoneHref } from "@/components/legal/contact";
+import { contactEmail, contactEmailHref, contactPhone, contactPhoneHref } from "@/lib/contact";
 
 const title = "Privacy policy";
 const description = "Privacy policy (Datenschutzerklärung) for juliusgrimm.dev: which personal data is processed, for what purpose, and which rights you have under the GDPR.";

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalPage, legalPageMetadata } from "@/components/legal/legal-page";
 import { SectionShell } from "@/components/shared/section-shell";
 import { LegalSection, legalLinkClass } from "@/components/legal/legal-section";
-import { contactEmail, contactEmailHref } from "@/components/legal/contact";
+import { contactEmail, contactEmailHref } from "@/lib/contact";
 import { AuditStatus } from "./audit-status";
 
 const title = "Accessibility";
