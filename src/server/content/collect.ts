@@ -39,7 +39,7 @@ const readParsed = <T>(root: string, file: string, parse: (file: string, source:
 
 const markdownFiles = (root: string, directory: string): string[] =>
   readdirSync(path.join(root, directory))
-    .filter((name) => name.endsWith(".md"))
+    .filter((name) => name.endsWith(".md") && !name.startsWith("_"))
     .sort()
     .map((name) => path.join(directory, name));
 

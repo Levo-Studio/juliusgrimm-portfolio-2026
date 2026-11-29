@@ -1,6 +1,6 @@
 # Content
 
-All content lives in `content/`. `pnpm content:check` validates it, and every build runs that check first, so a broken file never reaches the live site.
+All content lives in `content/`. `pnpm content:check` validates it, and every build runs that check first, so a broken file never reaches the live site. Files whose name starts with `_`, like a `_template.md`, are never loaded, checked or routed.
 
 ## Case studies
 

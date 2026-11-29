@@ -39,6 +39,19 @@ describe("readContent", () => {
     expect(withEmptyFolder.notes).toEqual([]);
   });
 
+  it("never loads files whose name starts with an underscore", () => {
+    writeContent({
+      "projects/_template.md": "not a project",
+      "projects/reps.md": project("Reps", "2026-08"),
+      "notes/_template.md": "not a note",
+      "notes/first.md": note("First", "2026-11-02")
+    });
+    const snapshot = readContent(root);
+    expect(snapshot.errors).toEqual([]);
+    expect(snapshot.projects.map((entry) => entry.slug)).toEqual(["reps"]);
+    expect(snapshot.notes.map((entry) => entry.slug)).toEqual(["first"]);
+  });
+
   it("orders notes newest first, then by slug", () => {
     writeContent({
       "notes/b.md": note("B", "2026-11-02"),
