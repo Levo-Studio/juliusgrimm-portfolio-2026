@@ -154,20 +154,6 @@ jobs:
       - name: Audit all dependencies
         run: pnpm audit --audit-level high
 
-  dependency-review:
-    name: Dependency review
-    needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - name: Review dependency changes
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-        with:
-          fail-on-severity: high
-
   e2e:
     name: End-to-end tests
     needs: changes
@@ -247,7 +233,7 @@ jobs:
 
   ci-passed:
     name: ci-passed
-    needs: [changes, content, checks, audit, dependency-review, e2e, docker]
+    needs: [changes, content, checks, audit, e2e, docker]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
