@@ -143,7 +143,7 @@ test.describe("routes after the content move", () => {
 
   test("project rows show their local favicon files", async ({ page }) => {
     await page.goto("/");
-    const icons = page.locator('#projects img[src^="/favicons/"]');
+    const icons = page.locator('main img[src^="/favicons/"]');
     await expect(icons).not.toHaveCount(0);
     for (const icon of await icons.all()) {
       await icon.scrollIntoViewIfNeeded();
