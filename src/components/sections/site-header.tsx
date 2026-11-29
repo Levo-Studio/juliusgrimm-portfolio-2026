@@ -17,7 +17,7 @@ const navLinks = (): NavLink[] => {
 
 export const SiteHeader = (): React.JSX.Element => (
   <header className={`${CONTAINER_CLASS} flex items-center justify-between gap-4 py-5 md:py-8`}>
-    <Link href="/" aria-label="Julius Grimm — home" className="grid size-11 place-items-center">
+    <Link href="/" aria-label="Julius Grimm — home" className="-ml-1 grid size-11 place-items-center">
       <Image src="/jg_logo.png" alt="" width={36} height={36} className="size-9" preload />
     </Link>
     <div className="flex items-center gap-7">
