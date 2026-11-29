@@ -85,6 +85,13 @@ test.describe("narrow screens", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
     }
   });
+
+  test("entry titles on the homepage are at least 44 px tall to tap", async ({ page }) => {
+    await open(page, "/");
+    const heights = await page.locator("main h3 a").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
+    expect(heights.length).toBeGreaterThan(0);
+    for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+  });
 });
 
 test.describe("page structure", () => {

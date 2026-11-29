@@ -6,7 +6,7 @@ import { IconLink, ProjectLinks } from "@/components/shared/icon-link";
 import { ScrollToHash } from "@/components/sections/scroll-to-hash";
 import { AboutText } from "@/components/sections/about-text";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
-import { CONTAINER_CLASS, LABEL_CLASS, ROW_CLASS, ROW_CONTENT_CLASS, ROW_LABEL_CLASS } from "@/components/shared/layout";
+import { CONTAINER_CLASS, LABEL_CLASS, ROW_CLASS, ROW_CONTENT_CLASS, ROW_LABEL_CLASS, TITLE_LINK_CLASS } from "@/components/shared/layout";
 import { getHomepageSections } from "@/server/content";
 import { getFaviconUrl } from "@/server/favicons";
 import { getNoteDateShort, getProjectMonthShort } from "@/lib/project-meta";
@@ -81,7 +81,7 @@ const FocusEntry = ({ project, lead }: { project: Project; lead: boolean }): Rea
         className={cn("m-0 flex items-center", lead ? "gap-3.5 text-feature" : "gap-3 text-entry")}
       >
         <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} size={lead ? 30 : 22} />
-        <SaveScrollLink href={`/projects/${project.slug}`}>{project.title}</SaveScrollLink>
+        <SaveScrollLink href={`/projects/${project.slug}`} className={TITLE_LINK_CLASS}>{project.title}</SaveScrollLink>
       </h3>
       <ProjectDate project={project} />
     </div>
@@ -96,7 +96,9 @@ const NoteEntry = ({ note }: { note: Note }): React.JSX.Element => (
       <time dateTime={note.date}>{getNoteDateShort(note.date)}</time> · {readTime(note.body)}
     </p>
     <h3 id={`note-${note.slug}-title`} className="m-0 text-heading leading-[1.25] tracking-[-0.016em]">
-      <SaveScrollLink href={`/notes/${note.slug}`}>{note.title}</SaveScrollLink>
+      <SaveScrollLink href={`/notes/${note.slug}`} className={TITLE_LINK_CLASS}>
+        {note.title}
+      </SaveScrollLink>
     </h3>
     <p className="m-0 max-w-[720px] text-sub leading-[1.6] text-fg-muted">{note.summary}</p>
     <SaveScrollLink href={`/notes/${note.slug}`} className="mt-1 self-start py-2.5 text-nav text-accent">
@@ -114,7 +116,7 @@ const ProjectEntry = ({ project, first }: { project: Project; first: boolean }):
   >
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <h3 id={`project-${project.slug}-title`} className="m-0 text-entry">
-        <SaveScrollLink href={`/projects/${project.slug}`}>{project.title}</SaveScrollLink>
+        <SaveScrollLink href={`/projects/${project.slug}`} className={TITLE_LINK_CLASS}>{project.title}</SaveScrollLink>
       </h3>
       <ProjectDate project={project} />
     </div>
