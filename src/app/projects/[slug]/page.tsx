@@ -93,7 +93,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
             ))}
           </ul>
         ) : null}
-        <div className={cn(ARTICLE_BODY_CLASS, "mt-14")}>
+        <div className={cn(ARTICLE_BODY_CLASS, "mt-10 md:mt-14")}>
           <h2 className={ARTICLE_SUBHEADING_CLASS}>Context</h2>
           <ParagraphList paragraphs={project.context} />
           <h2 className={ARTICLE_SUBHEADING_CLASS}>Why I built it</h2>

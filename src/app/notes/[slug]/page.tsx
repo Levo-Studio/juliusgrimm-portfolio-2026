@@ -90,7 +90,7 @@ export default async function NotePage({ params }: Props): Promise<React.JSX.Ele
         {note.tags.length > 0 ? (
           <p className="m-0 mt-4 font-mono text-meta leading-[1.6] text-fg-faint">{note.tags.join(" · ")}</p>
         ) : null}
-        <div className={cn(ARTICLE_BODY_CLASS, "mt-12 gap-[30px]")}>
+        <div className={cn(ARTICLE_BODY_CLASS, "mt-10 gap-[30px] md:mt-12")}>
           {note.body.map((block, index) => (
             <NoteBlockView key={index} block={block} />
           ))}

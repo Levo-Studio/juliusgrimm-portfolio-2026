@@ -9,7 +9,7 @@ export const ARTICLE_SUBHEADING_CLASS = "m-0 mt-6 text-heading text-fg first:mt-
 type ArticleRowProps = { as?: "div" | "article"; meta: React.ReactNode; children: React.ReactNode };
 
 export const ArticleRow = ({ as: Tag = "div", meta, children }: ArticleRowProps): React.JSX.Element => (
-  <Tag className={cn(ROW_CLASS, "mt-12 gap-y-4")}>
+  <Tag className={cn(ROW_CLASS, "mt-8 gap-y-4 md:mt-12")}>
     <div className={cn(ROW_LABEL_CLASS, ARTICLE_META_CLASS)}>{meta}</div>
     <div className={cn(ROW_CONTENT_CLASS, "flex flex-col")}>{children}</div>
   </Tag>
