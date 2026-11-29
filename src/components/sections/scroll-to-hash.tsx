@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { prefersReducedMotion } from "@/lib/motion";
 
 const RETURN_ROW_STORAGE_KEY = "scrollToHash:target";
 const SCROLL_Y_BEFORE_CASE_STUDY_STORAGE_KEY = "scrollToHash:y";
-const SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY = "scrollToHash:skipEntrance";
-const SKIP_ENTRANCE_FLAG = "1";
 
 const withSessionStorage = <T,>(access: (storage: Storage) => T, fallback: T): T => {
   try {
@@ -15,7 +12,6 @@ const withSessionStorage = <T,>(access: (storage: Storage) => T, fallback: T): T
     return fallback;
   }
 };
-const SIBLING_EFFECTS_READ_SKIP_FLAG_WITHIN_MS = 100;
 const ROW_FLASH_CLASS = "row-flash";
 const ROW_FLASH_DURATION_MS = 4000;
 
@@ -24,20 +20,7 @@ export const saveScrollPositionBeforeCaseStudy = (): void => {
 };
 
 export const prepareReturnToRow = (rowHash: string): void => {
-  withSessionStorage((storage) => {
-    storage.setItem(RETURN_ROW_STORAGE_KEY, rowHash);
-    storage.setItem(SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY, SKIP_ENTRANCE_FLAG);
-  }, undefined);
-};
-
-export const isReturningFromCaseStudy = (): boolean =>
-  withSessionStorage((storage) => storage.getItem(SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY) === SKIP_ENTRANCE_FLAG, false);
-
-const clearSkipEntranceFlagAfterSiblingEffectsReadIt = (): void => {
-  setTimeout(
-    () => withSessionStorage((storage) => storage.removeItem(SKIP_ENTRANCE_ON_RETURN_STORAGE_KEY), undefined),
-    SIBLING_EFFECTS_READ_SKIP_FLAG_WITHIN_MS
-  );
+  withSessionStorage((storage) => storage.setItem(RETURN_ROW_STORAGE_KEY, rowHash), undefined);
 };
 
 const takeFromSessionStorage = (key: string): string | null => {
@@ -78,7 +61,6 @@ const forceHoverRecheckUnderStationaryPointer = (): void => {
 
 export const ScrollToHash = (): null => {
   useEffect(() => {
-    clearSkipEntranceFlagAfterSiblingEffectsReadIt();
     const returnRowSelector = takeFromSessionStorage(RETURN_ROW_STORAGE_KEY);
     const savedScrollY = takeFromSessionStorage(SCROLL_Y_BEFORE_CASE_STUDY_STORAGE_KEY);
     const deepLinkSelector = window.location.hash;
@@ -91,8 +73,6 @@ export const ScrollToHash = (): null => {
     jumpWithoutSmoothScrolling(() => restoreSavedScrollOrCenter(target, savedScrollY));
     if (document.activeElement === target) target.blur();
     forceHoverRecheckUnderStationaryPointer();
-
-    if (prefersReducedMotion()) return;
 
     target.classList.add(ROW_FLASH_CLASS);
     const flashTimeout = setTimeout(() => target.classList.remove(ROW_FLASH_CLASS), ROW_FLASH_DURATION_MS);

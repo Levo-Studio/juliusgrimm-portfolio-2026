@@ -88,34 +88,9 @@ body {
   color: var(--fg);
 }
 
-.reveal-ready [data-reveal]:not([data-shown]) {
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-.reveal-ready [data-reveal]:not([data-shown]) [data-row] {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
-[data-reveal] {
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s ease,
-    color 0.25s ease, border-color 0.25s ease;
-}
-
-[data-reveal][data-shown] {
-  opacity: 1;
-  transform: none;
-}
-
+[data-reveal],
 [data-row] {
-  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s ease,
-    color 0.25s ease, border-color 0.25s ease;
-}
-
-[data-reveal][data-shown] [data-row] {
-  opacity: 1;
-  transform: none;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 .row-link {
@@ -157,15 +132,10 @@ body {
     transition: none !important;
   }
 
-  .reveal-ready [data-reveal]:not([data-shown]),
-  .reveal-ready [data-reveal]:not([data-shown]) [data-row] {
-    opacity: 1;
-    transform: none;
-  }
-
   [data-reveal],
   [data-row],
-  .row-link {
+  .row-link,
+  .row-flash {
     transition: none;
     animation: none;
   }
