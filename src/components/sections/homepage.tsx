@@ -97,11 +97,9 @@ const Intro = (): React.JSX.Element => {
 
       <aside aria-label="About Julius" className="mt-10 flex max-w-[600px] flex-col gap-9">
         <IntroSection id="about" label="About">
-          <div className="[&>p]:max-w-none [&>p]:text-[16px] [&>p]:leading-[1.65]">
-            <AboutText>
-              {"I'm Julius, a *privacy advocate* who builds software. I care about who can see your data, where it lives and who gets to decide, and I'd rather *build the alternative* than complain about it. I love finding tools that respect their users, and I'm *always down to talk* about them, whether you're switching your email or rethinking a whole stack."}
-            </AboutText>
-          </div>
+          <AboutText>
+            {"I'm Julius, a *privacy advocate* who builds software. I care about who can see your data, where it lives and who gets to decide, and I'd rather *build the alternative* than complain about it. I love finding tools that respect their users, and I'm *always down to talk* about them, whether you're switching your email or rethinking a whole stack."}
+          </AboutText>
         </IntroSection>
 
         <IntroSection id="contact" label="Contact">
