@@ -23,7 +23,7 @@ const Intro = (): React.JSX.Element => (
     <h1 id="name" className="m-0 text-display">
       Julius Grimm
     </h1>
-    <div className="flex flex-wrap items-center gap-x-5">
+    <div className="flex flex-wrap items-center gap-x-7">
       <Link href="https://levo-studio.com" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-mono text-meta text-accent">
         @levo-studio
         <NewTabHint />
