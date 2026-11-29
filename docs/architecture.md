@@ -26,7 +26,7 @@ Pages render per request because the nonce must be new for every response. Stati
 
 ## Layout
 
-One container holds the header, every page body and the footer: at most 1000 px of content with 24 px gutters (`CONTAINER_CLASS` in `src/components/shared/layout.ts`), so every page's edges line up with the header. The header renders once in the root layout: a ">_" home tile drawn in the theme colours, links to the homepage sections that exist (the focus link is named after the lead project) and the theme toggle. The footer holds the legal links, the source link and the date of the last commit on `main`.
+One container holds the header, every page body and the footer: at most 1000 px of content with 24 px gutters (`CONTAINER_CLASS` in `src/components/shared/layout.ts`), so every page's edges line up with the header. The header renders once in the root layout: the logo, links to the homepage sections that exist (the focus link is named after the lead project) and the theme toggle. The footer holds the legal links, the source link and the date of the last commit on `main`.
 
 Page bodies are built from one row: a 160 px label or meta column, a 40 px gap and the content column, which wraps below the label when there is no room for both (phones and narrow tablets). Homepage sections, case studies, notes, legal pages and the 404 page all use it.
 

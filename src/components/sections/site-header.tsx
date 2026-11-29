@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { CONTAINER_CLASS } from "@/components/shared/layout";
@@ -16,10 +17,8 @@ const navLinks = (): NavLink[] => {
 
 export const SiteHeader = (): React.JSX.Element => (
   <header className={`${CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-4 py-8`}>
-    <Link href="/" aria-label="Home" className="grid size-11 place-items-center hover:no-underline">
-      <span aria-hidden className="grid size-9 place-items-center rounded-[9px] bg-fg font-mono text-nav font-medium text-bg">
-        &gt;_
-      </span>
+    <Link href="/" aria-label="Julius Grimm — home" className="grid size-11 place-items-center">
+      <Image src="/jg_logo.png" alt="" width={36} height={36} className="size-9" preload />
     </Link>
     <nav aria-label="Main" className="flex flex-wrap items-center gap-x-7 gap-y-2 text-nav">
       {navLinks().map((link) => (

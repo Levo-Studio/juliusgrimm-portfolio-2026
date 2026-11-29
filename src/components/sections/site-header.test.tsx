@@ -50,17 +50,4 @@ describe("SiteHeader", () => {
       ["Projects", "/#projects"]
     ]);
   });
-
-  it("links home through a text tile drawn in the theme colours", async () => {
-    writeContentFixture(root, { "projects/score.md": fixtureProject("Score", "2026-08") });
-    const { SiteHeader } = await import("@/components/sections/site-header");
-    const document = await renderToDocument(<SiteHeader />);
-
-    const home = document.querySelector('header a[href="/"]');
-    expect(home?.getAttribute("aria-label")).toBe("Home");
-    expect(home?.querySelector("img")).toBeNull();
-    expect(home?.textContent?.trim()).toBe(">_");
-    expect(home?.querySelector("span")?.className).toContain("bg-fg");
-    expect(home?.querySelector("span")?.className).toContain("text-bg");
-  });
 });
