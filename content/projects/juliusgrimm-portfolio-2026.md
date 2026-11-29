@@ -2,7 +2,7 @@
 title: Julius Grimm Portfolio 2026
 subtitle: Overengineered since day one.
 date: 2026-05
-stack: [React, TypeScript, Next.js, Tailwind, GSAP, GitHub Actions, Scaleway]
+stack: [React, TypeScript, Next.js, Tailwind, GitHub Actions, Scaleway]
 links:
   - label: GitHub
     url: https://github.com/Levo-Studio/juliusgrimm-portfolio-2026
