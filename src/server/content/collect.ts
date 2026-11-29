@@ -13,7 +13,7 @@ export type ContentSnapshot = {
 };
 
 const compareProjects = (a: Project, b: Project): number => {
-  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  if (a.date !== b.date) return a.date > b.date ? -1 : 1;
   if (a.slug === b.slug) return 0;
   return a.slug < b.slug ? -1 : 1;
 };

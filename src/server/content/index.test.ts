@@ -34,14 +34,14 @@ describe("readContent", () => {
     expect(snapshot.stack.length).toBeGreaterThan(0);
   });
 
-  it("orders projects by date, then by slug", () => {
+  it("orders projects newest first, then by slug", () => {
     writeContent({
       "stack.yml": STACK,
       "projects/velve-auth.md": project("B", "2026-09"),
       "projects/velve.md": project("A", "2026-09"),
       "projects/reps.md": project("C", "2026-08")
     });
-    expect(readContent(root).projects.map((entry) => entry.slug)).toEqual(["reps", "velve", "velve-auth"]);
+    expect(readContent(root).projects.map((entry) => entry.slug)).toEqual(["velve", "velve-auth", "reps"]);
   });
 
   it("collects errors per file instead of stopping at the first", () => {
