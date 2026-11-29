@@ -92,6 +92,8 @@
   --text-label--letter-spacing: 0.14em;
   --text-label--font-weight: 500;
   --text-code: 0.86em;
+  --text-pre: 18px;
+  --text-pre--line-height: 1.65;
 }
 
 @layer base {

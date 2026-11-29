@@ -14,6 +14,7 @@ const NOTE = `---
 title: First week of Velve
 date: 2026-11-02
 summary: What broke first, and why it was the scheduler.
+tags: [Velve, Scheduling]
 ---
 
 The first paragraph links to [Velve](https://velve.dev).
@@ -47,7 +48,7 @@ afterEach(() => {
 const params = (slug: string): { params: Promise<{ slug: string }> } => ({ params: Promise.resolve({ slug }) });
 
 describe("note page", () => {
-  it("renders the note with one h1, its subheadings, links, date and a way back", async () => {
+  it("renders the note with one h1, its subheadings, links, date, read time, tags and a way back", async () => {
     const { default: NotePage } = await import("@/app/notes/[slug]/page");
     const document = await renderToDocument(await NotePage(params("first-week")));
 
@@ -58,12 +59,17 @@ describe("note page", () => {
     ]);
     expect(document.querySelector("main time")?.getAttribute("datetime")).toBe("2026-11-02");
     expect(document.querySelector("main time")?.textContent).toBe("02 / 11 / 2026");
-    expect(document.querySelector("main")?.textContent).toContain("What broke first, and why it was the scheduler.");
+    expect(Array.from(document.querySelectorAll("main article > div:first-child > *"), (node) => node.textContent)).toEqual([
+      "02 / 11 / 2026",
+      "1 min read"
+    ]);
+    expect(document.querySelector("main")?.textContent).toContain("Velve · Scheduling");
     expect(document.querySelector("main")?.textContent).toContain("The scheduler, twice.");
     expect(Array.from(document.querySelectorAll("main li"), (item) => item.textContent)).toEqual(["First: the tick loop.", "Then the clock."]);
     expect(document.querySelector("main li strong")?.textContent).toBe("First:");
     expect(document.querySelector("main li code")?.textContent).toBe("tick");
     expect(document.querySelector("main pre code")?.textContent).toBe("const tick = 1;");
+    expect(document.querySelector("main pre")?.getAttribute("tabindex")).toBe("0");
 
     const link = document.querySelector<HTMLAnchorElement>('main a[href="https://velve.dev"]');
     expect(link?.target).toBe("_blank");

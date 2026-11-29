@@ -37,7 +37,7 @@ The main column is a list of flat sections, each with a small mono label as its 
 
 Every entry ends in a mono meta line: the date, then its links as plain text separated by " · ". Links carry no underline until hover or focus; titles turn accent on hover.
 
-Rows on the case study and 404 pages share the `.row-link` hover in `src/app/globals.css`: each row sets its own `--row-pad`, and hover adds to it. Case studies and notes share the article header (`src/components/shared/article-header.tsx`), body typography and footer; the case study shows its stack as one muted line.
+Rows on the case study and 404 pages share the `.row-link` hover in `src/app/globals.css`: each row sets its own `--row-pad`, and hover adds to it. Case studies and notes share one article row (`src/components/shared/article.tsx`): "← Home" above it, the date (and a note's read time) in the 160 px column, then title, subtitle or tags, link icons, stack chips and the body in the content column.
 
 ## Content
 
