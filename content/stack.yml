@@ -7,7 +7,7 @@ groups:
     tags: [GitHub Actions, Scaleway, Zed, Figma]
   - caption: Root access and emotional damage.
     color: red
-    tags: [macOS, Fedora, Debian, YubiKeys, Bitwarden, Iced Coffee]
+    tags: [macOS, Arch Linux, Debian, YubiKeys, Bitwarden, Ente Auth, Iced Coffee]
   - caption: Real-world side quests.
     color: blue
     tags: [Gym, Tennis, My Cat]
