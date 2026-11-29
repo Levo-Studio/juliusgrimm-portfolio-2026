@@ -105,7 +105,7 @@ const EntryTitle = ({
   id,
   href,
   icon,
-  className = "text-[16px]",
+  className = "text-[16px] font-normal",
   children
 }: {
   id: string;
@@ -114,8 +114,8 @@ const EntryTitle = ({
   className?: string;
   children: string;
 }): React.JSX.Element => (
-  <h3 id={id} className={`relative m-0 flex gap-2 font-normal leading-[1.4] md:block ${className}`}>
-    {icon ? <span className="flex h-[1lh] shrink-0 items-center md:absolute md:top-0 md:-left-[26px]">{icon}</span> : null}
+  <h3 id={id} className={`m-0 flex items-center gap-2.5 leading-[1.25] ${className}`}>
+    {icon ? <span className="flex shrink-0 items-center">{icon}</span> : null}
     <SaveScrollLink href={href} className={TITLE_LINK_CLASS}>
       {children}
     </SaveScrollLink>
@@ -158,9 +158,9 @@ const Section = ({ id, label, children }: { id: string; label: string; children:
 
 const FocusSection = ({ lead, related }: { lead: Project; related: Project[] }): React.JSX.Element => (
   <Section id="focus" label="Focus">
-    <ProjectEntry project={lead} withIcon titleClassName="text-[18px]" />
+    <ProjectEntry project={lead} withIcon titleClassName="text-[30px] font-light tracking-[-0.022em] md:text-[36px]" />
     {related.map((project) => (
-      <ProjectEntry key={project.slug} project={project} withIcon className="ml-[26px]" />
+      <ProjectEntry key={project.slug} project={project} withIcon className="ml-7" />
     ))}
   </Section>
 );
