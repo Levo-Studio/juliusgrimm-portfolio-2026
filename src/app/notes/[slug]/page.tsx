@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/sections/site-footer";
 import { getNoteBySlug } from "@/server/content";
 import { articleMetadata } from "@/lib/article-metadata";
 import { paragraphPlainText } from "@/lib/paragraph-words";
+import { getNoteDateShort } from "@/lib/project-meta";
 import type { Note, NoteBlock } from "@/types/project";
 
 export const dynamic = "force-dynamic";
@@ -75,7 +76,7 @@ export default async function NotePage({ params }: Props): Promise<React.JSX.Ele
           label="Note"
           meta={
             <time dateTime={note.date} className="font-mono text-[12px] leading-none tracking-[0.06em] text-fg-faint">
-              {note.date}
+              {getNoteDateShort(note.date)}
             </time>
           }
           title={note.title}

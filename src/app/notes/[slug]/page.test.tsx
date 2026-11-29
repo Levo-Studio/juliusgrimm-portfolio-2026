@@ -52,6 +52,7 @@ describe("note page", () => {
       ["H2", "What broke"]
     ]);
     expect(document.querySelector("main time")?.getAttribute("datetime")).toBe("2026-11-02");
+    expect(document.querySelector("main time")?.textContent).toBe("02 / 11 / 2026");
     expect(document.querySelector("main")?.textContent).toContain("What broke first, and why it was the scheduler.");
     expect(document.querySelector("main")?.textContent).toContain("The scheduler, twice.");
 

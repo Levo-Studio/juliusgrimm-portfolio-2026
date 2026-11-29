@@ -88,6 +88,7 @@ describe("Homepage", () => {
     const firstNote = document.querySelector("#notes li");
     expect(firstNote?.querySelector("a")?.getAttribute("href")).toBe("/notes/newer");
     expect(firstNote?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
+    expect(firstNote?.querySelector("time")?.textContent).toBe("02 / 11 / 2026");
     expect(firstNote?.textContent).toContain("Summary of Newer.");
   });
 });

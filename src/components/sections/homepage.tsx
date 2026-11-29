@@ -12,7 +12,7 @@ import { contactItems, levoStudioContactItems, type ContactItem } from "@/lib/co
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 import { getEarlierItems, getNotes, getStackGroups, getVisibleProjects } from "@/server/content";
 import { getFaviconUrl } from "@/server/favicons";
-import { getProjectMonthShort } from "@/lib/project-meta";
+import { getNoteDateShort, getProjectMonthShort } from "@/lib/project-meta";
 import { getProjectSiteUrl } from "@/lib/project-icon";
 import type { EarlierItem, Note, Project } from "@/types/project";
 
@@ -260,7 +260,7 @@ const NotesList = ({ notes }: { notes: Note[] }): React.JSX.Element => (
         className="row-link relative flex flex-col gap-2 border-b border-line px-1 py-5 last:border-b-0 md:grid md:grid-cols-[104px_minmax(0,1fr)] md:gap-x-6 md:px-3"
       >
         <span className="md:pt-[6px]">
-          <EntryDate dateTime={note.date}>{note.date}</EntryDate>
+          <EntryDate dateTime={note.date}>{getNoteDateShort(note.date)}</EntryDate>
         </span>
         <div className="flex flex-col gap-1">
           <h3 className="m-0 text-[18px] font-normal leading-[1.35] tracking-[-0.005em]">
