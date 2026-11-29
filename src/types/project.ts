@@ -1,30 +1,31 @@
-export type ColorCategory = "green" | "orange" | "red" | "blue";
+type ColorCategory = "green" | "orange" | "red" | "blue";
 
 export type ProjectLink = {
-  id: string;
   label: string;
   url: string;
-  visible: boolean;
-  sortOrder: number;
 };
 
-export type ProjectTech = {
-  id: string;
-  label: string;
-  colorCategory: ColorCategory;
-  sortOrder: number;
+type InlineSegment = {
+  text: string;
+  href: string | null;
 };
+
+export type Paragraph = InlineSegment[];
 
 export type Project = {
-  id: string;
   slug: string;
   title: string;
   subtitle: string;
-  description: string;
-  whyBuilt: string;
-  imageUrl: string | null;
+  date: string;
   visible: boolean;
-  createdAt?: Date;
-  techStack: ProjectTech[];
+  stack: string[];
   links: ProjectLink[];
+  context: Paragraph[];
+  whyBuilt: Paragraph[];
+};
+
+export type StackGroup = {
+  caption: string;
+  color: ColorCategory;
+  tags: string[];
 };

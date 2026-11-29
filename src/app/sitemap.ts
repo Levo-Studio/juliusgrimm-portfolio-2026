@@ -1,35 +1,32 @@
 import type { MetadataRoute } from "next";
-import { getVisibleProjects } from "@/server/projects";
+import { getVisibleProjects } from "@/server/content";
+import { projectMonthStart } from "@/lib/project-meta";
 
 const baseUrl = "https://juliusgrimm.dev";
 
 export const dynamic = "force-dynamic";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const projects = await getVisibleProjects();
+const LEGAL_PATHS = ["/impressum", "/datenschutz", "/barrierefreiheit"];
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 1
-    },
-    {
-      url: `${baseUrl}/impressum`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.2
-    }
-  ];
-
-  const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
-    url: `${baseUrl}/projects/${project.slug}`,
-    lastModified: project.createdAt ? new Date(project.createdAt) : now,
+export default function sitemap(): MetadataRoute.Sitemap {
+  const home: MetadataRoute.Sitemap[number] = {
+    url: baseUrl,
     changeFrequency: "monthly",
-    priority: project.slug === "juliusgrimm-portfolio-2025" ? 0.6 : 0.8
+    priority: 1
+  };
+
+  const legalRoutes: MetadataRoute.Sitemap = LEGAL_PATHS.map((path) => ({
+    url: `${baseUrl}${path}`,
+    changeFrequency: "yearly",
+    priority: 0.2
   }));
 
-  return [...staticRoutes, ...projectRoutes];
+  const projectRoutes: MetadataRoute.Sitemap = getVisibleProjects().map((project) => ({
+    url: `${baseUrl}/projects/${project.slug}`,
+    lastModified: projectMonthStart(project.date),
+    changeFrequency: "monthly",
+    priority: 0.8
+  }));
+
+  return [home, ...legalRoutes, ...projectRoutes];
 }

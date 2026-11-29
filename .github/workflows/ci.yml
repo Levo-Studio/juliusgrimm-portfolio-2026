@@ -4,33 +4,111 @@ on:
   pull_request:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  checks:
-    name: Lint, typecheck, test, build
+  changes:
+    name: Detect changes
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - name: Checkout repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify changed files
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "not a pull request: treating as code change"
+            exit 0
+          fi
+
+          files="$(git diff --name-only --no-renames "origin/${BASE_REF}...HEAD")"
+          code=false
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              content/projects/*.md|content/stack.yml|docs/*.md|LICENSE) ;;
+              */*) code=true ;;
+              *.md) ;;
+              *) code=true ;;
+            esac
+            if [ "$code" = "true" ]; then
+              echo "code change: $file"
+              break
+            fi
+          done <<< "$files"
+
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "code=$code"
+
+  content:
+    name: Content check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # No version input: the action reads pnpm's version from package.json's packageManager.
       - name: Set up pnpm
-        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate content
+        run: pnpm content:check
+
+  checks:
+    name: Lint, typecheck, test, build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
           cache: pnpm
 
       - name: Install dependencies
@@ -45,16 +123,17 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      # Same placeholder the Dockerfile uses: the build validates DATABASE_URL but needs no database.
       - name: Build
         run: pnpm build
-        env:
-          DATABASE_URL: postgresql://build:build@localhost:5432/build
 
   audit:
     name: Dependency audit
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,12 +141,12 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
@@ -77,25 +156,12 @@ jobs:
 
   e2e:
     name: End-to-end tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    services:
-      postgres:
-        image: postgres:18.6-alpine3.24@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: portfolio
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d portfolio"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      # Throwaway database that only exists inside this job's service container.
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/portfolio
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -103,22 +169,16 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Create schema
-        run: pnpm exec drizzle-kit push --force
-
-      - name: Seed database
-        run: pnpm db:seed
 
       - name: Build
         run: pnpm build
@@ -126,7 +186,6 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      # playwright.config.ts targets http://localhost:3000, next start's default port.
       - name: Start server
         run: |
           nohup pnpm start > "$RUNNER_TEMP/next.log" 2>&1 &
@@ -147,8 +206,12 @@ jobs:
 
   docker:
     name: Docker image build
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -158,7 +221,6 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      # Build only, to catch a broken Dockerfile before merge; nothing is pushed or loaded.
       - name: Build Docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         env:
@@ -168,3 +230,143 @@ jobs:
           context: .
           push: false
           pull: true
+
+  ci-passed:
+    name: ci-passed
+    needs: [changes, content, checks, audit, e2e, docker]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed="$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key] | join(", ")')"
+          if [ -n "$failed" ]; then
+            echo "failed or cancelled: $failed"
+            exit 1
+          fi
+          echo "all required jobs succeeded or were skipped"
+
+  deploy:
+    name: Deploy to Scaleway
+    needs: ci-passed
+    if: ${{ !cancelled() && needs.ci-passed.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      SCW_REGISTRY: rg.nl-ams.scw.cloud
+      SCW_IMAGE_NAME: levo-studio/juliusgrimm-portfolio-2026
+      SCW_REGION: nl-ams
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to Scaleway Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.SCW_REGISTRY }}
+          username: nologin
+          password: ${{ secrets.SCW_SECRET_KEY }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: |
+            ${{ env.SCW_REGISTRY }}/${{ env.SCW_IMAGE_NAME }}
+          tags: |
+            type=raw,value=build-${{ github.run_number }}
+            type=sha,prefix={{branch}}-,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          DOCKER_BUILD_SUMMARY: false
+          DOCKER_BUILD_RECORD_UPLOAD: false
+          DOCKER_BUILD_CHECKS_ANNOTATIONS: false
+        with:
+          context: .
+          push: true
+          pull: true
+          cache-from: type=gha,scope=portfolio-image
+          cache-to: type=gha,scope=portfolio-image,mode=max
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Verify pushed image digest
+        env:
+          IMAGE: ${{ env.SCW_REGISTRY }}/${{ env.SCW_IMAGE_NAME }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          BUILD_TAG: build-${{ github.run_number }}
+          CHECK_LATEST: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          set -euo pipefail
+          resolve() {
+            docker buildx imagetools inspect "$1" | awk '/^Digest:/ { print $2; exit }'
+          }
+
+          docker buildx imagetools inspect "${IMAGE}@${DIGEST}" >/dev/null
+          echo "pushed image digest is available: ${IMAGE}@${DIGEST}"
+
+          TAGS="$BUILD_TAG"
+          if [ "$CHECK_LATEST" = "true" ]; then
+            TAGS="$TAGS latest"
+          fi
+
+          for TAG in $TAGS; do
+            RESOLVED="$(resolve "${IMAGE}:${TAG}")"
+            if [ "$RESOLVED" != "$DIGEST" ]; then
+              echo "${TAG} points to ${RESOLVED}, expected ${DIGEST}"
+              exit 1
+            fi
+            echo "${TAG} points to ${DIGEST}"
+          done
+
+      - name: Deploy to Scaleway Serverless Containers
+        if: ${{ vars.SCW_CONTAINER_ID != '' }}
+        env:
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          SCW_CONTAINER_ID: ${{ vars.SCW_CONTAINER_ID }}
+          NEW_IMAGE: ${{ env.SCW_REGISTRY }}/${{ env.SCW_IMAGE_NAME }}:build-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          API="https://api.scaleway.com/containers/v1/regions/${SCW_REGION}/containers/${SCW_CONTAINER_ID}"
+
+          echo "Updating container to ${NEW_IMAGE} ..."
+          curl --fail-with-body --silent --show-error -X PATCH "$API" \
+            -H "X-Auth-Token: ${SCW_SECRET_KEY}" -H "Content-Type: application/json" \
+            -d "{\"image\": \"${NEW_IMAGE}\"}" >/dev/null
+
+          sleep 10
+          for _ in $(seq 1 60); do
+            BODY="$(curl --fail --silent --show-error "$API" -H "X-Auth-Token: ${SCW_SECRET_KEY}")"
+            STATUS="$(echo "$BODY" | jq -r '.status')"
+            IMAGE="$(echo "$BODY" | jq -r '.image')"
+            echo "status: ${STATUS}"
+            if [ "$STATUS" = "ready" ] && [ "$IMAGE" = "$NEW_IMAGE" ]; then
+              echo "Deployment completed: ${IMAGE}"; exit 0
+            fi
+            if [ "$STATUS" = "error" ]; then
+              echo "Deployment failed – see Scaleway console logs."; exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for deployment."; exit 1

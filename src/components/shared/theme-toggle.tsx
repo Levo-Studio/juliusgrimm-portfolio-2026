@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 type Theme = "auto" | "light" | "dark";
+
+const THEME_STORAGE_KEY = "theme";
+const THEME_BEFORE_HYDRATION: Theme = "auto";
 
 const OPTIONS: { value: Theme; glyph: string; label: string }[] = [
   { value: "auto", glyph: "A", label: "Match system theme" },
@@ -10,40 +13,48 @@ const OPTIONS: { value: Theme; glyph: string; label: string }[] = [
   { value: "dark", glyph: "☾", label: "Dark theme" }
 ];
 
-const apply = (theme: Theme): void => {
+const isTheme = (value: string | null): value is Theme => OPTIONS.some((option) => option.value === value);
+
+const withLocalStorageIfAvailable = <T,>(access: (storage: Storage) => T, fallback: T): T => {
+  try {
+    return access(localStorage);
+  } catch {
+    return fallback;
+  }
+};
+
+const themeListeners = new Set<() => void>();
+let themeChosenThisPageView: Theme | undefined;
+
+const subscribeToThemeChoice = (listener: () => void): (() => void) => {
+  themeListeners.add(listener);
+  return () => themeListeners.delete(listener);
+};
+
+const readStoredTheme = (): Theme =>
+  withLocalStorageIfAvailable((storage) => {
+    const stored = storage.getItem(THEME_STORAGE_KEY);
+    return isTheme(stored) ? stored : THEME_BEFORE_HYDRATION;
+  }, THEME_BEFORE_HYDRATION);
+
+const currentTheme = (): Theme => themeChosenThisPageView ?? readStoredTheme();
+
+const applyToDocument = (theme: Theme): void => {
   if (theme === "auto") document.documentElement.removeAttribute("data-theme");
   else document.documentElement.setAttribute("data-theme", theme);
+};
+
+const chooseTheme = (theme: Theme): void => {
+  themeChosenThisPageView = theme;
+  applyToDocument(theme);
+  withLocalStorageIfAvailable((storage) => storage.setItem(THEME_STORAGE_KEY, theme), undefined);
+  themeListeners.forEach((listener) => listener());
 };
 
 type ThemeToggleProps = { compact?: boolean };
 
 export const ThemeToggle = ({ compact = false }: ThemeToggleProps): React.JSX.Element => {
-  // Starts as "auto" on both server and client so the first client render matches
-  // the server HTML; the stored value is adopted in the effect below.
-  const [theme, setTheme] = useState<Theme>("auto");
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("theme");
-      // Adopting the stored theme after mount is deliberate: reading it during render would
-      // make the first client render differ from the server HTML (hydration mismatch).
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (stored === "light" || stored === "dark" || stored === "auto") setTheme(stored);
-    } catch {
-      /* storage unavailable (private mode, blocked cookies) — stay on auto */
-    }
-  }, []);
-
-  const select = (next: Theme): void => {
-    setTheme(next);
-    apply(next);
-    try {
-      localStorage.setItem("theme", next);
-    } catch {
-      /* not persisting is fine; the choice still applies for this page view */
-    }
-  };
-
+  const theme = useSyncExternalStore(subscribeToThemeChoice, currentTheme, () => THEME_BEFORE_HYDRATION);
   const size = compact ? "h-[18px] w-5 text-[9px]" : "h-5 w-[22px] text-[10px]";
 
   return (
@@ -54,7 +65,7 @@ export const ThemeToggle = ({ compact = false }: ThemeToggleProps): React.JSX.El
           <button
             key={option.value}
             type="button"
-            onClick={() => select(option.value)}
+            onClick={() => chooseTheme(option.value)}
             aria-label={option.label}
             aria-pressed={active}
             className={`grid place-items-center rounded-full font-mono font-medium transition-colors duration-150 ${size} ${

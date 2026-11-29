@@ -1,0 +1,13 @@
+groups:
+  - caption: Things causing compile errors.
+    color: green
+    tags: [React, TypeScript, Next.js, PostgreSQL, CSS, Tailwind]
+  - caption: Daily damage control.
+    color: orange
+    tags: [GitHub Actions, Scaleway, Zed, Figma]
+  - caption: Root access and emotional damage.
+    color: red
+    tags: [macOS, Fedora, Debian, YubiKeys, Bitwarden, Iced Coffee]
+  - caption: Real-world side quests.
+    color: blue
+    tags: [Gym, Tennis, My Cat]

@@ -1,0 +1,99 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const WCAG_21_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+const DECORATIVE_ASCII_ART = 'pre[aria-hidden="true"]';
+const STATIC_PATHS = ["/", "/impressum", "/datenschutz", "/barrierefreiheit", "/this-page-does-not-exist"];
+const COLOR_SCHEMES = ["light", "dark"] as const;
+const VIEWPORTS = [
+  { name: "desktop", width: 1280, height: 800 },
+  { name: "mobile", width: 390, height: 844 }
+];
+
+type Finding = { rule: string; impact: string | null | undefined; help: string; targets: string[] };
+
+const open = async (page: Page, path: string): Promise<void> => {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+};
+
+const findings = async (page: Page): Promise<Finding[]> => {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).exclude(DECORATIVE_ASCII_ART).analyze();
+  return violations.map((violation) => ({
+    rule: violation.id,
+    impact: violation.impact,
+    help: violation.help,
+    targets: violation.nodes.map((node) => node.target.join(" "))
+  }));
+};
+
+const projectPaths = async (page: Page): Promise<string[]> => {
+  const sitemap = await (await page.request.get("/sitemap.xml")).text();
+  return [...sitemap.matchAll(/\/projects\/([^<]+)<\/loc>/g)].map((match) => `/projects/${match[1]}`);
+};
+
+for (const colorScheme of COLOR_SCHEMES) {
+  for (const { name, width, height } of VIEWPORTS) {
+    test.describe(`axe in ${colorScheme} mode on ${name}`, () => {
+      test.use({ colorScheme, viewport: { width, height }, reducedMotion: "reduce" });
+
+      for (const path of STATIC_PATHS) {
+        test(`${path} has no WCAG 2.1 AA violation`, async ({ page }) => {
+          await open(page, path);
+          expect(await findings(page)).toEqual([]);
+        });
+      }
+
+      test("every project page has no WCAG 2.1 AA violation", async ({ page }) => {
+        test.setTimeout(120_000);
+        const paths = await projectPaths(page);
+        expect(paths.length).toBeGreaterThan(0);
+        for (const path of paths) {
+          await open(page, path);
+          expect(await findings(page), path).toEqual([]);
+        }
+      });
+    });
+  }
+}
+
+test.describe("axe after switching the theme with the toggle", () => {
+  for (const [systemScheme, button, theme] of [
+    ["light", "Dark theme", "dark"],
+    ["dark", "Light theme", "light"]
+  ] as const) {
+    test(`${systemScheme} system, ${theme} theme chosen`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: systemScheme, reducedMotion: "reduce" });
+      await open(page, "/");
+      await expect
+        .poll(() => page.evaluate(() => Object.keys(document.body).some((key) => key.startsWith("__reactFiber$"))))
+        .toBe(true);
+      await page.getByRole("button", { name: button }).click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.getByRole("button", { name: button })).toHaveAttribute("aria-pressed", "true");
+      expect(await findings(page)).toEqual([]);
+    });
+  }
+});
+
+test.describe("page structure", () => {
+  for (const path of [...STATIC_PATHS, "/projects/velve"]) {
+    test(`${path} has top-level landmarks and a working skip link`, async ({ page }) => {
+      await open(page, path);
+      await expect(page.locator("main")).toHaveCount(1);
+      await expect(page.locator("main header, main footer, header main, footer main")).toHaveCount(0);
+      await expect(page.locator("body header")).toHaveCount(1);
+      await expect(page.locator("body footer")).toHaveCount(1);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+
+      await page.keyboard.press("Tab");
+      const skipLink = page.getByRole("link", { name: "Skip to content" });
+      await expect(skipLink).toBeFocused();
+      await expect(skipLink).toBeInViewport();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/#main-content$/);
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement?.closest("main") !== null)).toBe(true);
+    });
+  }
+});

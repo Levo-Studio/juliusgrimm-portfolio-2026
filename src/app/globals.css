@@ -1,47 +1,30 @@
 @import "tailwindcss";
 
-/* ── Theme tokens ──────────────────────────────────────────────────────────
-   Dark is the default. Light darkens the accent (#5BE38B → #12915A) so it
-   keeps contrast on a near-white ground; every other token is a direct swap.
-   ────────────────────────────────────────────────────────────────────────── */
-
 :root,
 :root[data-theme="dark"] {
   --bg: #070708;
   --fg: #ffffff;
   --fg-muted: #8a8a86;
-  --fg-faint: #5a5a58;
+  --fg-faint: #7e7e7b;
   --fg-body: #e6e6e3;
-  --fg-field: #c9c9c6;
   --accent: #5be38b;
   --accent-fg: #070708;
   --line: rgba(255, 255, 255, 0.07);
   --line-strong: rgba(255, 255, 255, 0.1);
-  --line-field: rgba(255, 255, 255, 0.12);
   --tint: rgba(255, 255, 255, 0.035);
-  --draft: #e8c05a;
-  --danger: #ff8b7a;
-  --rule: #2e2e30;
-  --surface: #0d0d0f;
 }
 
 :root[data-theme="light"] {
   --bg: #fafafa;
   --fg: #0e0e10;
   --fg-muted: #6b6b68;
-  --fg-faint: #93938f;
+  --fg-faint: #6e6e6b;
   --fg-body: #1c1c1e;
-  --fg-field: #3a3a3c;
-  --accent: #12915a;
+  --accent: #0e7c4d;
   --accent-fg: #fafafa;
   --line: rgba(0, 0, 0, 0.09);
   --line-strong: rgba(0, 0, 0, 0.12);
-  --line-field: rgba(0, 0, 0, 0.14);
   --tint: rgba(0, 0, 0, 0.035);
-  --draft: #a6791a;
-  --danger: #c2402c;
-  --rule: #d4d4d2;
-  --surface: #ffffff;
 }
 
 @media (prefers-color-scheme: light) {
@@ -49,19 +32,13 @@
     --bg: #fafafa;
     --fg: #0e0e10;
     --fg-muted: #6b6b68;
-    --fg-faint: #93938f;
+    --fg-faint: #6e6e6b;
     --fg-body: #1c1c1e;
-    --fg-field: #3a3a3c;
-    --accent: #12915a;
+    --accent: #0e7c4d;
     --accent-fg: #fafafa;
     --line: rgba(0, 0, 0, 0.09);
     --line-strong: rgba(0, 0, 0, 0.12);
-    --line-field: rgba(0, 0, 0, 0.14);
     --tint: rgba(0, 0, 0, 0.035);
-    --draft: #a6791a;
-    --danger: #c2402c;
-    --rule: #d4d4d2;
-    --surface: #ffffff;
   }
 }
 
@@ -71,26 +48,17 @@
   --color-fg-muted: var(--fg-muted);
   --color-fg-faint: var(--fg-faint);
   --color-fg-body: var(--fg-body);
-  --color-fg-field: var(--fg-field);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-line-field: var(--line-field);
   --color-tint: var(--tint);
-  --color-draft: var(--draft);
-  --color-danger: var(--danger);
-  --color-rule: var(--rule);
-  --color-surface: var(--surface);
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 * {
   border-color: var(--line);
-  /* Swapping data-theme flips every color custom property at once; this crossfades
-     the swap instead of letting it snap. More specific transitions elsewhere win
-     over this since a class selector beats the universal one. */
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
 }
 
@@ -110,16 +78,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--accent) 28%, transparent);
   color: var(--fg);
 }
-
-/* ── Scroll reveal ─────────────────────────────────────────────────────────
-   Sections start hidden only once JS has confirmed it will run (the .reveal-ready
-   class is set by the no-flash script), so with JS disabled everything is
-   simply visible instead of stuck at opacity 0.
-   ────────────────────────────────────────────────────────────────────────── */
 
 .reveal-ready [data-reveal]:not([data-shown]) {
   opacity: 0;
@@ -145,8 +112,6 @@ body {
   transform: none;
 }
 
-/* Rows animate in on a stagger, then hand `transition` back to the hover rule
-   below so the hover shift stays smooth instead of inheriting the reveal timing. */
 [data-row] {
   transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s ease,
     color 0.25s ease, border-color 0.25s ease;
@@ -157,14 +122,8 @@ body {
   transform: none;
 }
 
-/* ── Row hover ─────────────────────────────────────────────────────────────
-   Tint + 4px shift + accent edge, all on one timing function so the three
-   never read as separate animations.
-   ────────────────────────────────────────────────────────────────────────── */
-
 .row-link {
   border-left: 1px solid transparent;
-  outline: none;
   transition: background-color 0.18s ease, padding-left 0.18s ease, border-left-color 0.18s ease, color 0.25s ease;
 }
 
@@ -176,14 +135,11 @@ body {
   }
 }
 
-/* Landing on a row via the fragment jump (returning from a case study) focuses
-   it natively — same treatment as hover instead of the browser's default ring. */
 .row-link:focus-visible {
   background-color: var(--tint);
+  outline-offset: -2px;
 }
 
-/* Marks the row you just came back from a case study to — a plain tint fade,
-   no border, so it reads as a soft highlight rather than a hover state. */
 .row-flash {
   animation: row-flash 4s ease-in-out;
 }
@@ -194,106 +150,6 @@ body {
   35% { background-color: var(--tint); }
   85% { background-color: var(--tint); }
   100% { background-color: transparent; }
-}
-
-/* ── Admin navigation ──────────────────────────────────────────────────────
-   The mobile drawer slides in over the content; its backdrop fades. Nav items
-   stagger in behind it so the panel does not arrive as one flat block.
-   ────────────────────────────────────────────────────────────────────────── */
-
-.drawer-backdrop {
-  animation: drawer-backdrop-in 0.2s ease-out;
-}
-
-.drawer-panel {
-  animation: drawer-panel-in 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.drawer-panel [data-nav-item] {
-  animation: nav-item-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-}
-
-.drawer-panel [data-nav-item]:nth-child(1) { animation-delay: 0.06s; }
-.drawer-panel [data-nav-item]:nth-child(2) { animation-delay: 0.10s; }
-.drawer-panel [data-nav-item]:nth-child(3) { animation-delay: 0.14s; }
-.drawer-panel [data-nav-item]:nth-child(4) { animation-delay: 0.18s; }
-
-@keyframes drawer-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes drawer-panel-in {
-  from { transform: translateX(-100%); }
-  to { transform: none; }
-}
-
-@keyframes nav-item-in {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* The active marker grows from the top edge rather than blinking on. */
-.nav-item {
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.nav-item::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 2px;
-  height: 0;
-  background: var(--accent);
-  transform: translateY(-50%);
-  transition: height 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.nav-item[data-active="true"]::before {
-  height: 100%;
-}
-
-.ai-shimmer {
-  background: linear-gradient(90deg, rgba(91, 227, 139, 0) 0%, rgba(91, 227, 139, 0.85) 50%, rgba(91, 227, 139, 0) 100%);
-  background-size: 200% 100%;
-  animation: ai-shimmer-move 1.1s linear infinite;
-}
-
-@keyframes ai-shimmer-move {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-.ai-dots::after {
-  content: "";
-  animation: ai-dots 1.2s steps(4, end) infinite;
-}
-
-@keyframes ai-dots {
-  0% { content: ""; }
-  25% { content: "."; }
-  50% { content: ".."; }
-  75% { content: "..."; }
-  100% { content: ""; }
-}
-
-.dialog-overlay {
-  animation: dialog-fade 0.18s ease-out;
-}
-
-.dialog-content {
-  animation: dialog-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-
-@keyframes dialog-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes dialog-pop {
-  from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -314,16 +170,7 @@ body {
 
   [data-reveal],
   [data-row],
-  .row-link,
-  .drawer-backdrop,
-  .drawer-panel,
-  .drawer-panel [data-nav-item],
-  .nav-item,
-  .nav-item::before,
-  .ai-shimmer,
-  .ai-dots::after,
-  .dialog-overlay,
-  .dialog-content {
+  .row-link {
     transition: none;
     animation: none;
   }

@@ -2,16 +2,38 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { skipEntranceAnimation } from "@/components/sections/scroll-to-hash";
+import { isReturningFromCaseStudy } from "@/components/sections/scroll-to-hash";
+import { prefersReducedMotion } from "@/lib/motion";
 
 type AboutTextProps = { children: string };
 
-/**
- * The about line animates on load rather than on scroll: it sits high enough on the
- * page that gating it behind a scroll just delayed the first thing anyone reads.
- * Words settle in on a fast stagger; with reduced motion they are simply there.
- */
-export const AboutText = ({ children }: AboutTextProps): React.JSX.Element => {
+type AboutWord = { display: string; highlighted: boolean };
+
+const HAND_PICKED_HIGHLIGHT_MARKER = "*";
+
+const splitHandPickedHighlights = (text: string): AboutWord[] => {
+  let insideHighlightedPhrase = false;
+  const words: AboutWord[] = [];
+  for (const word of text.split(" ")) {
+    let display = word;
+    let highlighted = insideHighlightedPhrase;
+
+    if (!insideHighlightedPhrase && display.startsWith(HAND_PICKED_HIGHLIGHT_MARKER)) {
+      display = display.slice(1);
+      highlighted = true;
+      insideHighlightedPhrase = true;
+    }
+    if (insideHighlightedPhrase && display.endsWith(HAND_PICKED_HIGHLIGHT_MARKER)) {
+      display = display.slice(0, -1);
+      insideHighlightedPhrase = false;
+    }
+
+    words.push({ display, highlighted });
+  }
+  return words;
+};
+
+const useWordEntranceOnLoadInsteadOfScroll = (): React.RefObject<HTMLParagraphElement | null> => {
   const ref = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -20,7 +42,7 @@ export const AboutText = ({ children }: AboutTextProps): React.JSX.Element => {
     const words = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll("[data-word]"));
     if (words.length === 0) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || skipEntranceAnimation()) {
+    if (prefersReducedMotion() || isReturningFromCaseStudy()) {
       gsap.set(words, { opacity: 1, y: 0 });
       return;
     }
@@ -36,37 +58,18 @@ export const AboutText = ({ children }: AboutTextProps): React.JSX.Element => {
     return () => ctx.revert();
   }, []);
 
-  // Words (or phrases) wrapped in *asterisks* in the source string are hand-picked to
-  // highlight — the emphasis is chosen for what it says, not run through the
-  // random-per-word algorithm the case-study copy uses. A phrase can span several
-  // words: "*professional overthinker*" opens on the first word and closes on the last.
-  const rawWords = children.split(" ");
-  let openPhrase = false;
-  const words: { display: string; highlighted: boolean }[] = [];
-  for (const word of rawWords) {
-    let display = word;
-    let highlighted = openPhrase;
+  return ref;
+};
 
-    if (!openPhrase && display.startsWith("*")) {
-      display = display.slice(1);
-      highlighted = true;
-      openPhrase = true;
-    }
-    if (openPhrase && display.endsWith("*")) {
-      display = display.slice(0, -1);
-      openPhrase = false;
-    }
-
-    words.push({ display, highlighted });
-  }
+export const AboutText = ({ children }: AboutTextProps): React.JSX.Element => {
+  const ref = useWordEntranceOnLoadInsteadOfScroll();
+  const words = splitHandPickedHighlights(children);
 
   return (
     <p
       ref={ref}
       className="m-0 max-w-[56ch] text-[15px] leading-[1.6] text-pretty md:text-[17px] md:leading-[1.62] lg:max-w-[63ch]"
     >
-      {/* The hidden start is CSS behind .reveal-ready, set by the pre-paint script —
-          without JS the words are simply visible instead of stuck at zero opacity. */}
       {words.map(({ display, highlighted }, index) => (
         <span key={`${display}-${index}`}>
           <span
