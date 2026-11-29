@@ -34,7 +34,7 @@ const NoteBlockView = ({ block }: { block: NoteBlock }): React.JSX.Element => {
   }
   if (block.kind === "code") {
     return (
-      <pre tabIndex={0} className="my-1 overflow-x-auto rounded-[10px] border border-line bg-surface px-5 py-[18px] font-mono text-pre whitespace-pre text-fg-body">
+      <pre tabIndex={0} className="my-1 overflow-x-auto rounded-[10px] border border-line bg-surface px-4 py-[18px] font-mono text-pre whitespace-pre text-fg-body md:px-5">
         <code>{block.code}</code>
       </pre>
     );
