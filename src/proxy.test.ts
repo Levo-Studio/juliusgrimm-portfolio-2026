@@ -85,7 +85,7 @@ describe("proxy matcher", () => {
 
   it("skips build assets, optimised images, the favicon file and router prefetches", () => {
     expect(matches("/_next/static/chunks/main.js")).toBe(false);
-    expect(matches("/_next/image?url=%2Fjg_logo.png&w=32&q=75")).toBe(false);
+    expect(matches("/_next/image?url=%2Ficon.png&w=32&q=75")).toBe(false);
     expect(matches("/favicon.ico")).toBe(false);
     expect(matches("/projects/reps", { "next-router-prefetch": "1" })).toBe(false);
     expect(matches("/projects/reps", { purpose: "prefetch" })).toBe(false);
