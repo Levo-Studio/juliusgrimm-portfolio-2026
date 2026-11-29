@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getProjectSiteUrl } from "@/lib/project-icon";
+import { LINE_ICONS } from "@/lib/line-icons";
+import { getLinkIcon, getProjectSiteUrl } from "@/lib/project-icon";
 
 const link = (url: string) => ({ label: "x", url });
 
@@ -15,5 +16,14 @@ describe("getProjectSiteUrl", () => {
 
   it("returns null without links", () => {
     expect(getProjectSiteUrl([])).toBeNull();
+  });
+});
+
+describe("getLinkIcon", () => {
+  it("draws GitHub links as GitHub, npm packages as a package and everything else as a globe", () => {
+    expect(getLinkIcon("https://github.com/velve-dev/velve-auth")).toBe(LINE_ICONS.github);
+    expect(getLinkIcon("https://www.npmjs.com/package/@velve/auth")).toBe(LINE_ICONS.package);
+    expect(getLinkIcon("https://velve.dev")).toBe(LINE_ICONS.globe);
+    expect(getLinkIcon("https://gitlab.com/a/b")).toBe(LINE_ICONS.globe);
   });
 });

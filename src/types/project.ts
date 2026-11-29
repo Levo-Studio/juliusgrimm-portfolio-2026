@@ -6,6 +6,7 @@ export type ProjectLink = {
 type InlineSegment = {
   text: string;
   href: string | null;
+  format?: "strong" | "code";
 };
 
 export type Paragraph = InlineSegment[];
@@ -26,17 +27,17 @@ export type Project = {
   whyBuilt: Paragraph[];
 };
 
-export type EarlierItem = {
-  name: string;
-  url: string;
-};
-
-export type NoteBlock = { kind: "heading"; text: string } | { kind: "paragraph"; paragraph: Paragraph };
+export type NoteBlock =
+  | { kind: "heading"; text: string }
+  | { kind: "paragraph"; paragraph: Paragraph }
+  | { kind: "list"; items: Paragraph[] }
+  | { kind: "code"; code: string };
 
 export type Note = {
   slug: string;
   title: string;
   date: string;
   summary: string;
+  tags: string[];
   body: NoteBlock[];
 };

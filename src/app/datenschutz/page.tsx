@@ -11,7 +11,7 @@ const description = "Privacy policy (Datenschutzerklärung) for juliusgrimm.dev:
 
 export const metadata: Metadata = legalPageMetadata({ title, description, path: "/datenschutz" });
 
-const codeClass = "font-mono text-[13px] md:text-[14px]";
+const codeClass = "rounded-[5px] bg-surface px-1.5 py-0.5 font-mono text-code text-fg";
 
 export default function DatenschutzPage(): React.JSX.Element {
   return (
@@ -103,7 +103,7 @@ export default function DatenschutzPage(): React.JSX.Element {
         </p>
         <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
           <li>
-            <span className={codeClass}>theme</span> (localStorage): Wählen Sie auf der Startseite ein Farbschema
+            <span className={codeClass}>theme</span> (localStorage): Wählen Sie im Kopfbereich ein Farbschema
             (hell, dunkel oder automatisch), wird diese Auswahl gespeichert, damit sie beim nächsten Aufruf
             erhalten bleibt. Der Eintrag bleibt bestehen, bis Sie ihn in Ihrem Browser löschen.
           </li>
@@ -194,7 +194,7 @@ export default function DatenschutzPage(): React.JSX.Element {
       </LegalSection>
 
       <SectionShell label="">
-        <p lang="de" className="m-0 text-[13px] leading-[1.6] text-fg-muted md:text-[14px]">
+        <p lang="de" className="m-0 text-meta text-fg-muted">
           Stand: November 2026
         </p>
       </SectionShell>

@@ -87,4 +87,4 @@ Taking a plain `userId: string` for that case would have reopened exactly the do
 
 ## Feedback
 
-If you see a way to get an `Actor` out of request data, I'd really like to know: send me an email at me@juliusgrimm.dev. The type lives in [src/core/db/actor.ts](https://github.com/velve-dev/velve-auth/blob/main/src/core/db/actor.ts), and the reasoning behind each step is in the decision log in the same repository.
+If you see a way to get an `Actor` out of request data, I'd really like to know: send me an email at [me@juliusgrimm.dev](mailto:me@juliusgrimm.dev). The type lives in [src/core/db/actor.ts](https://github.com/velve-dev/velve-auth/blob/main/src/core/db/actor.ts), and the reasoning behind each step is in the decision log in the same repository.

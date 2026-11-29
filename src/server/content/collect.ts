@@ -1,16 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { EarlierItem, Note, Project } from "../../types/project";
-import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile } from "./parse";
+import type { Note, Project } from "../../types/project";
+import { ContentError, parseNoteFile, parseProjectFile } from "./parse";
 
 const PROJECTS_DIRECTORY = path.join("content", "projects");
 const NOTES_DIRECTORY = path.join("content", "notes");
-const EARLIER_FILE = path.join("content", "earlier.yml");
 
 export type ContentSnapshot = {
   projects: Project[];
   notes: Note[];
-  earlier: EarlierItem[];
   errors: ContentError[];
 };
 
@@ -60,13 +58,6 @@ const readFolder = <T>(
   return entries;
 };
 
-const readList = <T>(root: string, file: string, parse: (file: string, source: string) => T[], errors: ContentError[]): T[] => {
-  const result = readParsed(root, file, parse);
-  if (!(result instanceof ContentError)) return result;
-  errors.push(result);
-  return [];
-};
-
 const noteFiles = (root: string): string[] =>
   existsSync(path.join(root, NOTES_DIRECTORY)) ? markdownFiles(root, NOTES_DIRECTORY) : [];
 
@@ -75,12 +66,10 @@ export const readContent = (root: string): ContentSnapshot => {
   const projects = readFolder(root, markdownFiles(root, PROJECTS_DIRECTORY), parseProjectFile, errors);
   errors.push(...focusLeadErrors(projects));
   const notes = readFolder(root, noteFiles(root), parseNoteFile, errors);
-  const earlier = readList(root, EARLIER_FILE, parseEarlierFile, errors);
 
   return {
     projects: projects.sort(newestFirstThenBySlug),
     notes: notes.sort(newestFirstThenBySlug),
-    earlier,
     errors
   };
 };

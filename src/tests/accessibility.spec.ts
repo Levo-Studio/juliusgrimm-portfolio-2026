@@ -75,6 +75,25 @@ test.describe("axe after switching the theme with the toggle", () => {
   }
 });
 
+test.describe("narrow screens", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("no page scrolls sideways at 320 px", async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const path of [...STATIC_PATHS, ...(await articlePaths(page))]) {
+      await open(page, path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("entry titles on the homepage are at least 44 px tall to tap", async ({ page }) => {
+    await open(page, "/");
+    const heights = await page.locator("main h3 a").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
+    expect(heights.length).toBeGreaterThan(0);
+    for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+  });
+});
+
 test.describe("page structure", () => {
   for (const path of [...STATIC_PATHS, "/projects/velve"]) {
     test(`${path} has top-level landmarks and a working skip link`, async ({ page }) => {

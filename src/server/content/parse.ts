@@ -1,7 +1,7 @@
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import type { EarlierItem, Note, NoteBlock, Paragraph, Project } from "../../types/project";
+import type { Note, NoteBlock, Paragraph, Project } from "../../types/project";
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -9,7 +9,12 @@ const DAY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n([\s\S]*))?$/;
 const HEADING_PATTERN = /^##\s+(.+?)\s*$/;
 const OTHER_HEADING_PATTERN = /^ {0,3}#{1,6}(?:\s|$)/;
-const INLINE_LINK_PATTERN = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+const INLINE_PATTERN = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+const OPENING_FENCE_PATTERN = /^```[\w+-]*\s*$/;
+const CLOSING_FENCE_PATTERN = /^```\s*$/;
+const MAILTO_PATTERN = /^mailto:[^\s@?/]+@[^\s@?/]+\.[^\s@?/]+$/;
+const LIST_ITEM_PATTERN = /^[-*]\s+(\S.*)$/;
+const CONTINUATION_PATTERN = /^\s+\S/;
 
 const SECTIONS = { Context: "context", "Why I built it": "whyBuilt" } as const;
 type SectionTitle = keyof typeof SECTIONS;
@@ -59,11 +64,8 @@ const projectFrontmatterSchema = z.strictObject({
 const noteFrontmatterSchema = z.strictObject({
   title: text,
   date: z.string().refine(isCalendarDay, "must be a date in the form YYYY-MM-DD"),
-  summary: text
-});
-
-const earlierSchema = z.strictObject({
-  items: z.array(z.strictObject({ name: text, url: httpsUrl }))
+  summary: text,
+  tags: z.array(text).default([])
 });
 
 const describeIssues = (error: z.ZodError, scope: string): string[] =>
@@ -91,23 +93,37 @@ const toParagraphTexts = (lines: string[]): string[] =>
     .map(collapseLines)
     .filter(Boolean);
 
-const parseInlineLinks = (paragraph: string): Paragraph => {
+const inlineSegment = (match: RegExpMatchArray): Paragraph[number] => {
+  if (match[1] !== undefined) return { text: match[1], href: null, format: "code" };
+  if (match[2] !== undefined) return { text: match[2], href: null, format: "strong" };
+  return { text: match[3], href: match[4] };
+};
+
+const parseInline = (paragraph: string): Paragraph => {
   const segments: Paragraph = [];
   let cursor = 0;
-  for (const match of paragraph.matchAll(INLINE_LINK_PATTERN)) {
+  for (const match of paragraph.matchAll(INLINE_PATTERN)) {
     if (match.index > cursor) segments.push({ text: paragraph.slice(cursor, match.index), href: null });
-    segments.push({ text: match[1], href: match[2] });
+    segments.push(inlineSegment(match));
     cursor = match.index + match[0].length;
   }
   if (cursor < paragraph.length) segments.push({ text: paragraph.slice(cursor), href: null });
   return segments;
 };
 
-const invalidLinkProblems = (paragraphs: Paragraph[], scope: string): string[] =>
+type LinkRule = { allows: (href: string) => boolean; description: string };
+
+const HTTPS_LINKS: LinkRule = { allows: isHttpsUrl, description: "an https URL" };
+const NOTE_LINKS: LinkRule = {
+  allows: (href) => isHttpsUrl(href) || MAILTO_PATTERN.test(href),
+  description: "an https URL or a mailto: address"
+};
+
+const invalidLinkProblems = (paragraphs: Paragraph[], scope: string, rule: LinkRule): string[] =>
   paragraphs
     .flat()
-    .filter((segment) => segment.href !== null && !isHttpsUrl(segment.href))
-    .map((segment) => `${scope}: link "${segment.href}" must be an https URL`);
+    .filter((segment) => segment.href !== null && !rule.allows(segment.href))
+    .map((segment) => `${scope}: link "${segment.href}" must be ${rule.description}`);
 
 const isSectionTitle = (title: string): title is SectionTitle => SECTION_TITLES.includes(title as SectionTitle);
 
@@ -145,9 +161,9 @@ const parseBody = (body: string): ParsedBody => {
       problems.push(`missing section "## ${title}"`);
       continue;
     }
-    const paragraphs = toParagraphTexts(lines).map(parseInlineLinks);
+    const paragraphs = toParagraphTexts(lines).map(parseInline);
     if (paragraphs.length === 0) problems.push(`section "## ${title}" is empty`);
-    problems.push(...invalidLinkProblems(paragraphs, `## ${title}`));
+    problems.push(...invalidLinkProblems(paragraphs, `## ${title}`, HTTPS_LINKS));
     sections[SECTIONS[title]] = paragraphs;
   }
 
@@ -198,36 +214,80 @@ export const parseProjectFile = (file: string, source: string): Project => {
 type ParsedNoteBody = { blocks: NoteBlock[]; problems: string[] };
 
 const emptySubheadingProblems = (blocks: NoteBlock[]): string[] =>
-  blocks.flatMap((block, index) =>
-    block.kind === "heading" && blocks[index + 1]?.kind !== "paragraph" ? [`subheading "## ${block.text}" has no text under it`] : []
-  );
+  blocks.flatMap((block, index) => {
+    const next = blocks[index + 1];
+    return block.kind === "heading" && (!next || next.kind === "heading") ? [`subheading "## ${block.text}" has no text under it`] : [];
+  });
+
+const textOf = (blocks: NoteBlock[]): Paragraph[] =>
+  blocks.flatMap((block) => {
+    if (block.kind === "paragraph") return [block.paragraph];
+    if (block.kind === "list") return block.items;
+    return [];
+  });
 
 const parseNoteBody = (body: string): ParsedNoteBody => {
   const blocks: NoteBlock[] = [];
   const problems: string[] = [];
   let lines: string[] = [];
+  let listItems: string[] | null = null;
+  let blankLineInList = false;
+  let codeLines: string[] | null = null;
 
-  const addParagraphs = (): void => {
-    for (const paragraph of toParagraphTexts(lines)) blocks.push({ kind: "paragraph", paragraph: parseInlineLinks(paragraph) });
+  const closeParagraphs = (): void => {
+    for (const paragraph of toParagraphTexts(lines)) blocks.push({ kind: "paragraph", paragraph: parseInline(paragraph) });
     lines = [];
   };
 
+  const closeList = (): void => {
+    if (listItems) blocks.push({ kind: "list", items: listItems.map(parseInline) });
+    listItems = null;
+    blankLineInList = false;
+  };
+
   for (const line of body.split(/\r?\n/)) {
+    if (codeLines) {
+      if (CLOSING_FENCE_PATTERN.test(line)) {
+        blocks.push({ kind: "code", code: codeLines.join("\n") });
+        codeLines = null;
+      } else {
+        codeLines.push(line);
+      }
+      continue;
+    }
+
     const heading = HEADING_PATTERN.exec(line)?.[1];
-    if (heading !== undefined) {
-      addParagraphs();
+    const listItem = LIST_ITEM_PATTERN.exec(line)?.[1];
+    if (OPENING_FENCE_PATTERN.test(line)) {
+      closeParagraphs();
+      closeList();
+      codeLines = [];
+    } else if (heading !== undefined) {
+      closeParagraphs();
+      closeList();
       blocks.push({ kind: "heading", text: heading });
     } else if (OTHER_HEADING_PATTERN.test(line)) {
       problems.push(`"${line.trim()}" is not allowed, use ## for subheadings`);
+    } else if (listItem !== undefined) {
+      closeParagraphs();
+      listItems ??= [];
+      listItems.push(listItem.trim());
+      blankLineInList = false;
+    } else if (listItems && line.trim() === "") {
+      blankLineInList = true;
+    } else if (listItems && !blankLineInList && CONTINUATION_PATTERN.test(line)) {
+      listItems[listItems.length - 1] += ` ${line.trim()}`;
     } else {
+      closeList();
       lines.push(line);
     }
   }
-  addParagraphs();
+  if (codeLines) problems.push("a code block is not closed with ```");
+  closeParagraphs();
+  closeList();
 
-  const paragraphs = blocks.flatMap((block) => (block.kind === "paragraph" ? [block.paragraph] : []));
-  if (paragraphs.length === 0) problems.push("the note has no text");
-  problems.push(...emptySubheadingProblems(blocks), ...invalidLinkProblems(paragraphs, "body"));
+  if (blocks.every((block) => block.kind === "heading")) problems.push("the note has no text");
+  problems.push(...emptySubheadingProblems(blocks), ...invalidLinkProblems(textOf(blocks), "body", NOTE_LINKS));
 
   return { blocks, problems };
 };
@@ -245,14 +305,3 @@ export const parseNoteFile = (file: string, source: string): Note => {
 
   return { slug, ...frontmatter.data, body: body.blocks };
 };
-
-const parseYamlFile = <Schema extends z.ZodType>(file: string, source: string, schema: Schema, scope: string): z.output<Schema> => {
-  const yaml = parseYamlDocument(source, scope);
-  if (yaml.problems.length > 0) throw new ContentError(file, yaml.problems);
-  const result = schema.safeParse(yaml.value);
-  if (!result.success) throw new ContentError(file, describeIssues(result.error, scope));
-  return result.data;
-};
-
-export const parseEarlierFile = (file: string, source: string): EarlierItem[] =>
-  parseYamlFile(file, source, earlierSchema, "earlier file").items;

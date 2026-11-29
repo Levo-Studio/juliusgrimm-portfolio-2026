@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteHeader } from "@/components/sections/site-header";
-import { SiteFooter } from "@/components/sections/site-footer";
+import { BackLink } from "@/components/shared/back-link";
+import { PageHeading } from "@/components/shared/page-heading";
+import { ARTICLE_MAIN_CLASS, CONTAINER_CLASS } from "@/components/shared/layout";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
+import { contactEmailHref } from "@/lib/contact";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -15,44 +18,27 @@ export const metadata: Metadata = {
 const DESTINATIONS = [
   { label: "Projects", note: "A collection of overengineered ideas.", href: "/#projects" },
   { label: "About", note: "Who is behind all of this.", href: "/#about" },
-  { label: "Contact", note: "One more side project won't hurt.", href: "/#contact" }
+  { label: "Contact", note: "One more side project won't hurt.", href: contactEmailHref }
 ];
 
 export default function NotFound(): React.JSX.Element {
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-fg">
-      <SiteHeader back={{ label: "← Home", href: "/" }} />
-
-      <main id={MAIN_CONTENT_ID} className="flex flex-1 flex-col">
-        <div className="grid flex-1 grid-cols-1 content-start gap-x-10 gap-y-4 px-[22px] pt-16 pb-10 md:grid-cols-[136px_minmax(0,640px)] md:px-14 md:pt-24">
-          <p className="m-0 font-mono text-[13px] font-medium uppercase leading-[1.6] tracking-[0.14em] text-accent md:pt-[14px]">
-            404
-          </p>
-          <div>
-            <h1 className="m-0 text-[30px] font-light leading-[1.16] tracking-[-0.022em] md:text-[42px] md:leading-[1.14] md:tracking-[-0.024em]">
-              This page does not exist.
-            </h1>
-            <p className="m-0 mt-2.5 text-[16px] leading-[1.55] text-fg-muted md:mt-3 md:text-[17px] md:leading-[1.6]">
-              Probably overengineered into another route.
-            </p>
-
-            <div className="mt-8 flex flex-col border-t border-line md:mt-10">
-              {DESTINATIONS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="row-link flex flex-col gap-1 border-b py-[13px] pr-1 md:grid md:grid-cols-[140px_minmax(0,1fr)] md:items-baseline md:gap-[18px] md:py-3.5 md:pr-3"
-                >
-                  <span className="text-[15px] md:text-[16px]">{item.label}</span>
-                  <span className="text-[13px] leading-[1.4] text-fg-muted">{item.note}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
+    <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, ARTICLE_MAIN_CLASS)}>
+      <BackLink href="/" />
+      <PageHeading label="404" heading="This page does not exist." intro="Probably overengineered into another route." labelClassName="text-accent">
+        <div className="mt-12 flex flex-col border-t border-line">
+          {DESTINATIONS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="row-link flex flex-col gap-1 border-b py-4 pr-1 md:grid md:grid-cols-[160px_minmax(0,1fr)] md:items-baseline md:gap-6 md:pr-3"
+            >
+              <span className="text-entry">{item.label}</span>
+              <span className="text-sub text-fg-muted">{item.note}</span>
+            </Link>
+          ))}
         </div>
-      </main>
-
-      <SiteFooter />
-    </div>
+      </PageHeading>
+    </main>
   );
 }

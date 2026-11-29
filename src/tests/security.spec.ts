@@ -103,18 +103,13 @@ test.describe("public pages under the CSP", () => {
     await expectCleanPage(page, seen);
   });
 
-  test("the image optimizer serves local images only", async ({ page, request }) => {
-    const local = await request.get("/_next/image?url=%2Fjg_logo.png&w=32&q=75");
+  test("the image optimizer serves local images only", async ({ request }) => {
+    const local = await request.get("/_next/image?url=%2Ficon.png&w=32&q=75");
     expect(local.status()).toBe(200);
     expect(local.headers()["content-type"]).toMatch(/^image\//);
 
     const remote = await request.get(`/_next/image?url=${encodeURIComponent("https://example.com/logo.png")}&w=32&q=75`);
     expect(remote.status()).toBe(400);
-
-    await page.goto("/");
-    const logo = page.locator('header img[src*="jg_logo.png"]');
-    await expect(logo).toBeVisible();
-    expect(await logo.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   });
 
 });

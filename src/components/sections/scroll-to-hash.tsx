@@ -63,12 +63,16 @@ export const ScrollToHash = (): null => {
   useEffect(() => {
     const returnRowSelector = takeFromSessionStorage(RETURN_ROW_STORAGE_KEY);
     const savedScrollY = takeFromSessionStorage(SCROLL_Y_BEFORE_CASE_STUDY_STORAGE_KEY);
-    const deepLinkSelector = window.location.hash;
-    const targetSelector = returnRowSelector ?? deepLinkSelector;
+    const targetSelector = returnRowSelector ?? window.location.hash;
     if (!targetSelector) return;
 
     const target = findElement(targetSelector);
     if (!target) return;
+
+    if (returnRowSelector === null) {
+      jumpWithoutSmoothScrolling(() => target.scrollIntoView({ block: "start" }));
+      return;
+    }
 
     jumpWithoutSmoothScrolling(() => restoreSavedScrollOrCenter(target, savedScrollY));
     if (document.activeElement === target) target.blur();

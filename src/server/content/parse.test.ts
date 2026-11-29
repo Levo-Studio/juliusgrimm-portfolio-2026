@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile } from "@/server/content/parse";
+import { ContentError, parseNoteFile, parseProjectFile } from "@/server/content/parse";
 
 const FRONTMATTER = `title: Reps
 subtitle: A gym tracker.
@@ -121,6 +121,13 @@ describe("parseProjectFile", () => {
     ]);
   });
 
+  it("rejects mailto: links in a case study, which only allows https", () => {
+    const body = BODY.replace("https://example.com/apps", "mailto:me@example.com");
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
+      '## Why I built it: link "mailto:me@example.com" must be an https URL'
+    ]);
+  });
+
   it("rejects file names that are not valid slugs", () => {
     expect(problemsOf(() => parseProjectFile("Reps_App.md", projectSource()))).toEqual([
       'file name "Reps_App" must match ^[a-z0-9-]+$'
@@ -134,30 +141,6 @@ describe("parseProjectFile", () => {
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource("title: [unclosed")))[0]).toMatch(
       /^frontmatter is not valid YAML/
     );
-  });
-});
-
-describe("parseEarlierFile", () => {
-  const ITEM = "  - name: Steady\n    url: https://github.com/example/steady\n";
-
-  it("parses the items in order", () => {
-    const source = `items:\n${ITEM}  - name: Loop\n    url: https://github.com/example/loop\n`;
-    expect(parseEarlierFile("content/earlier.yml", source)).toEqual([
-      { name: "Steady", url: "https://github.com/example/steady" },
-      { name: "Loop", url: "https://github.com/example/loop" }
-    ]);
-  });
-
-  it("rejects links that are not https, missing fields and unknown keys", () => {
-    const source = "items:\n  - url: http://github.com/example/steady\n    stars: 3\n";
-    const problems = problemsOf(() => parseEarlierFile("content/earlier.yml", source)).join("\n");
-    expect(problems).toMatch(/items\.0\.name/);
-    expect(problems).toMatch(/items\.0\.url: must be an https URL/);
-    expect(problems).toMatch(/"stars"/);
-  });
-
-  it("rejects a file without a list of items", () => {
-    expect(problemsOf(() => parseEarlierFile("content/earlier.yml", ITEM))[0]).toMatch(/^earlier file: /);
   });
 });
 
@@ -180,6 +163,7 @@ Then the tests.`;
       title: "First week",
       date: "2026-11-02",
       summary: "What broke first.",
+      tags: [],
       body: [
         { kind: "paragraph", paragraph: [{ text: "The first paragraph, over two lines.", href: null }] },
         { kind: "heading", text: "What broke" },
@@ -206,9 +190,9 @@ Then the tests.`;
   });
 
   it("rejects missing and unknown frontmatter keys", () => {
-    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource("title: First week\ndate: 2026-11-02\ntags: [a]")));
+    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource("title: First week\ndate: 2026-11-02\nauthor: me")));
     expect(problems.join("\n")).toMatch(/summary/);
-    expect(problems.join("\n")).toMatch(/"tags"/);
+    expect(problems.join("\n")).toMatch(/"author"/);
   });
 
   it("rejects other heading levels, empty subheadings, http links and a bad file name", () => {
@@ -218,15 +202,110 @@ Then the tests.`;
       '"# Title" is not allowed, use ## for subheadings',
       '"### Deep" is not allowed, use ## for subheadings',
       'subheading "## Empty" has no text under it',
-      'body: link "http://example.com" must be an https URL'
+      'body: link "http://example.com" must be an https URL or a mailto: address'
     ]);
   });
 
   it("keeps lines that only start with a hash sign as text", () => {
     const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "#1 lesson: ship it.\n\n#hashtag stays text."));
-    expect(note.body.map((block) => (block.kind === "paragraph" ? block.paragraph[0].text : block.text))).toEqual([
-      "#1 lesson: ship it.",
-      "#hashtag stays text."
+    expect(note.body).toEqual([
+      { kind: "paragraph", paragraph: [{ text: "#1 lesson: ship it.", href: null }] },
+      { kind: "paragraph", paragraph: [{ text: "#hashtag stays text.", href: null }] }
+    ]);
+  });
+
+  it("reads tags", () => {
+    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ntags: [Velve Auth, TypeScript]`)).tags).toEqual([
+      "Velve Auth",
+      "TypeScript"
+    ]);
+  });
+
+  it("parses bullet lists, strong text, inline code and fenced code blocks", () => {
+    const body = [
+      "## Rules",
+      "",
+      "- **S-1:** takes an `actor`.",
+      "- wraps over",
+      "  two lines",
+      "",
+      "* starts with a star",
+      "",
+      "```ts",
+      "const a = 1;",
+      "",
+      "## not a heading",
+      "```",
+      "",
+      "After the code."
+    ].join("\n");
+
+    expect(parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, body)).body).toEqual([
+      { kind: "heading", text: "Rules" },
+      {
+        kind: "list",
+        items: [
+          [
+            { text: "S-1:", href: null, format: "strong" },
+            { text: " takes an ", href: null },
+            { text: "actor", href: null, format: "code" },
+            { text: ".", href: null }
+          ],
+          [{ text: "wraps over two lines", href: null }],
+          [{ text: "starts with a star", href: null }]
+        ]
+      },
+      { kind: "code", code: "const a = 1;\n\n## not a heading" },
+      { kind: "paragraph", paragraph: [{ text: "After the code.", href: null }] }
+    ]);
+  });
+
+  it("ends a list at the first line that is neither an item nor indented", () => {
+    const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "- one\nAfter."));
+    expect(note.body.map((block) => block.kind)).toEqual(["list", "paragraph"]);
+  });
+
+  it("keeps the content of an inline code span as it is", () => {
+    const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "Call `[a](b)` and **c**."));
+    expect(note.body[0]).toEqual({
+      kind: "paragraph",
+      paragraph: [
+        { text: "Call ", href: null },
+        { text: "[a](b)", href: null, format: "code" },
+        { text: " and ", href: null },
+        { text: "c", href: null, format: "strong" },
+        { text: ".", href: null }
+      ]
+    });
+  });
+
+  it("accepts mailto: links next to https links, and nothing else", () => {
+    const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "Write to [me@example.com](mailto:me@example.com)."));
+    expect(note.body).toEqual([
+      {
+        kind: "paragraph",
+        paragraph: [
+          { text: "Write to ", href: null },
+          { text: "me@example.com", href: "mailto:me@example.com" },
+          { text: ".", href: null }
+        ]
+      }
+    ]);
+
+    const body = "[a](mailto:nobody) [b](mailto:me@example.com?subject=x) [c](javascript:alert(1)) [d](tel:+49123)";
+    expect(problemsOf(() => parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, body)))).toEqual([
+      'body: link "mailto:nobody" must be an https URL or a mailto: address',
+      'body: link "mailto:me@example.com?subject=x" must be an https URL or a mailto: address',
+      'body: link "javascript:alert(1" must be an https URL or a mailto: address',
+      'body: link "tel:+49123" must be an https URL or a mailto: address'
+    ]);
+  });
+
+  it("rejects an unclosed code block and http links in list items", () => {
+    const body = "Text.\n\n- [old](http://example.com)\n\n```\ncode";
+    expect(problemsOf(() => parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, body)))).toEqual([
+      "a code block is not closed with ```",
+      'body: link "http://example.com" must be an https URL or a mailto: address'
     ]);
   });
 

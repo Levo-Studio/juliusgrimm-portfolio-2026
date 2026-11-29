@@ -3,12 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readContent } from "@/server/content/collect";
-import {
-  FIXTURE_EARLIER as EARLIER,
-  fixtureNote as note,
-  fixtureProject as project,
-  writeContentFixture
-} from "@/server/content/test-fixture";
+import { fixtureNote as note, fixtureProject as project, writeContentFixture } from "@/server/content/test-fixture";
 
 let root = "";
 
@@ -29,11 +24,10 @@ describe("readContent", () => {
     const snapshot = readContent(process.cwd());
     expect(snapshot.errors).toEqual([]);
     expect(snapshot.projects.length).toBeGreaterThan(0);
-    expect(snapshot.earlier.length).toBeGreaterThan(0);
   });
 
   it("reads no notes when the notes folder is missing or empty", () => {
-    writeContent({ "earlier.yml": EARLIER, "projects/reps.md": project("Reps", "2026-08") });
+    writeContent({ "projects/reps.md": project("Reps", "2026-08") });
     const withoutFolder = readContent(root);
     expect(withoutFolder.errors).toEqual([]);
     expect(withoutFolder.notes).toEqual([]);
@@ -47,7 +41,6 @@ describe("readContent", () => {
 
   it("orders notes newest first, then by slug", () => {
     writeContent({
-      "earlier.yml": EARLIER,
       "notes/b.md": note("B", "2026-11-02"),
       "notes/a.md": note("A", "2026-11-02"),
       "notes/c.md": note("C", "2026-12-01")
@@ -57,7 +50,6 @@ describe("readContent", () => {
 
   it("orders projects newest first, then by slug", () => {
     writeContent({
-      "earlier.yml": EARLIER,
       "projects/velve-auth.md": project("B", "2026-09"),
       "projects/velve.md": project("A", "2026-09"),
       "projects/reps.md": project("C", "2026-08")
@@ -68,7 +60,7 @@ describe("readContent", () => {
   it("needs exactly one visible lead among the focus projects", () => {
     const leadErrors = (files: Record<string, string>): string[] => {
       rmSync(path.join(root, "content"), { recursive: true, force: true });
-      writeContent({ "earlier.yml": EARLIER, ...files });
+      writeContent(files);
       return readContent(root).errors.flatMap((error) => error.problems);
     };
     const focus = "section: focus\n";
@@ -97,8 +89,7 @@ describe("readContent", () => {
     expect(snapshot.projects.map((entry) => entry.slug)).toEqual(["good"]);
     expect(snapshot.errors.map((error) => error.file)).toEqual([
       path.join("content", "projects", "bad.md"),
-      path.join("content", "notes", "bad-note.md"),
-      path.join("content", "earlier.yml")
+      path.join("content", "notes", "bad-note.md")
     ]);
   });
 });
@@ -106,26 +97,42 @@ describe("readContent", () => {
 describe("content getters", () => {
   it("hide invisible projects from the list and from slug lookups", async () => {
     writeContent({
-      "earlier.yml": EARLIER,
       "projects/shown.md": project("Shown", "2026-01"),
       "projects/hidden.md": project("Hidden", "2026-02", "visible: false\n"),
       "notes/first.md": note("First", "2026-11-02")
     });
     vi.spyOn(process, "cwd").mockReturnValue(root);
-    const { getEarlierItems, getNoteBySlug, getNotes, getProjectBySlug, getVisibleProjects } =
+    const { getHomepageSections, getNoteBySlug, getNotes, getProjectBySlug, getVisibleProjects } =
       await import("@/server/content");
 
     expect(getVisibleProjects().map((entry) => entry.slug)).toEqual(["shown"]);
     expect(getProjectBySlug("hidden")).toBeNull();
     expect(getProjectBySlug("shown")?.title).toBe("Shown");
-    expect(getEarlierItems()).toEqual([{ name: "Loop", url: "https://github.com/example/loop" }]);
+    expect(getHomepageSections().maintained.map((entry) => entry.slug)).toEqual(["shown"]);
     expect(getNotes().map((entry) => entry.slug)).toEqual(["first"]);
     expect(getNoteBySlug("first")?.title).toBe("First");
     expect(getNoteBySlug("missing")).toBeNull();
   });
 
+  it("group the homepage into the focus lead, related focus projects, notes and maintained projects", async () => {
+    writeContent({
+      "projects/lead.md": project("Lead", "2026-09", "section: focus\nlead: true\n"),
+      "projects/related.md": project("Related", "2026-08", "section: focus\n"),
+      "projects/kept.md": project("Kept", "2026-07"),
+      "projects/hidden.md": project("Hidden", "2026-06", "visible: false\n")
+    });
+    vi.spyOn(process, "cwd").mockReturnValue(root);
+    const { getHomepageSections } = await import("@/server/content");
+
+    const sections = getHomepageSections();
+    expect(sections.lead?.slug).toBe("lead");
+    expect(sections.related.map((entry) => entry.slug)).toEqual(["related"]);
+    expect(sections.maintained.map((entry) => entry.slug)).toEqual(["kept"]);
+    expect(sections.notes).toEqual([]);
+  });
+
   it("throw a readable error when a file is invalid", async () => {
-    writeContent({ "earlier.yml": EARLIER, "projects/broken.md": project("Broken", "soon") });
+    writeContent({ "projects/broken.md": project("Broken", "soon") });
     vi.spyOn(process, "cwd").mockReturnValue(root);
     const { getVisibleProjects } = await import("@/server/content");
 

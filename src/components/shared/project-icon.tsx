@@ -5,19 +5,22 @@ import { useState } from "react";
 type ProjectIconProps = {
   faviconUrl: string | null;
   title: string;
+  size: number;
 };
 
-export const ProjectIcon = ({ faviconUrl, title }: ProjectIconProps): React.JSX.Element => {
+const FALLBACK_LETTER_SCALE = 0.6;
+
+export const ProjectIcon = ({ faviconUrl, title, size }: ProjectIconProps): React.JSX.Element => {
   const [faviconFailedToLoad, setFaviconFailedToLoad] = useState(false);
 
   if (!faviconUrl || faviconFailedToLoad) {
-    const fallbackInitial = title.trim().charAt(0).toUpperCase();
     return (
       <span
         aria-hidden
-        className="grid size-[18px] text-[12px] leading-none shrink-0 place-items-center rounded-full bg-accent font-mono font-medium text-accent-fg"
+        style={{ width: size, height: size, fontSize: size * FALLBACK_LETTER_SCALE }}
+        className="grid shrink-0 place-items-center rounded-full bg-accent font-mono leading-none font-medium text-accent-fg"
       >
-        {fallbackInitial}
+        {title.trim().charAt(0).toUpperCase()}
       </span>
     );
   }
@@ -28,10 +31,12 @@ export const ProjectIcon = ({ faviconUrl, title }: ProjectIconProps): React.JSX.
       src={faviconUrl}
       alt=""
       aria-hidden
+      width={size}
+      height={size}
       loading="lazy"
       decoding="async"
       onError={() => setFaviconFailedToLoad(true)}
-      className="size-[18px] shrink-0 rounded-[4px] object-contain"
+      className="shrink-0 rounded-[4px] object-contain"
     />
   );
 };

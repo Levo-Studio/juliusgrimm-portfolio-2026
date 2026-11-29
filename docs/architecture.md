@@ -24,24 +24,33 @@ Pages render per request because the nonce must be new for every response. Stati
 | `/api/health` | `src/app/api/health/route.ts`, used by uptime monitoring |
 | `/sitemap.xml`, `/robots.txt` | `src/app/sitemap.ts`, `src/app/robots.ts` |
 
+## Layout
+
+One container holds the header, every page body and the footer: at most 1000 px of content with 24 px gutters (`CONTAINER_CLASS` in `src/components/shared/layout.ts`), so every page's edges line up with the header. The header renders once in the root layout: a ">_" home tile drawn in the theme colours, links to the homepage sections that exist (the focus link is named after the lead project) and the theme toggle. The footer holds the legal links, the source link and the date of the last commit on `main`.
+
+Page bodies are built from one row: a 160 px label or meta column, a 40 px gap and the content column, which wraps below the label when there is no room for both (phones and narrow tablets). Homepage sections, case studies, notes, legal pages and the 404 page all use it.
+
+Every font size lives as a named token in `src/app/globals.css` (`text-display`, `text-title`, `text-body`, `text-label` and so on), together with its line height and tracking, and `src/lib/utils.ts` tells the class merger about them. Colours are tokens there too, one set for dark and one for light. Controls and entry titles keep a tap area of at least 44 px.
+
 ## Homepage
 
-Two columns from `lg` up, one column below (intro first). The left column is a short, sticky intro: logo and theme toggle, the name as the only `h1`, an `@levo-studio` link, a row of icon links (GitHub, LinkedIn, Email, WhatsApp, Levo Studio) and the about text. The icon paths and link targets live in `src/lib/profile-links.ts`; email and phone come from `src/lib/contact.ts`, which the legal pages use too.
+The intro opens the page at full width: the name as the only `h1`, the `@levo-studio` link to Levo Studio, a row of icon links (GitHub, LinkedIn, Email, WhatsApp) and the about text. The icon paths live in `src/lib/line-icons.ts`, the profile links in `src/lib/profile-links.ts`; email and phone come from `src/lib/contact.ts`, which the legal pages use too.
 
-The main column is a list of flat sections, each with a small mono label as its `h2` and every entry title as an `h3`. Labels, titles, subtitles and meta lines share one left edge. Top to bottom:
+Below follow labelled rows, each with a small mono label as its `h2` and every entry title as an `h3`:
 
-1. **Focus**: the `section: focus` project with `lead: true` first, with its icon before the title. The other focus projects follow, indented by the icon's width, also with their icon (Velve Auth under Velve). From `md` up the lead's icon hangs in the gutter, so its title keeps the shared edge. Only these entries show icons.
-2. **Notes**: every note newest first with title, summary and date. Rendered only when at least one note exists.
-3. **Projects**: one entry per `maintained` project: title linking to the case study, subtitle and meta line.
-4. **Earlier**: one line, "Earlier:" followed by the names from `content/earlier.yml`, each linking to its repository.
+1. **Focus**: the `section: focus` project with `lead: true` first and large, the other focus projects indented under it (Velve Auth under Velve). Each shows its project icon, month, subtitle and its links as line icons. Only these entries show icons.
+2. **Notes**: every note newest first with date, read time, title, summary and a read link. Rendered only when at least one note exists.
+3. **Projects**: one ruled entry per `maintained` project: title linking to the case study, month and subtitle.
 
-Every entry ends in a mono meta line: the date, then its links as plain text separated by " · ". Links carry no underline until hover or focus; titles turn accent on hover.
+## Case studies and notes
 
-Rows on the case study and 404 pages share the `.row-link` hover in `src/app/globals.css`: each row sets its own `--row-pad`, and hover adds to it. Case studies and notes share the article header (`src/components/shared/article-header.tsx`), body typography and footer; the case study shows its stack as one muted line.
+Both share one article row (`src/components/shared/article.tsx`): "← Home" at the container's left edge above it, the date (and a note's read time) in the 160 px column, then the title as `h1`, the subtitle (case study) or tags (note), link icons and stack chips (case study) and the body with `h2` subheadings in the content column. Note bodies add bullet lists, inline code and fenced code blocks, which scroll sideways on their own instead of widening the page. The read time counts words at 230 per minute (`src/lib/read-time.ts`). "← Home" returns to the entry the visitor came from.
+
+The 404 page keeps the `.row-link` hover from `src/app/globals.css` for its destination rows.
 
 ## Content
 
-`src/server/content/parse.ts` turns one Markdown file into a project or a note, and `content/earlier.yml` into the earlier list: strict schemas (Zod), paragraphs and inline links. A project has exactly two sections; a note has paragraphs and optional `##` subheadings. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
+`src/server/content/parse.ts` turns one Markdown file into a project or a note: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has exactly two sections; a note has paragraphs, optional `##` subheadings, bullet lists and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
 
 ## Security
 
