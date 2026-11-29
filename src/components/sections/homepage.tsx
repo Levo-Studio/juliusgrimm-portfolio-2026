@@ -63,6 +63,8 @@ const Section = ({
   </section>
 );
 
+const TITLE_ROW_CLASS = "flex flex-col-reverse gap-1 md:flex-row md:flex-wrap md:items-baseline md:justify-between md:gap-x-4";
+
 const ProjectDate = ({ project }: { project: Project }): React.JSX.Element => (
   <time dateTime={project.date} className={cn(META_CLASS, "whitespace-nowrap")}>
     {getProjectMonthShort(project.date)}
@@ -75,7 +77,7 @@ const FocusEntry = ({ project, lead }: { project: Project; lead: boolean }): Rea
     aria-labelledby={`project-${project.slug}-title`}
     className={cn("flex flex-col", lead ? "gap-2.5" : "ml-[clamp(20px,4vw,44px)] gap-2")}
   >
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div className={TITLE_ROW_CLASS}>
       <h3
         id={`project-${project.slug}-title`}
         className={cn("m-0 flex items-center", lead ? "gap-3.5 text-feature" : "gap-3 text-entry")}
@@ -114,7 +116,7 @@ const ProjectEntry = ({ project, first }: { project: Project; first: boolean }):
     aria-labelledby={`project-${project.slug}-title`}
     className={cn("flex flex-col gap-1.5 pb-6", !first && "border-t border-line pt-6")}
   >
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div className={TITLE_ROW_CLASS}>
       <h3 id={`project-${project.slug}-title`} className="m-0 text-entry">
         <SaveScrollLink href={`/projects/${project.slug}`} className={TITLE_LINK_CLASS}>{project.title}</SaveScrollLink>
       </h3>

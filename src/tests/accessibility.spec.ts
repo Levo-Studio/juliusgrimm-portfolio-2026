@@ -94,6 +94,19 @@ test.describe("narrow screens", () => {
     await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
   });
 
+  test("entry dates sit above their titles", async ({ page }) => {
+    await open(page, "/");
+    const gaps = await page.locator("#focus article, #projects article").evaluateAll((entries) =>
+      entries.map((entry) => {
+        const date = entry.querySelector("time")?.getBoundingClientRect();
+        const title = entry.querySelector("h3")?.getBoundingClientRect();
+        return (title?.top ?? 0) - (date?.bottom ?? 0);
+      })
+    );
+    expect(gaps.length).toBeGreaterThan(0);
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(0);
+  });
+
   test("entry titles on the homepage are at least 44 px tall to tap", async ({ page }) => {
     await open(page, "/");
     const heights = await page.locator("main h3 a").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
