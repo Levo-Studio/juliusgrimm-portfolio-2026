@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { BackLink } from "@/components/shared/back-link";
+import { Section } from "@/components/shared/section";
+import { SiteHeader } from "@/components/shared/site-header";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
-import { PageHeading } from "@/components/shared/page-heading";
-import { ARTICLE_MAIN_CLASS, CONTAINER_CLASS } from "@/components/shared/layout";
-import { cn } from "@/lib/utils";
 
 type LegalPageMetadataInput = { title: string; description: string; path: string };
 
@@ -31,16 +29,22 @@ export const legalPageMetadata = ({ title, description, path }: LegalPageMetadat
 });
 
 type LegalPageProps = {
-  label: string;
   heading: string;
   intro: string;
+  updated: string;
   children: React.ReactNode;
 };
 
-export const LegalPage = ({ label, heading, intro, children }: LegalPageProps): React.JSX.Element => (
-  <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, ARTICLE_MAIN_CLASS)}>
-    <BackLink href="/" />
-    <PageHeading label={label} heading={heading} intro={intro} />
-    <div className="mt-10 flex flex-col gap-10 md:mt-14 md:gap-12">{children}</div>
-  </main>
+export const LegalPage = ({ heading, intro, updated, children }: LegalPageProps): React.JSX.Element => (
+  <>
+    <SiteHeader />
+    <main id={MAIN_CONTENT_ID} className="enter">
+      <Section label="Legal" labelAs="p" narrow>
+        <h1 className="text-lg font-medium">{heading}</h1>
+        <p className="mt-0.5 text-muted">{intro}</p>
+        <p className="mt-2.5 font-mono text-xs text-muted">Last updated {updated}</p>
+      </Section>
+      {children}
+    </main>
+  </>
 );

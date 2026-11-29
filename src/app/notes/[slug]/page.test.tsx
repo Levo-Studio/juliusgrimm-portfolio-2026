@@ -5,11 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToDocument } from "@/lib/test-render";
 import { writeContentFixture } from "@/server/content/test-fixture";
 
-vi.mock("next/navigation", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("next/navigation")>()),
-  useRouter: () => ({ push: vi.fn() })
-}));
-
 const NOTE = `---
 title: First week of Velve
 date: 2026-11-02
@@ -25,6 +20,9 @@ The scheduler, twice. Questions go to [me@example.com](mailto:me@example.com).
 
 - **First:** the \`tick\` loop.
 - Then the clock.
+
+> Trust has to be
+> earned.
 
 \`\`\`ts
 const tick = 1;
@@ -49,7 +47,7 @@ afterEach(() => {
 const params = (slug: string): { params: Promise<{ slug: string }> } => ({ params: Promise.resolve({ slug }) });
 
 describe("note page", () => {
-  it("renders the note with the date above one h1, its subheadings, links, tags and a way back", async () => {
+  it("renders the note under one h1 with the month, reading time, subheadings, links, quote and code", async () => {
     const { default: NotePage } = await import("@/app/notes/[slug]/page");
     const document = await renderToDocument(await NotePage(params("first-week")));
 
@@ -58,18 +56,14 @@ describe("note page", () => {
       ["H1", "First week of Velve"],
       ["H2", "What broke"]
     ]);
+    expect(document.querySelector("main article h1 + p")?.textContent).toBe("Nov 2026 · 1 min read");
     expect(document.querySelector("main time")?.getAttribute("datetime")).toBe("2026-11-02");
-    expect(document.querySelector("main time")?.textContent).toBe("02 / 11 / 2026");
-    expect(Array.from(document.querySelectorAll("main article > p:first-child > :not([aria-hidden])"), (node) => node.textContent)).toEqual([
-      "02 / 11 / 2026"
-    ]);
-    expect(document.querySelector("main article > p:first-child + h1")).not.toBeNull();
-    expect(document.querySelector("main")?.textContent).not.toContain("min read");
-    expect(document.querySelector("main")?.textContent).toContain("Velve · Scheduling");
+    expect(document.querySelector('main .section-label a[href="/notes"]')?.textContent).toBe("Writing");
     expect(document.querySelector("main")?.textContent).toContain("The scheduler, twice.");
-    expect(Array.from(document.querySelectorAll("main li"), (item) => item.textContent)).toEqual(["First: the tick loop.", "Then the clock."]);
+    expect(Array.from(document.querySelectorAll("main article li"), (item) => item.textContent)).toEqual(["First: the tick loop.", "Then the clock."]);
     expect(document.querySelector("main li strong")?.textContent).toBe("First:");
     expect(document.querySelector("main li code")?.textContent).toBe("tick");
+    expect(document.querySelector("main blockquote")?.textContent).toBe("Trust has to be earned.");
     expect(document.querySelector("main pre code")?.textContent).toBe("const tick = 1;");
     expect(document.querySelector("main pre")?.getAttribute("tabindex")).toBe("0");
 
@@ -80,8 +74,17 @@ describe("note page", () => {
     const mail = document.querySelector<HTMLAnchorElement>('main a[href="mailto:me@example.com"]');
     expect(mail?.textContent).toBe("me@example.com");
     expect(mail?.hasAttribute("target")).toBe(false);
+  });
 
-    expect(document.querySelector('main a[href="/#note-first-week"]')?.textContent).toBe("← Home");
+  it("lists the other notes under More writing, and leaves the section out when there are none", async () => {
+    const { default: NotePage } = await import("@/app/notes/[slug]/page");
+    const alone = await renderToDocument(await NotePage(params("first-week")));
+    expect(alone.querySelector("main")?.textContent).not.toContain("More writing");
+
+    writeContentFixture(root, { "notes/second-week.md": NOTE.replace("First week of Velve", "Second week").replace("2026-11-02", "2026-11-09") });
+    const document = await renderToDocument(await NotePage(params("first-week")));
+    const more = Array.from(document.querySelectorAll("main section")).find((section) => section.textContent?.startsWith("More writing"));
+    expect(Array.from(more?.querySelectorAll("li a") ?? [], (row) => row.getAttribute("href"))).toEqual(["/notes/second-week"]);
   });
 
   it("describes the note as a BlogPosting", async () => {
@@ -93,6 +96,7 @@ describe("note page", () => {
       headline: "First week of Velve",
       description: "What broke first, and why it was the scheduler.",
       datePublished: "2026-11-02",
+      keywords: "Velve, Scheduling",
       url: "https://juliusgrimm.dev/notes/first-week",
       author: { "@type": "Person", name: "Julius Grimm" }
     });
@@ -127,10 +131,7 @@ describe("note page", () => {
     const { default: DevNotePage } = await import("@/app/notes/[slug]/page");
     const document = await renderToDocument(await DevNotePage(params("draft-week")));
     expect(document.querySelector("h1")?.textContent).toBe("First week of Velve");
-    expect(Array.from(document.querySelectorAll("main article > p:first-child > :not([aria-hidden])"), (node) => node.textContent)).toEqual([
-      "02 / 11 / 2026",
-      "Draft"
-    ]);
+    expect(document.querySelector("main article h1 + p")?.textContent).toBe("Nov 2026 · Draft · 1 min read");
   });
 
   it("is listed in the sitemap", async () => {

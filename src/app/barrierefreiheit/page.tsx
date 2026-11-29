@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LegalPage, legalPageMetadata } from "@/components/legal/legal-page";
-import { SectionShell } from "@/components/shared/section-shell";
-import { LegalSection, legalLinkClass } from "@/components/legal/legal-section";
+import { LegalSection } from "@/components/legal/legal-section";
+import { TextLink } from "@/components/shared/text-link";
 import { contactEmail, contactEmailHref } from "@/lib/contact";
 import { AuditStatus } from "./audit-status";
 
@@ -13,79 +12,45 @@ export const metadata: Metadata = legalPageMetadata({ title, description, path: 
 
 export default function BarrierefreiheitPage(): React.JSX.Element {
   return (
-    <LegalPage label="Accessibility" heading="Accessibility." intro="What is in place, and how to report barriers.">
-      <LegalSection label="Scope" heading="Geltungsbereich">
-        <p className="m-0">
-          Diese Erklärung gilt für die Website juliusgrimm.dev. Es handelt sich um eine persönliche Website, die
-          nicht unter das Barrierefreiheitsstärkungsgesetz (BFSG) fällt. Diese Erklärung wird freiwillig
-          abgegeben.
+    <LegalPage heading="Accessibility" intro="What is in place, and how to report barriers." updated="Nov 2026">
+      <LegalSection label="Scope">
+        <p>
+          This statement applies to the website juliusgrimm.dev. It is a personal website that does not fall under the German Accessibility
+          Strengthening Act (Barrierefreiheitsstärkungsgesetz, BFSG). This statement is made voluntarily.
         </p>
       </LegalSection>
 
-      <LegalSection label="Standard" heading="Ziel">
-        <p className="m-0">
-          Ziel ist die Vereinbarkeit mit den Web Content Accessibility Guidelines (WCAG) 2.1, Konformitätsstufe
-          AA.
-        </p>
+      <LegalSection label="Standard">
+        <p>The goal is conformance with the Web Content Accessibility Guidelines (WCAG) 2.1, conformance level AA.</p>
       </LegalSection>
 
-      <LegalSection label="Measures" heading="Umgesetzte Maßnahmen">
-        <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
+      <LegalSection label="Measures">
+        <ul className="flex list-disc flex-col gap-2 pl-5">
           <li>
-            Ist in Ihrem Betriebssystem oder Browser die Einstellung „Bewegung reduzieren“ aktiv
-            (prefers-reduced-motion), werden Einblend- und Scroll-Animationen nicht abgespielt und Übergänge
-            abgeschaltet.
+            If the “Reduce motion” setting (prefers-reduced-motion) is active in your operating system or browser, fade-in animations are not
+            played and transitions are switched off.
           </li>
-          <li>Alle Inhalte sind auch ohne JavaScript sichtbar.</li>
-          <li>
-            Alle Links und Schaltflächen sind mit der Tastatur erreichbar und zeigen bei Tastaturbedienung einen
-            deutlich sichtbaren Fokusrahmen.
-          </li>
-          <li>
-            Ein Link am Seitenanfang („Skip to content“) wird bei Tastaturbedienung sichtbar und springt direkt
-            zum Hauptinhalt.
-          </li>
-          <li>Kopfbereich, Hauptinhalt und Fußbereich sind als eigene Seitenbereiche ausgezeichnet.</li>
-          <li>
-            Das Farbschema folgt standardmäßig der Einstellung Ihres Systems (hell oder dunkel). Im
-            Kopfbereich jeder Seite lässt es sich zusätzlich manuell umschalten; die Schaltflächen haben eine Textalternative
-            und geben ihren Zustand an Screenreader weiter.
-          </li>
-          <li>Jede Seite hat genau eine Hauptüberschrift; längere Seiten sind mit Zwischenüberschriften gegliedert.</li>
-          <li>
-            Die Sprache der Seiten ist im HTML-Code angegeben, auch für deutschsprachige Abschnitte auf
-            englischsprachigen Seiten.
-          </li>
-          <li>
-            Texte erreichen im hellen und im dunklen Farbschema mindestens ein Kontrastverhältnis von 4,5:1.
-            Links im Fließtext sind zusätzlich unterstrichen.
-          </li>
-          <li>Links, die sich in einem neuen Tab öffnen, kündigen dies Screenreadern an.</li>
-          <li>
-            Bei einer Vergrößerung auf 200 % und bei einer Breite von 320 CSS-Pixeln passen sich die Inhalte ohne
-            horizontales Scrollen an.
-          </li>
-          <li>Rein dekorative Grafiken sind für Screenreader ausgeblendet.</li>
+          <li>All content is visible without JavaScript as well.</li>
+          <li>All links are reachable with the keyboard and show a clearly visible focus outline when operated by keyboard.</li>
+          <li>A link at the top of the page (“Skip to content”) becomes visible when using the keyboard and jumps straight to the main content.</li>
+          <li>Header, main content and footer are marked up as separate page regions.</li>
+          <li>Every page has exactly one main heading; longer pages are structured with subheadings.</li>
+          <li>The language of the pages is declared in the HTML.</li>
+          <li>Text reaches a contrast ratio of at least 4.5:1. Links in body text are also underlined.</li>
+          <li>Links that open in a new tab announce this to screen readers.</li>
+          <li>At 200 % zoom and at a width of 320 CSS pixels, the content adapts without horizontal scrolling.</li>
+          <li>Purely decorative graphics are hidden from screen readers.</li>
         </ul>
       </LegalSection>
 
       <AuditStatus />
 
-      <LegalSection label="Feedback" heading="Barrieren melden">
-        <p className="m-0">
-          Wenn Ihnen auf dieser Website Barrieren auffallen, können Sie diese per E-Mail an{" "}
-          <Link href={contactEmailHref} className={legalLinkClass}>
-            {contactEmail}
-          </Link>{" "}
-          melden. Bitte beschreiben Sie dabei, auf welcher Seite und bei welchem Inhalt das Problem auftritt.
+      <LegalSection label="Feedback">
+        <p>
+          If you notice barriers on this website, you can report them by email to <TextLink href={contactEmailHref}>{contactEmail}</TextLink>.
+          Please describe on which page and with which content the problem occurs.
         </p>
       </LegalSection>
-
-      <SectionShell label="">
-        <p lang="de" className="m-0 text-meta text-fg-muted">
-          Stand: November 2026
-        </p>
-      </SectionShell>
     </LegalPage>
   );
 }

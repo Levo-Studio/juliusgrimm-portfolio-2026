@@ -1,18 +1,12 @@
-import { SectionShell } from "@/components/shared/section-shell";
+import { Section } from "@/components/shared/section";
 
 type LegalSectionProps = {
-  label: string;
-  heading: string;
+  label?: string;
   children: React.ReactNode;
 };
 
-export const legalLinkClass = "text-accent underline decoration-accent/40 decoration-1 underline-offset-4 hover:decoration-accent";
-
-export const LegalSection = ({ label, heading, children }: LegalSectionProps): React.JSX.Element => (
-  <SectionShell label={label} labelAs="p">
-    <div lang="de" className="flex flex-col gap-[18px]">
-      <h2 className="m-0 text-heading text-fg">{heading}</h2>
-      {children}
-    </div>
-  </SectionShell>
+export const LegalSection = ({ label, children }: LegalSectionProps): React.JSX.Element => (
+  <Section label={label} narrow>
+    <div className="stack">{children}</div>
+  </Section>
 );

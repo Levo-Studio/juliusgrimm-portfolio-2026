@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { connection } from "next/server";
 import "./globals.css";
-import { geistSans, geistMono } from "@/lib/fonts";
-import { PrePaintScript } from "@/components/shared/pre-paint-script";
+import { inter } from "@/lib/fonts";
+import { ScrollHoverGuard } from "@/components/shared/scroll-hover-guard";
 import { SkipLink } from "@/components/shared/skip-link";
-import { SiteHeader } from "@/components/sections/site-header";
 import { SiteFooter } from "@/components/sections/site-footer";
-import { CSP_NONCE_REQUEST_HEADER } from "@/lib/security-headers";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://juliusgrimm.dev"),
@@ -69,18 +67,20 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>): Promise<React.JSX.Element> {
-  const cspNonce = (await headers()).get(CSP_NONCE_REQUEST_HEADER) ?? undefined;
+  await connection();
 
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={inter.variable}>
       <head>
-        <PrePaintScript cspNonce={cspNonce} />
+        <link rel="alternate" type="application/rss+xml" title="Julius Grimm" href="/rss.xml" />
       </head>
-      <body className="flex min-h-screen flex-col">
+      <body>
         <SkipLink />
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <ScrollHoverGuard />
+        <div className="mx-auto box-content max-w-240 px-5 sm:px-8">
+          {children}
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

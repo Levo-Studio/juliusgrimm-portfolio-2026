@@ -1,44 +1,28 @@
-import { Fragment } from "react";
+import { IconLink } from "@/components/shared/icon-link";
+import { TextLink } from "@/components/shared/text-link";
+import { contactEmail, contactEmailHref } from "@/lib/contact";
+import { GITHUB_PROFILE, LINKEDIN_PROFILE, PROFILE_LINKS } from "@/lib/profile-links";
 
-type AboutTextProps = { children: string };
-
-type AboutWord = { display: string; highlighted: boolean };
-
-const HAND_PICKED_HIGHLIGHT_MARKER = "*";
-
-const splitHandPickedHighlights = (text: string): AboutWord[] => {
-  let insideHighlightedPhrase = false;
-  const words: AboutWord[] = [];
-  for (const word of text.split(" ")) {
-    let display = word;
-    let highlighted = insideHighlightedPhrase;
-
-    if (!insideHighlightedPhrase && display.startsWith(HAND_PICKED_HIGHLIGHT_MARKER)) {
-      display = display.slice(1);
-      highlighted = true;
-      insideHighlightedPhrase = true;
-    }
-    if (insideHighlightedPhrase && display.endsWith(HAND_PICKED_HIGHLIGHT_MARKER)) {
-      display = display.slice(0, -1);
-      insideHighlightedPhrase = false;
-    }
-
-    words.push({ display, highlighted });
-  }
-  return words;
-};
-
-export const AboutText = ({ children }: AboutTextProps): React.JSX.Element => {
-  const words = splitHandPickedHighlights(children);
-
-  return (
-    <p className="m-0 max-w-[720px] text-lead text-fg-body text-pretty">
-      {words.map(({ display, highlighted }, index) => (
-        <Fragment key={`${display}-${index}`}>
-          {index > 0 ? " " : null}
-          {highlighted ? <span className="text-accent">{display}</span> : display}
-        </Fragment>
-      ))}
+export const Intro = (): React.JSX.Element => (
+  <>
+    <p className="max-w-145">
+      I care about who can see your data, where it lives and who gets to decide, and I&apos;d rather build the alternative than complain about it.
     </p>
-  );
-};
+    <p className="mt-3.5 max-w-145 text-muted">
+      I love finding tools that respect their users, and I&apos;m always down to talk about them, whether you&apos;re switching your email or rethinking a whole stack.
+    </p>
+    <nav aria-label="Elsewhere" className="mt-5 -ml-[9px] flex gap-1">
+      {PROFILE_LINKS.map((link) => (
+        <IconLink key={link.label} href={link.href} label={link.label} icon={link.icon} />
+      ))}
+    </nav>
+  </>
+);
+
+export const ContactText = (): React.JSX.Element => (
+  <p className="max-w-145">
+    Email <TextLink href={contactEmailHref}>{contactEmail}</TextLink>, or find me on{" "}
+    <TextLink href={GITHUB_PROFILE.href}>GitHub</TextLink> and <TextLink href={LINKEDIN_PROFILE.href}>LinkedIn</TextLink>. Client work runs
+    through <TextLink href="https://levo-studio.com">Levo Studio</TextLink>.
+  </p>
+);

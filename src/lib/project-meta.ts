@@ -1,19 +1,15 @@
-const splitMonth = (month: string): { year: number; month: number } => {
-  const [year, monthNumber] = month.split("-").map(Number);
-  return { year, month: monthNumber };
-};
+const monthYearFormatter = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 export const getProjectMonthShort = (month: string): string => {
   const [year, monthNumber] = month.split("-");
   return `${monthNumber} / ${year}`;
 };
 
-export const getNoteDateShort = (day: string): string => {
-  const [year, monthNumber, dayNumber] = day.split("-");
-  return `${dayNumber} / ${monthNumber} / ${year}`;
-};
+export const getNoteMonth = (day: string): string => monthYearFormatter.format(new Date(`${day}T00:00:00Z`));
+
+export const getNoteYear = (day: string): string => day.slice(0, 4);
 
 export const projectMonthStart = (month: string): Date => {
-  const parts = splitMonth(month);
-  return new Date(Date.UTC(parts.year, parts.month - 1, 1));
+  const [year, monthNumber] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, monthNumber - 1, 1));
 };

@@ -5,10 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToDocument } from "@/lib/test-render";
 import { fixtureNote, fixtureProject, writeContentFixture } from "@/server/content/test-fixture";
 
-vi.mock("@/server/github", () => ({ getLastMainCommit: async () => null }));
-
 const BASE_CONTENT = {
-  "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n"),
+  "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\nstatus: in development\ndescription: The long Velve text.\n"),
   "projects/velve-auth.md": fixtureProject("Velve Auth", "2026-09", "section: focus\n"),
   "projects/score.md": fixtureProject("Score", "2026-08")
 };
@@ -32,104 +30,78 @@ const renderHomepage = async (): Promise<Document> => {
   return renderToDocument(<Homepage />);
 };
 
-const accessibleText = (node: Element): string => {
-  const copy = node.cloneNode(true) as Element;
-  copy.querySelectorAll("[aria-hidden]").forEach((hidden) => hidden.remove());
-  return copy.textContent ?? "";
-};
+const sectionLabels = (document: Document): string[] => Array.from(document.querySelectorAll("main h2"), (node) => node.textContent ?? "");
 
-const mainHeadings = (document: Document): string[] =>
-  Array.from(document.querySelectorAll("main h2, main h3, main h4")).map((node) => `${node.tagName} ${accessibleText(node)}`);
+const rowLinks = (document: Document, section: string): string[][] =>
+  Array.from(document.querySelectorAll(`#${section} li`), (row) => Array.from(row.querySelectorAll("a"), (link) => link.getAttribute("href") ?? ""));
 
 describe("Homepage", () => {
-  it("shows the lead with its related project, then the projects, and no notes without notes", async () => {
+  it("shows Building, Projects and Contact, and no Writing without notes", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
-    expect(mainHeadings(document)).toEqual(["H2 Focus", "H3 Velve", "H3 Velve Auth", "H2 Projects", "H3 Score"]);
-    expect(document.querySelector("#notes")).toBeNull();
-    expect(document.querySelector("main")?.textContent).not.toContain("Earlier");
-    expect(document.querySelector('a[href^="/notes/"]')).toBeNull();
+    expect(sectionLabels(document)).toEqual(["Building", "Projects", "Contact"]);
+    expect(document.querySelector("#writing")).toBeNull();
+    expect(document.querySelector('a[href^="/notes"]')).toBeNull();
   });
 
-  it("lists the lead first in the focus section with the other focus projects after it and links every title to its case study", async () => {
+  it("leads Building with the lead project's description and status, then links every other project as one row", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
-    const focus = Array.from(document.querySelectorAll("#focus article"), (entry) => entry.id);
-    expect(focus).toEqual(["project-velve", "project-velve-auth"]);
-    expect(document.querySelector("#project-velve h3 a")?.getAttribute("href")).toBe("/projects/velve");
-    expect(document.querySelector("#project-velve-auth h3 a")?.getAttribute("href")).toBe("/projects/velve-auth");
-    expect(document.querySelector("#project-score h3 a")?.getAttribute("href")).toBe("/projects/score");
-    expect(document.querySelector("#project-score time")?.textContent).toBe("08 / 2026");
-  });
-
-  it("shows project icons only for the focus projects and keeps every entry to one link", async () => {
-    writeContentFixture(root, {
-      ...BASE_CONTENT,
-      "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n").replace(
-        "links: []",
-        "links:\n  - label: GitHub\n    url: https://github.com/velve-dev\n  - label: Velve\n    url: https://velve.dev"
-      )
-    });
-    const document = await renderHomepage();
-
-    const entries = Array.from(document.querySelectorAll("#focus article, #projects article"));
-    expect(entries.map((entry) => Array.from(entry.querySelectorAll("a"), (link) => link.getAttribute("href")))).toEqual([
-      ["/projects/velve"],
-      ["/projects/velve-auth"],
-      ["/projects/score"]
+    const lead = document.querySelector("#building li");
+    expect(lead?.querySelector("a")?.textContent).toBe("Velve");
+    expect(Array.from(lead?.querySelectorAll("p") ?? [], (node) => node.textContent)).toEqual([
+      "The long Velve text.",
+      "Currently in development."
     ]);
-    expect(entries.map((entry) => entry.querySelectorAll("[aria-hidden] > *").length)).toEqual([1, 1, 0]);
+    expect(rowLinks(document, "building")).toEqual([["/projects/velve"], ["/projects/velve-auth"]]);
+    expect(rowLinks(document, "projects")).toEqual([["/projects/score"]]);
+    expect(document.querySelector("#projects time")?.textContent).toBe("08 / 2026");
+    expect(document.querySelector("#building li:nth-child(2) time")).toBeNull();
   });
 
-  it("links the profiles in the intro with accessible names", async () => {
+  it("names the page with one h1 and links the profiles with accessible names", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
-    const links = Array.from(document.querySelectorAll('section[aria-labelledby="name"] li a'), (link) => [
-      link.getAttribute("aria-label"),
-      link.getAttribute("href")
-    ]);
+    expect(Array.from(document.querySelectorAll("h1"), (node) => node.textContent)).toEqual(["Julius Grimm"]);
+    const links = Array.from(document.querySelectorAll('nav[aria-label="Elsewhere"] a'), (link) => [link.getAttribute("aria-label"), link.getAttribute("href")]);
     expect(links).toEqual([
       ["GitHub (opens in a new tab)", "https://github.com/justthatrandomcoder"],
-      ["LinkedIn (opens in a new tab)", "https://linkedin.com/in/julius-gr/"],
       ["Email", "mailto:me@juliusgrimm.dev"],
-      ["WhatsApp (opens in a new tab)", "https://wa.me/4917661028522"]
+      ["LinkedIn (opens in a new tab)", "https://www.linkedin.com/in/julius-gr"]
     ]);
-    const handle = document.querySelector('section[aria-labelledby="name"] a:not(li a)');
-    expect(handle?.textContent).toContain("@levo-studio");
-    expect(handle?.getAttribute("href")).toBe("https://levo-studio.com");
-    expect(document.querySelectorAll("h1")).toHaveLength(1);
-    expect(document.querySelector("h1")?.textContent).toBe("Julius Grimm");
+    expect(document.querySelector('#contact a[href="https://levo-studio.com"]')?.textContent).toBe("Levo Studio (opens in a new tab)");
+    expect(document.querySelector('#contact a[href="mailto:me@juliusgrimm.dev"]')?.textContent).toBe("me@juliusgrimm.dev");
   });
 
-  it("lists notes newest first in their own section between focus and projects", async () => {
+  it("lists at most three notes newest first between Building and Projects, with a link to all writing", async () => {
     writeContentFixture(root, {
       ...BASE_CONTENT,
-      "notes/older.md": fixtureNote("Older", "2026-10-01"),
-      "notes/newer.md": fixtureNote("Newer", "2026-11-02")
+      "notes/a.md": fixtureNote("A", "2026-08-01"),
+      "notes/b.md": fixtureNote("B", "2026-09-01"),
+      "notes/c.md": fixtureNote("C", "2026-10-01"),
+      "notes/d.md": fixtureNote("D", "2026-11-02")
     });
     const document = await renderHomepage();
 
-    expect(mainHeadings(document).slice(3, 7)).toEqual(["H2 Notes", "H3 Newer", "H3 Older", "H2 Projects"]);
-    expect(document.querySelector("#notes")?.closest("article")).toBeNull();
-    const firstNote = document.querySelector("#notes article");
-    expect(firstNote?.querySelector("h3 a")?.getAttribute("href")).toBe("/notes/newer");
-    expect(firstNote?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
-    expect(firstNote?.querySelector("p")?.textContent).toBe("02 / 11 / 2026");
-    expect(firstNote?.textContent).toContain("Summary of Newer.");
-    expect(firstNote?.querySelectorAll("a")).toHaveLength(1);
+    expect(sectionLabels(document)).toEqual(["Building", "Writing", "Projects", "Contact"]);
+    expect(rowLinks(document, "writing")).toEqual([["/notes/d"], ["/notes/c"], ["/notes/b"]]);
+    const first = document.querySelector("#writing li");
+    expect(first?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
+    expect(first?.querySelector("time")?.textContent).toBe("Nov 2026");
+    expect(first?.textContent).toContain("Summary of D.");
+    expect(document.querySelector('#writing a[href="/notes"]')?.textContent).toBe("All writing");
   });
 
-  it("renders no Notes section when every note is a draft", async () => {
+  it("renders no Writing section when every note is a draft", async () => {
     vi.stubEnv("NODE_ENV", "production");
     writeContentFixture(root, { ...BASE_CONTENT, "notes/draft.md": fixtureNote("Draft", "2026-11-02", "draft: true\n") });
     const document = await renderHomepage();
 
-    expect(mainHeadings(document)).toEqual(["H2 Focus", "H3 Velve", "H3 Velve Auth", "H2 Projects", "H3 Score"]);
-    expect(document.querySelector("#notes")).toBeNull();
-    expect(document.querySelector('a[href^="/notes/"]')).toBeNull();
+    expect(sectionLabels(document)).toEqual(["Building", "Projects", "Contact"]);
+    expect(document.querySelector('a[href^="/notes"]')).toBeNull();
   });
 
   it("previews a draft marked as such in next dev", async () => {
@@ -137,6 +109,6 @@ describe("Homepage", () => {
     writeContentFixture(root, { ...BASE_CONTENT, "notes/draft.md": fixtureNote("Draft", "2026-11-02", "draft: true\n") });
     const document = await renderHomepage();
 
-    expect(document.querySelector("#notes article p")?.textContent).toBe("02 / 11 / 2026 · Draft");
+    expect(document.querySelector("#writing li .font-mono")?.textContent).toBe("Nov 2026 · Draft");
   });
 });

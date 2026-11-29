@@ -28,12 +28,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8
   }));
 
-  const noteRoutes: MetadataRoute.Sitemap = getNotes().map((note) => ({
+  const notes = getNotes();
+  const writingIndex: MetadataRoute.Sitemap = notes.length > 0 ? [{ url: `${baseUrl}/notes`, changeFrequency: "monthly", priority: 0.6 }] : [];
+
+  const noteRoutes: MetadataRoute.Sitemap = notes.map((note) => ({
     url: `${baseUrl}/notes/${note.slug}`,
     lastModified: new Date(`${note.date}T00:00:00Z`),
     changeFrequency: "yearly",
     priority: 0.6
   }));
 
-  return [home, ...legalRoutes, ...projectRoutes, ...noteRoutes];
+  return [home, ...legalRoutes, ...projectRoutes, ...writingIndex, ...noteRoutes];
 }

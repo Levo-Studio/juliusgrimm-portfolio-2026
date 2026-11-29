@@ -59,7 +59,7 @@ test.describe("public pages under the CSP", () => {
     expect((await articlePaths(page)).filter((path) => path.startsWith("/projects/")).length).toBeGreaterThan(0);
   });
 
-  for (const path of ["/", "/impressum", ...NOT_FOUND_PATHS]) {
+  for (const path of ["/", "/impressum", "/datenschutz", "/barrierefreiheit", ...NOT_FOUND_PATHS]) {
     test(`${path} renders with no CSP violation`, async ({ page }) => {
       const seen = await watch(page);
       const response = await page.goto(path);
@@ -70,7 +70,7 @@ test.describe("public pages under the CSP", () => {
       expect(headers["x-frame-options"]).toBe("DENY");
       expect(headers["x-content-type-options"]).toBe("nosniff");
       expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
-      expect(await page.locator("head script:not([src]):not([type])").first().evaluate((el) => (el as HTMLScriptElement).nonce)).toBe(nonce);
+      expect(await page.locator("script:not([src]):not([type])").first().evaluate((el) => (el as HTMLScriptElement).nonce)).toBe(nonce);
 
       await expectCleanPage(page, seen);
     });
@@ -88,28 +88,6 @@ test.describe("public pages under the CSP", () => {
     }
   });
 
-  test("the theme toggle follows the system until a theme is chosen, then keeps the choice", async ({ page }) => {
-    const seen = await watch(page);
-    const light = page.getByRole("button", { name: "Light theme" });
-    const dark = page.getByRole("button", { name: "Dark theme" });
-    await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto("/");
-    await expect.poll(() => hydrated(page)).toBe(true);
-    await expect(page.getByRole("group", { name: "Theme" }).getByRole("button")).toHaveCount(2);
-    await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
-    await expect(dark).toHaveAttribute("aria-pressed", "true");
-    await page.emulateMedia({ colorScheme: "light" });
-    await expect(light).toHaveAttribute("aria-pressed", "true");
-    await expect(dark).toHaveAttribute("aria-pressed", "false");
-    await dark.click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(dark).toHaveAttribute("aria-pressed", "true");
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(dark).toHaveAttribute("aria-pressed", "true");
-    await expectCleanPage(page, seen);
-  });
-
   test("the image optimizer serves local images only", async ({ page, request }) => {
     const local = await request.get("/_next/image?url=%2Fjg_logo.png&w=32&q=75");
     expect(local.status()).toBe(200);
@@ -123,7 +101,6 @@ test.describe("public pages under the CSP", () => {
     await expect(logo).toBeVisible();
     expect(await logo.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   });
-
 });
 
 test.describe("routes after the content move", () => {
@@ -146,15 +123,5 @@ test.describe("routes after the content move", () => {
       expect(sitemap).toContain(`<loc>https://juliusgrimm.dev${path}</loc>`);
     }
     expect(sitemap).not.toContain("/admin");
-  });
-
-  test("project rows show their local favicon files", async ({ page }) => {
-    await page.goto("/");
-    const icons = page.locator('main img[src^="/favicons/"]');
-    await expect(icons).not.toHaveCount(0);
-    for (const icon of await icons.all()) {
-      await icon.scrollIntoViewIfNeeded();
-      await expect.poll(() => icon.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    }
   });
 });
