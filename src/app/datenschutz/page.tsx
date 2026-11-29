@@ -46,6 +46,11 @@ export default function DatenschutzPage(): React.JSX.Element {
         <p>
           The legal basis is Art. 6 (1) (f) GDPR. The legitimate interest lies in providing the website securely and reliably.
         </p>
+        <p>
+          Domain name resolution (DNS) is provided by DNScale OÜ, Tallinn, Estonia. To answer a lookup for this domain, DNScale processes the
+          IP address of the resolver that asks, which is usually your internet provider&apos;s and not yours. The legal basis is Art. 6 (1) (f)
+          GDPR; the legitimate interest lies in making the website reachable.
+        </p>
         <p>The connection to this website is encrypted via HTTPS (TLS).</p>
       </LegalSection>
 
