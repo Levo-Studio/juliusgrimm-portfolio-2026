@@ -9,7 +9,7 @@ import { CSP_NONCE_REQUEST_HEADER } from "@/lib/security-headers";
 export const metadata: Metadata = {
   metadataBase: new URL("https://juliusgrimm.dev"),
   title: {
-    default: "Julius Grimm - Engineer by Design",
+    default: "Julius Grimm",
     template: "%s | Julius Grimm"
   },
   description: "Portfolio of Julius Grimm, founder of Levo Studio. Privacy-first software in TypeScript, Swift and Rust, hosted in Europe.",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png" }]
   },
   openGraph: {
-    title: "Julius Grimm - Engineer by Design",
+    title: "Julius Grimm",
     description: "Case studies and projects by Julius Grimm, founder of Levo Studio.",
     url: "https://juliusgrimm.dev",
     siteName: "Julius Grimm",
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Julius Grimm - Engineer by Design",
+    title: "Julius Grimm",
     description: "Case studies and projects by Julius Grimm, founder of Levo Studio.",
     images: ["/jg_badge.png"]
   }

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("homepage loads", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Founder by accident.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Julius Grimm" })).toBeVisible();
 });
 
 test("homepage shows notes only when notes exist, and every note link works", async ({ page }) => {

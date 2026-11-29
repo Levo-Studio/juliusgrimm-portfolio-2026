@@ -84,10 +84,9 @@ const Intro = (): React.JSX.Element => {
         </div>
         <p className="m-0 mt-12 text-[12px] font-medium leading-none text-accent md:mt-16 lg:mt-14">@JustThatRandomCoder</p>
         <h1 className="m-0 mt-4 max-w-[16ch] text-[32px] font-light leading-[1.14] tracking-[-0.022em] md:text-[40px] lg:text-[30px] lg:leading-[1.16]">
-          Founder by accident. <span className="text-fg-muted">Engineer by design.</span>
+          Julius Grimm
         </h1>
         <p className="m-0 mt-4 text-[13px] leading-none text-fg-muted">
-          Julius Grimm ·{" "}
           <Link href="https://levo-studio.com" target="_blank" rel="noreferrer" className={INLINE_LINK_CLASS}>
             @levo-studio
             <NewTabHint />
