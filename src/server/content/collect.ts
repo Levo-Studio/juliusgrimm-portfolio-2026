@@ -1,17 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { EarlierItem, Note, Project, StackGroup } from "../../types/project";
-import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile, parseStackFile } from "./parse";
+import type { EarlierItem, Note, Project } from "../../types/project";
+import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile } from "./parse";
 
 const PROJECTS_DIRECTORY = path.join("content", "projects");
 const NOTES_DIRECTORY = path.join("content", "notes");
-const STACK_FILE = path.join("content", "stack.yml");
 const EARLIER_FILE = path.join("content", "earlier.yml");
 
 export type ContentSnapshot = {
   projects: Project[];
   notes: Note[];
-  stack: StackGroup[];
   earlier: EarlierItem[];
   errors: ContentError[];
 };
@@ -20,6 +18,14 @@ const newestFirstThenBySlug = (a: Project | Note, b: Project | Note): number => 
   if (a.date !== b.date) return a.date > b.date ? -1 : 1;
   if (a.slug === b.slug) return 0;
   return a.slug < b.slug ? -1 : 1;
+};
+
+const focusLeadErrors = (projects: Project[]): ContentError[] => {
+  const focus = projects.filter((project) => project.visible && project.section === "focus");
+  const leads = focus.filter((project) => project.lead).map((project) => project.slug);
+  if (focus.length === 0 || leads.length === 1) return [];
+  const found = leads.length === 0 ? "none has it" : `${leads.join(", ")} all have it`;
+  return [new ContentError(PROJECTS_DIRECTORY, [`exactly one visible focus project needs lead: true, ${found}`])];
 };
 
 const asContentError = (file: string, error: unknown): ContentError =>
@@ -67,14 +73,13 @@ const noteFiles = (root: string): string[] =>
 export const readContent = (root: string): ContentSnapshot => {
   const errors: ContentError[] = [];
   const projects = readFolder(root, markdownFiles(root, PROJECTS_DIRECTORY), parseProjectFile, errors);
+  errors.push(...focusLeadErrors(projects));
   const notes = readFolder(root, noteFiles(root), parseNoteFile, errors);
-  const stack = readList(root, STACK_FILE, parseStackFile, errors);
   const earlier = readList(root, EARLIER_FILE, parseEarlierFile, errors);
 
   return {
     projects: projects.sort(newestFirstThenBySlug),
     notes: notes.sort(newestFirstThenBySlug),
-    stack,
     earlier,
     errors
   };

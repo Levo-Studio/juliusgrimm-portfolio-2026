@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToDocument } from "@/lib/test-render";
-import { FIXTURE_EARLIER, FIXTURE_STACK, writeContentFixture } from "@/server/content/test-fixture";
+import { FIXTURE_EARLIER, writeContentFixture } from "@/server/content/test-fixture";
 
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -29,7 +29,7 @@ let root = "";
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "note-page-test-"));
-  writeContentFixture(root, { "stack.yml": FIXTURE_STACK, "earlier.yml": FIXTURE_EARLIER, "notes/first-week.md": NOTE });
+  writeContentFixture(root, { "earlier.yml": FIXTURE_EARLIER, "notes/first-week.md": NOTE });
   vi.spyOn(process, "cwd").mockReturnValue(root);
 });
 
@@ -52,6 +52,7 @@ describe("note page", () => {
       ["H2", "What broke"]
     ]);
     expect(document.querySelector("main time")?.getAttribute("datetime")).toBe("2026-11-02");
+    expect(document.querySelector("main time")?.textContent).toBe("02 / 11 / 2026");
     expect(document.querySelector("main")?.textContent).toContain("What broke first, and why it was the scheduler.");
     expect(document.querySelector("main")?.textContent).toContain("The scheduler, twice.");
 

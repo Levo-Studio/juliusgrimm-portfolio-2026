@@ -12,10 +12,10 @@ const lastTouchedFormatter = new Intl.DateTimeFormat("en-US", {
 const LINK_CLASS = "whitespace-nowrap transition-colors hover:text-fg";
 
 const FOOTER_LINKS = [
-  { label: "Source code", href: "https://github.com/Levo-Studio/juliusgrimm-portfolio-2026" },
   { label: "Legal notice", href: "/impressum" },
-  { label: "Privacy policy", href: "/datenschutz" },
-  { label: "Accessibility", href: "/barrierefreiheit" }
+  { label: "Privacy", href: "/datenschutz" },
+  { label: "Accessibility", href: "/barrierefreiheit" },
+  { label: "Source code", href: "https://github.com/Levo-Studio/juliusgrimm-portfolio-2026" }
 ];
 
 const isExternal = (href: string): boolean => href.startsWith("http");

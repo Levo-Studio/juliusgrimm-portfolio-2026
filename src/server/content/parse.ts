@@ -1,14 +1,14 @@
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import type { EarlierItem, Note, NoteBlock, Paragraph, Project, StackGroup } from "../../types/project";
+import type { EarlierItem, Note, NoteBlock, Paragraph, Project } from "../../types/project";
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const DAY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n([\s\S]*))?$/;
 const HEADING_PATTERN = /^##\s+(.+?)\s*$/;
-const OTHER_HEADING_PATTERN = /^\s*#/;
+const OTHER_HEADING_PATTERN = /^ {0,3}#{1,6}(?:\s|$)/;
 const INLINE_LINK_PATTERN = /\[([^\]]+)\]\(([^)\s]+)\)/g;
 
 const SECTIONS = { Context: "context", "Why I built it": "whyBuilt" } as const;
@@ -51,6 +51,7 @@ const projectFrontmatterSchema = z.strictObject({
   date: z.string().regex(MONTH_PATTERN, "must be a month in the form YYYY-MM"),
   visible: z.boolean().default(true),
   section: z.enum(["focus", "maintained"]).default("maintained"),
+  lead: z.boolean().default(false),
   stack: z.array(text),
   links: z.array(z.strictObject({ label: text, url: httpsUrl }))
 });
@@ -61,18 +62,8 @@ const noteFrontmatterSchema = z.strictObject({
   summary: text
 });
 
-const stackSchema = z.strictObject({
-  groups: z.array(
-    z.strictObject({
-      caption: text,
-      color: z.enum(["green", "orange", "red", "blue"]),
-      tags: z.array(text)
-    })
-  )
-});
-
 const earlierSchema = z.strictObject({
-  items: z.array(z.strictObject({ name: text, description: text, url: httpsUrl }))
+  items: z.array(z.strictObject({ name: text, url: httpsUrl }))
 });
 
 const describeIssues = (error: z.ZodError, scope: string): string[] =>
@@ -192,6 +183,7 @@ export const parseProjectFile = (file: string, source: string): Project => {
   const problems = slugProblems(slug);
   const frontmatter = readFrontmatter(file, source, projectFrontmatterSchema, problems);
   problems.push(...frontmatter.problems);
+  if (frontmatter.data?.lead && frontmatter.data.section !== "focus") problems.push("lead: only a project with section: focus can lead");
 
   const body = parseBody(frontmatter.body);
   problems.push(...body.problems);
@@ -261,9 +253,6 @@ const parseYamlFile = <Schema extends z.ZodType>(file: string, source: string, s
   if (!result.success) throw new ContentError(file, describeIssues(result.error, scope));
   return result.data;
 };
-
-export const parseStackFile = (file: string, source: string): StackGroup[] =>
-  parseYamlFile(file, source, stackSchema, "stack file").groups;
 
 export const parseEarlierFile = (file: string, source: string): EarlierItem[] =>
   parseYamlFile(file, source, earlierSchema, "earlier file").items;

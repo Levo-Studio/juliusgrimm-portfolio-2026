@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile, parseStackFile } from "@/server/content/parse";
+import { ContentError, parseEarlierFile, parseNoteFile, parseProjectFile } from "@/server/content/parse";
 
 const FRONTMATTER = `title: Reps
 subtitle: A gym tracker.
@@ -61,6 +61,14 @@ describe("parseProjectFile", () => {
   it("puts a project in the maintained section unless it says otherwise", () => {
     expect(parseProjectFile("reps.md", projectSource()).section).toBe("maintained");
     expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus`)).section).toBe("focus");
+  });
+
+  it("lets only a focus project lead", () => {
+    expect(parseProjectFile("reps.md", projectSource()).lead).toBe(false);
+    expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus\nlead: true`)).lead).toBe(true);
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nlead: true`)))).toEqual([
+      "lead: only a project with section: focus can lead"
+    ]);
   });
 
   it("rejects an unknown section", () => {
@@ -129,38 +137,21 @@ describe("parseProjectFile", () => {
   });
 });
 
-describe("parseStackFile", () => {
-  it("parses the groups in order", () => {
-    const source = "groups:\n  - caption: Daily.\n    color: orange\n    tags: [Zed, Figma]\n";
-    expect(parseStackFile("content/stack.yml", source)).toEqual([
-      { caption: "Daily.", color: "orange", tags: ["Zed", "Figma"] }
-    ]);
-  });
-
-  it("rejects unknown colors and keys", () => {
-    const source = "groups:\n  - caption: Daily.\n    color: purple\n    tags: [Zed]\n    icon: x\n";
-    const problems = problemsOf(() => parseStackFile("content/stack.yml", source));
-    expect(problems).toHaveLength(2);
-    expect(problems.join("\n")).toMatch(/groups\.0\.color/);
-    expect(problems.join("\n")).toMatch(/"icon"/);
-  });
-});
-
 describe("parseEarlierFile", () => {
-  const ITEM = "  - name: Steady\n    description: iOS weight tracker.\n    url: https://github.com/example/steady\n";
+  const ITEM = "  - name: Steady\n    url: https://github.com/example/steady\n";
 
   it("parses the items in order", () => {
-    const source = `items:\n${ITEM}  - name: Loop\n    description: iOS study timer.\n    url: https://github.com/example/loop\n`;
+    const source = `items:\n${ITEM}  - name: Loop\n    url: https://github.com/example/loop\n`;
     expect(parseEarlierFile("content/earlier.yml", source)).toEqual([
-      { name: "Steady", description: "iOS weight tracker.", url: "https://github.com/example/steady" },
-      { name: "Loop", description: "iOS study timer.", url: "https://github.com/example/loop" }
+      { name: "Steady", url: "https://github.com/example/steady" },
+      { name: "Loop", url: "https://github.com/example/loop" }
     ]);
   });
 
   it("rejects links that are not https, missing fields and unknown keys", () => {
-    const source = "items:\n  - name: Steady\n    url: http://github.com/example/steady\n    stars: 3\n";
+    const source = "items:\n  - url: http://github.com/example/steady\n    stars: 3\n";
     const problems = problemsOf(() => parseEarlierFile("content/earlier.yml", source)).join("\n");
-    expect(problems).toMatch(/items\.0\.description/);
+    expect(problems).toMatch(/items\.0\.name/);
     expect(problems).toMatch(/items\.0\.url: must be an https URL/);
     expect(problems).toMatch(/"stars"/);
   });
@@ -228,6 +219,14 @@ Then the tests.`;
       '"### Deep" is not allowed, use ## for subheadings',
       'subheading "## Empty" has no text under it',
       'body: link "http://example.com" must be an https URL'
+    ]);
+  });
+
+  it("keeps lines that only start with a hash sign as text", () => {
+    const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "#1 lesson: ship it.\n\n#hashtag stays text."));
+    expect(note.body.map((block) => (block.kind === "paragraph" ? block.paragraph[0].text : block.text))).toEqual([
+      "#1 lesson: ship it.",
+      "#hashtag stays text."
     ]);
   });
 

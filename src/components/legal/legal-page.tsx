@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/sections/site-header";
-import { Reveal } from "@/components/sections/reveal";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 
@@ -38,7 +37,6 @@ type LegalPageProps = {
 
 export const LegalPage = ({ label, heading, intro, children }: LegalPageProps): React.JSX.Element => (
   <div className="flex min-h-screen flex-col bg-bg text-fg">
-    <Reveal />
     <SiteHeader back={{ label: "← Home", href: "/" }} />
 
     <main id={MAIN_CONTENT_ID}>

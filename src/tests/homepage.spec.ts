@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("homepage loads", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Founder by accident.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Julius Grimm" })).toBeVisible();
 });
 
 test("homepage shows notes only when notes exist, and every note link works", async ({ page }) => {
@@ -10,8 +10,8 @@ test("homepage shows notes only when notes exist, and every note link works", as
   const notePaths = [...sitemap.matchAll(/juliusgrimm\.dev(\/notes\/[^<]+)<\/loc>/g)].map((match) => match[1]);
 
   await page.goto("/");
-  const sections = ["Focus", ...(notePaths.length > 0 ? ["Notes"] : []), "Maintained", "Earlier"];
-  await expect(page.locator("main h2")).toHaveText(sections);
+  await expect(page.locator("main h2")).toHaveText(["Velve", "Projects"]);
+  await expect(page.locator("#notes")).toHaveCount(notePaths.length > 0 ? 1 : 0);
 
   const noteLinks = await page.locator('main a[href^="/notes/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   expect(noteLinks).toEqual(notePaths);

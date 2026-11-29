@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalPage, legalPageMetadata } from "@/components/legal/legal-page";
 import { SectionShell } from "@/components/shared/section-shell";
 import { legalLinkClass } from "@/components/legal/legal-section";
-import { contactEmail, contactEmailHref, contactPhone, contactPhoneHref } from "@/components/legal/contact";
+import { contactEmail, contactEmailHref, contactPhone, contactPhoneHref } from "@/lib/contact";
 
 const title = "Legal notice";
 const description = "Legal notice (Impressum) and contact details for juliusgrimm.dev, provided in accordance with German law (§ 5 DDG).";
@@ -82,7 +82,7 @@ export default function ImpressumPage(): React.JSX.Element {
         </p>
       </SectionShell>
 
-      <SectionShell label="" reveal={false}>
+      <SectionShell label="">
         <p className="m-0 text-[13px] leading-[1.6] text-fg-muted md:text-[14px]">
           This page exists because German bureaucracy also discovered the internet.
         </p>

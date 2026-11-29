@@ -8,6 +8,11 @@ export const getProjectMonthShort = (month: string): string => {
   return `${monthNumber} / ${year}`;
 };
 
+export const getNoteDateShort = (day: string): string => {
+  const [year, monthNumber, dayNumber] = day.split("-");
+  return `${dayNumber} / ${monthNumber} / ${year}`;
+};
+
 export const projectMonthStart = (month: string): Date => {
   const parts = splitMonth(month);
   return new Date(Date.UTC(parts.year, parts.month - 1, 1));

@@ -47,7 +47,7 @@ jobs:
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
-              content/projects/*.md|content/stack.yml|docs/*.md|LICENSE) ;;
+              content/projects/*.md|docs/*.md|LICENSE) ;;
               */*) code=true ;;
               *.md) ;;
               *) code=true ;;

@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { getProjectMonthShort, projectMonthStart } from "@/lib/project-meta";
+import { getNoteDateShort, getProjectMonthShort, projectMonthStart } from "@/lib/project-meta";
 
 describe("getProjectMonthShort", () => {
   it("formats a YYYY-MM month as the compact row label", () => {
     expect(getProjectMonthShort("2026-05")).toBe("05 / 2026");
+  });
+});
+
+describe("getNoteDateShort", () => {
+  it("formats a YYYY-MM-DD day in the same style as the month label", () => {
+    expect(getNoteDateShort("2026-11-02")).toBe("02 / 11 / 2026");
   });
 });
 

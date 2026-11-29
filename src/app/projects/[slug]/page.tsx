@@ -9,7 +9,6 @@ import { ARTICLE_COLUMNS_CLASS, ArticleHeader } from "@/components/shared/articl
 import { NewTabHint } from "@/components/shared/new-tab-hint";
 import { SiteHeader } from "@/components/sections/site-header";
 import { SiteFooter } from "@/components/sections/site-footer";
-import { Reveal } from "@/components/sections/reveal";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 import { getProjectBySlug, getVisibleProjects } from "@/server/content";
 import { getFaviconUrl } from "@/server/favicons";
@@ -77,8 +76,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
   return (
     <div className="flex min-h-screen flex-col bg-bg text-fg">
       <JsonLd data={projectSchema} />
-      <Reveal />
-      <SiteHeader back={{ label: "← All projects", href: `/#project-${project.slug}` }} />
+      <SiteHeader back={{ label: "← Home", href: `/#project-${project.slug}` }} />
 
       <main id={MAIN_CONTENT_ID} className="flex flex-col">
         <ArticleHeader
@@ -96,7 +94,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
         />
 
         <div className="flex flex-col gap-7 px-[22px] pb-10 md:gap-[34px] md:px-14 md:pb-16">
-          <SectionShell label="Context" reveal={false} className={ARTICLE_COLUMNS_CLASS}>
+          <SectionShell label="Context" className={ARTICLE_COLUMNS_CLASS}>
             <div className="flex flex-col gap-[18px] text-[16px] leading-[1.68] text-fg-body">
               {project.context.map((paragraph, index) => (
                 <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
@@ -104,7 +102,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
             </div>
           </SectionShell>
 
-          <SectionShell label="Why I built it" reveal={false} className={ARTICLE_COLUMNS_CLASS}>
+          <SectionShell label="Why I built it" className={ARTICLE_COLUMNS_CLASS}>
             <div className="flex flex-col gap-3.5 text-[16px] leading-[1.68] text-fg-body md:gap-[18px]">
               {project.whyBuilt.map((paragraph, index) => (
                 <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
@@ -113,22 +111,13 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
           </SectionShell>
 
           {project.stack.length > 0 ? (
-            <SectionShell label="Stack" reveal={false}>
-              <div className="flex flex-wrap gap-[7px] md:gap-2">
-                {project.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-[5px] border border-line-strong px-[11px] py-2 text-[13px] leading-none md:py-[7px]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
+            <SectionShell label="Stack">
+              <p className="m-0 text-[14px] leading-[1.6] text-fg-muted md:pt-px">{project.stack.join(" · ")}</p>
             </SectionShell>
           ) : null}
 
           {project.links.length > 0 ? (
-            <SectionShell label="Links" reveal={false}>
+            <SectionShell label="Links">
               <div className="flex flex-col gap-2.5 text-[15px] md:flex-row md:flex-wrap md:gap-x-[22px]">
                 {project.links.map((link, position) => (
                   <Link
@@ -147,14 +136,13 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
           ) : null}
 
           {next.length > 0 ? (
-            <SectionShell label="Next" reveal={false}>
+            <SectionShell label="Next">
               <div className="flex flex-col border-t border-line">
                 {next.map((entry) => (
                   <Link
                     key={entry.slug}
-                    data-row
                     href={`/projects/${entry.slug}`}
-                    className="row-link grid grid-cols-[16px_minmax(0,1fr)] items-start gap-3 border-b border-line px-1 py-[13px] md:grid-cols-[18px_200px_minmax(0,1fr)] md:items-center md:gap-[18px] md:py-[15px] md:pr-[14px] md:pl-3"
+                    className="row-link grid grid-cols-[16px_minmax(0,1fr)] items-start gap-3 border-b py-[13px] pr-1 md:grid-cols-[18px_200px_minmax(0,1fr)] md:items-center md:gap-[18px] md:py-[15px] md:pr-[14px]"
                   >
                     <span className="mt-0.5 md:mt-0">
                       <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(entry.links))} title={entry.title} />

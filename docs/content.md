@@ -33,9 +33,10 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 | `title` | yes | |
 | `subtitle` | yes | One line. |
 | `date` | yes | `YYYY-MM`. The homepage lists projects newest first. |
-| `stack` | yes | Shown as tags on the case study. |
+| `stack` | yes | Shown as one line on the case study. |
 | `links` | yes | `https` only. The first link is highlighted. The first link that is not GitHub, GitLab or Bitbucket provides the icon. |
 | `section` | no | `focus` or `maintained` (default). See [Homepage sections](#homepage-sections). |
+| `lead` | no | `true` makes this focus project the large lead entry. Only allowed with `section: focus`. |
 | `visible` | no | `false` hides the case study from the site. |
 
 Both sections, `## Context` and `## Why I built it`, are required. Any other field fails the check.
@@ -44,14 +45,14 @@ Both sections, `## Context` and `## Why I built it`, are required. Any other fie
 
 ## Homepage sections
 
-The homepage lists case studies in two sections, both newest first:
+The homepage lists case studies in two groups, both newest first:
 
-- **Focus**: projects with `section: focus`. The first one leads as a large entry; the others sit beneath it as sub-entries of the same block. Today that is Velve with Velve Auth under it.
-- **Maintained**: everything else, as compact entries.
+- **Focus**: projects with `section: focus`. The one with `lead: true` leads as a large entry; the others sit beneath it as one compact line each. Today that is Velve with Velve Auth under it. Exactly one visible focus project must have `lead: true`, or the check fails.
+- **Projects**: everything with `section: maintained`, as compact rows. The homepage shows title, subtitle, month and links; the context and stack only appear on the case study.
 
 ## Notes
 
-A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. Without a note, the homepage shows no Notes section and no `/notes/…` page exists.
+A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. Notes appear on the homepage under the focus lead, labelled "Building" plus its title, newest first; dates show as `02 / 11 / 2026`. Without a note, the homepage shows no build log and no `/notes/…` page exists.
 
 ```md
 ---
@@ -73,7 +74,7 @@ More paragraphs.
 | `date` | yes | `YYYY-MM-DD`. The homepage lists notes newest first. |
 | `summary` | yes | One line. |
 
-The body is paragraphs with inline `https` links and optional `##` subheadings. Other heading levels, empty subheadings and other fields fail the check. Notes appear in the sitemap and carry `BlogPosting` structured data.
+The body is paragraphs with inline `https` links and optional `##` subheadings. A line that starts with `#` but is no heading, like `#1 lesson`, stays text. Other heading levels, empty subheadings and other fields fail the check. Notes appear in the sitemap and carry `BlogPosting` structured data.
 
 ## Icons
 
@@ -85,24 +86,12 @@ pnpm favicons
 
 Without an icon the project shows its first letter instead.
 
-## Stack
-
-`content/stack.yml` holds the stack section of the homepage: a list of groups, each with a caption, a color (`green`, `orange`, `red`, `blue`) and its tags.
-
-```yaml
-groups:
-  - caption: Things causing compile errors.
-    color: green
-    tags: [React, TypeScript, Next.js]
-```
-
 ## Earlier
 
-`content/earlier.yml` holds the Earlier list at the bottom of the homepage: older projects with a name, one line and an `https` link to the repository.
+`content/earlier.yml` holds the Earlier line at the bottom of the homepage: older projects with a name and an `https` link to the repository.
 
 ```yaml
 items:
   - name: Steady
-    description: iOS weight tracker. Data stays in Apple Health.
     url: https://github.com/Levo-Studio/steady
 ```

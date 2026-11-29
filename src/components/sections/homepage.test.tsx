@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToDocument } from "@/lib/test-render";
 import {
   FIXTURE_EARLIER,
-  FIXTURE_STACK,
   fixtureNote,
   fixtureProject,
   writeContentFixture
@@ -14,9 +13,8 @@ import {
 vi.mock("@/server/github", () => ({ getLastMainCommit: async () => null }));
 
 const BASE_CONTENT = {
-  "stack.yml": FIXTURE_STACK,
   "earlier.yml": FIXTURE_EARLIER,
-  "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\n"),
+  "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n"),
   "projects/velve-auth.md": fixtureProject("Velve Auth", "2026-09", "section: focus\n"),
   "projects/score.md": fixtureProject("Score", "2026-08")
 };
@@ -49,34 +47,51 @@ const mainHeadings = (document: Document): string[] =>
   Array.from(document.querySelectorAll("main h2, main h3, main h4")).map((node) => `${node.tagName} ${accessibleText(node)}`);
 
 describe("Homepage", () => {
-  it("shows focus, maintained and earlier, and no notes section without notes", async () => {
+  it("shows the lead with its related project, then projects and earlier, and no notes without notes", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
-    expect(mainHeadings(document)).toEqual(["H2 Focus", "H3 Velve", "H4 Velve Auth", "H2 Maintained", "H3 Score", "H2 Earlier"]);
+    expect(mainHeadings(document)).toEqual(["H2 Velve", "H3 Velve Auth", "H2 Projects", "H3 Score"]);
     expect(document.querySelector("#notes")).toBeNull();
     expect(document.querySelector('a[href^="/notes/"]')).toBeNull();
   });
 
-  it("nests the other focus projects inside the lead entry", async () => {
+  it("nests the other focus projects inside the lead entry and links every title to its case study", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
     const lead = document.querySelector("#project-velve")?.closest("article");
-    expect(lead?.querySelector("#project-velve-auth h4 a")?.getAttribute("href")).toBe("/projects/velve-auth");
+    expect(lead?.querySelector("#project-velve-auth h3 a")?.getAttribute("href")).toBe("/projects/velve-auth");
     expect(document.querySelector("#project-score h3 a")?.getAttribute("href")).toBe("/projects/score");
   });
 
-  it("lists earlier projects with a GitHub link", async () => {
+  it("shows earlier projects as one line of GitHub links", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
-    const link = document.querySelector<HTMLAnchorElement>('#earlier a[href="https://github.com/example/loop"]');
-    expect(link?.textContent).toBe("GitHub: Loop (opens in a new tab)");
-    expect(document.querySelector("#earlier li")?.textContent).toContain("Timer.");
+    const earlier = document.querySelector("#earlier");
+    expect(earlier?.tagName).toBe("P");
+    expect(accessibleText(earlier as Element)).toBe("Earlier: Loop on GitHub (opens in a new tab)");
+    expect(earlier?.querySelector("a")?.getAttribute("href")).toBe("https://github.com/example/loop");
   });
 
-  it("lists notes newest first between focus and maintained", async () => {
+  it("links the profiles in the intro with accessible names", async () => {
+    writeContentFixture(root, BASE_CONTENT);
+    const document = await renderHomepage();
+
+    const links = Array.from(document.querySelectorAll("header li a"), (link) => [accessibleText(link), link.getAttribute("href")]);
+    expect(links).toEqual([
+      ["GitHub (opens in a new tab)", "https://github.com/justthatrandomcoder"],
+      ["LinkedIn (opens in a new tab)", "https://linkedin.com/in/julius-gr/"],
+      ["Email", "mailto:me@juliusgrimm.dev"],
+      ["WhatsApp (opens in a new tab)", "https://wa.me/4917661028522"],
+      ["Levo Studio (opens in a new tab)", "https://levo-studio.com"]
+    ]);
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
+    expect(document.querySelector("h1")?.textContent).toBe("Julius Grimm");
+  });
+
+  it("lists notes newest first as the build log under the lead", async () => {
     writeContentFixture(root, {
       ...BASE_CONTENT,
       "notes/older.md": fixtureNote("Older", "2026-10-01"),
@@ -84,10 +99,12 @@ describe("Homepage", () => {
     });
     const document = await renderHomepage();
 
-    expect(mainHeadings(document).slice(3, 6)).toEqual(["H2 Notes", "H3 Newer", "H3 Older"]);
+    expect(mainHeadings(document).slice(2, 6)).toEqual(["H3 Building Velve", "H4 Newer", "H4 Older", "H2 Projects"]);
+    expect(document.querySelector("#notes")?.closest("article")?.getAttribute("aria-labelledby")).toBe("project-velve-title");
     const firstNote = document.querySelector("#notes li");
     expect(firstNote?.querySelector("a")?.getAttribute("href")).toBe("/notes/newer");
     expect(firstNote?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
+    expect(firstNote?.querySelector("time")?.textContent).toBe("02 / 11 / 2026");
     expect(firstNote?.textContent).toContain("Summary of Newer.");
   });
 });

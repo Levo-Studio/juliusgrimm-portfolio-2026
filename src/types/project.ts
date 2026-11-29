@@ -1,5 +1,3 @@
-type ColorCategory = "green" | "orange" | "red" | "blue";
-
 export type ProjectLink = {
   label: string;
   url: string;
@@ -12,7 +10,7 @@ type InlineSegment = {
 
 export type Paragraph = InlineSegment[];
 
-export type ProjectSection = "focus" | "maintained";
+type ProjectSection = "focus" | "maintained";
 
 export type Project = {
   slug: string;
@@ -21,21 +19,15 @@ export type Project = {
   date: string;
   visible: boolean;
   section: ProjectSection;
+  lead: boolean;
   stack: string[];
   links: ProjectLink[];
   context: Paragraph[];
   whyBuilt: Paragraph[];
 };
 
-export type StackGroup = {
-  caption: string;
-  color: ColorCategory;
-  tags: string[];
-};
-
 export type EarlierItem = {
   name: string;
-  description: string;
   url: string;
 };
 

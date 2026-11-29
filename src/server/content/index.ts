@@ -1,10 +1,9 @@
-import type { EarlierItem, Note, Project, StackGroup } from "@/types/project";
+import type { EarlierItem, Note, Project } from "@/types/project";
 import { formatContentErrors, readContent } from "./collect";
 
 type Content = {
   visibleProjects: Project[];
   notes: Note[];
-  stack: StackGroup[];
   earlier: EarlierItem[];
 };
 
@@ -18,7 +17,6 @@ const loadContent = (): Content => {
   return {
     visibleProjects: snapshot.projects.filter((project) => project.visible),
     notes: snapshot.notes,
-    stack: snapshot.stack,
     earlier: snapshot.earlier
   };
 };
@@ -37,7 +35,5 @@ export const getProjectBySlug = (slug: string): Project | null =>
 export const getNotes = (): Note[] => content().notes;
 
 export const getNoteBySlug = (slug: string): Note | null => content().notes.find((note) => note.slug === slug) ?? null;
-
-export const getStackGroups = (): StackGroup[] => content().stack;
 
 export const getEarlierItems = (): EarlierItem[] => content().earlier;

@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 type AboutTextProps = { children: string };
 
 type AboutWord = { display: string; highlighted: boolean };
@@ -32,12 +34,10 @@ export const AboutText = ({ children }: AboutTextProps): React.JSX.Element => {
   return (
     <p className="m-0 text-[16px] leading-[1.65] text-pretty">
       {words.map(({ display, highlighted }, index) => (
-        <span key={`${display}-${index}`}>
-          <span data-word className={highlighted ? "text-accent" : undefined}>
-            {display}
-          </span>
-          {index < words.length - 1 ? " " : ""}
-        </span>
+        <Fragment key={`${display}-${index}`}>
+          {index > 0 ? " " : null}
+          {highlighted ? <span className="text-accent">{display}</span> : display}
+        </Fragment>
       ))}
     </p>
   );
