@@ -10,7 +10,7 @@ export const Row = ({ href, title, subtitle, meta }: RowProps): React.JSX.Elemen
   <li>
     <TextLink href={href} className="row">
       <span className="row-inner">
-        <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+        <span className="row-text flex min-w-0 flex-1 flex-col gap-[3px]">
           <span className="leading-6 font-medium">{title}</span>
           <span className="text-sm text-muted">{subtitle}</span>
         </span>

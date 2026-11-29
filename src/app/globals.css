@@ -127,6 +127,9 @@
     align-items: flex-start;
     gap: 16px;
     padding-block: 13px;
+  }
+
+  .row-text {
     transition: translate var(--default-transition-duration) var(--default-transition-timing-function);
   }
 
@@ -137,7 +140,7 @@
       text-decoration-line: none;
 
       @media (prefers-reduced-motion: no-preference) {
-        & .row-inner {
+        & .row-text {
           translate: 12px 0;
         }
       }
