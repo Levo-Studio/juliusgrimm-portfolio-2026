@@ -23,6 +23,13 @@ The first paragraph links to [Velve](https://velve.dev).
 ## What broke
 
 The scheduler, twice.
+
+- **First:** the \`tick\` loop.
+- Then the clock.
+
+\`\`\`ts
+const tick = 1;
+\`\`\`
 `;
 
 let root = "";
@@ -55,6 +62,10 @@ describe("note page", () => {
     expect(document.querySelector("main time")?.textContent).toBe("02 / 11 / 2026");
     expect(document.querySelector("main")?.textContent).toContain("What broke first, and why it was the scheduler.");
     expect(document.querySelector("main")?.textContent).toContain("The scheduler, twice.");
+    expect(Array.from(document.querySelectorAll("main li"), (item) => item.textContent)).toEqual(["First: the tick loop.", "Then the clock."]);
+    expect(document.querySelector("main li strong")?.textContent).toBe("First:");
+    expect(document.querySelector("main li code")?.textContent).toBe("tick");
+    expect(document.querySelector("main pre code")?.textContent).toBe("const tick = 1;");
 
     const link = document.querySelector<HTMLAnchorElement>('main a[href="https://velve.dev"]');
     expect(link?.target).toBe("_blank");

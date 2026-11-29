@@ -180,6 +180,7 @@ Then the tests.`;
       title: "First week",
       date: "2026-11-02",
       summary: "What broke first.",
+      tags: [],
       body: [
         { kind: "paragraph", paragraph: [{ text: "The first paragraph, over two lines.", href: null }] },
         { kind: "heading", text: "What broke" },
@@ -206,9 +207,9 @@ Then the tests.`;
   });
 
   it("rejects missing and unknown frontmatter keys", () => {
-    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource("title: First week\ndate: 2026-11-02\ntags: [a]")));
+    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource("title: First week\ndate: 2026-11-02\nauthor: me")));
     expect(problems.join("\n")).toMatch(/summary/);
-    expect(problems.join("\n")).toMatch(/"tags"/);
+    expect(problems.join("\n")).toMatch(/"author"/);
   });
 
   it("rejects other heading levels, empty subheadings, http links and a bad file name", () => {
@@ -224,9 +225,82 @@ Then the tests.`;
 
   it("keeps lines that only start with a hash sign as text", () => {
     const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "#1 lesson: ship it.\n\n#hashtag stays text."));
-    expect(note.body.map((block) => (block.kind === "paragraph" ? block.paragraph[0].text : block.text))).toEqual([
-      "#1 lesson: ship it.",
-      "#hashtag stays text."
+    expect(note.body).toEqual([
+      { kind: "paragraph", paragraph: [{ text: "#1 lesson: ship it.", href: null }] },
+      { kind: "paragraph", paragraph: [{ text: "#hashtag stays text.", href: null }] }
+    ]);
+  });
+
+  it("reads tags", () => {
+    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ntags: [Velve Auth, TypeScript]`)).tags).toEqual([
+      "Velve Auth",
+      "TypeScript"
+    ]);
+  });
+
+  it("parses bullet lists, strong text, inline code and fenced code blocks", () => {
+    const body = [
+      "## Rules",
+      "",
+      "- **S-1:** takes an `actor`.",
+      "- wraps over",
+      "  two lines",
+      "",
+      "* starts with a star",
+      "",
+      "```ts",
+      "const a = 1;",
+      "",
+      "## not a heading",
+      "```",
+      "",
+      "After the code."
+    ].join("\n");
+
+    expect(parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, body)).body).toEqual([
+      { kind: "heading", text: "Rules" },
+      {
+        kind: "list",
+        items: [
+          [
+            { text: "S-1:", href: null, format: "strong" },
+            { text: " takes an ", href: null },
+            { text: "actor", href: null, format: "code" },
+            { text: ".", href: null }
+          ],
+          [{ text: "wraps over two lines", href: null }],
+          [{ text: "starts with a star", href: null }]
+        ]
+      },
+      { kind: "code", code: "const a = 1;\n\n## not a heading" },
+      { kind: "paragraph", paragraph: [{ text: "After the code.", href: null }] }
+    ]);
+  });
+
+  it("ends a list at the first line that is neither an item nor indented", () => {
+    const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "- one\nAfter."));
+    expect(note.body.map((block) => block.kind)).toEqual(["list", "paragraph"]);
+  });
+
+  it("keeps the content of an inline code span as it is", () => {
+    const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "Call `[a](b)` and **c**."));
+    expect(note.body[0]).toEqual({
+      kind: "paragraph",
+      paragraph: [
+        { text: "Call ", href: null },
+        { text: "[a](b)", href: null, format: "code" },
+        { text: " and ", href: null },
+        { text: "c", href: null, format: "strong" },
+        { text: ".", href: null }
+      ]
+    });
+  });
+
+  it("rejects an unclosed code block and http links in list items", () => {
+    const body = "Text.\n\n- [old](http://example.com)\n\n```\ncode";
+    expect(problemsOf(() => parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, body)))).toEqual([
+      "a code block is not closed with ```",
+      'body: link "http://example.com" must be an https URL'
     ]);
   });
 

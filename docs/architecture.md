@@ -41,7 +41,7 @@ Rows on the case study and 404 pages share the `.row-link` hover in `src/app/glo
 
 ## Content
 
-`src/server/content/parse.ts` turns one Markdown file into a project or a note, and `content/earlier.yml` into the earlier list: strict schemas (Zod), paragraphs and inline links. A project has exactly two sections; a note has paragraphs and optional `##` subheadings. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
+`src/server/content/parse.ts` turns one Markdown file into a project or a note, and `content/earlier.yml` into the earlier list: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has exactly two sections; a note has paragraphs, optional `##` subheadings, bullet lists and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
 
 ## Security
 
