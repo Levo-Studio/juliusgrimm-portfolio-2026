@@ -98,9 +98,11 @@ describe("Homepage", () => {
       ["GitHub (opens in a new tab)", "https://github.com/justthatrandomcoder"],
       ["LinkedIn (opens in a new tab)", "https://linkedin.com/in/julius-gr/"],
       ["Email", "mailto:me@juliusgrimm.dev"],
-      ["WhatsApp (opens in a new tab)", "https://wa.me/4917661028522"],
-      ["Levo Studio (opens in a new tab)", "https://levo-studio.com"]
+      ["WhatsApp (opens in a new tab)", "https://wa.me/4917661028522"]
     ]);
+    const handle = document.querySelector('section[aria-labelledby="name"] a:not(li a)');
+    expect(handle?.textContent).toContain("@levo-studio");
+    expect(handle?.getAttribute("href")).toBe("https://levo-studio.com");
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     expect(document.querySelector("h1")?.textContent).toBe("Julius Grimm");
   });

@@ -34,7 +34,7 @@ Every font size lives as a named token in `src/app/globals.css` (`text-display`,
 
 ## Homepage
 
-The intro opens the page at full width: the name as the only `h1`, the `@levo-studio` link, a row of icon links (GitHub, LinkedIn, Email, WhatsApp, Levo Studio) and the about text. The icon paths live in `src/lib/line-icons.ts`, the profile links in `src/lib/profile-links.ts`; email and phone come from `src/lib/contact.ts`, which the legal pages use too.
+The intro opens the page at full width: the name as the only `h1`, the `@levo-studio` link to Levo Studio, a row of icon links (GitHub, LinkedIn, Email, WhatsApp) and the about text. The icon paths live in `src/lib/line-icons.ts`, the profile links in `src/lib/profile-links.ts`; email and phone come from `src/lib/contact.ts`, which the legal pages use too.
 
 Below follow labelled rows, each with a small mono label as its `h2` and every entry title as an `h3`:
 
