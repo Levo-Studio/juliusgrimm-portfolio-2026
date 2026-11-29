@@ -9,20 +9,8 @@ describe("AboutText highlighting", () => {
       <AboutText>{"I am a *professional overthinker* who *ships* things."}</AboutText>
     );
 
-    const words = Array.from(container.querySelectorAll("[data-word]")).map((node) => [
-      node.textContent,
-      node.classList.contains("text-accent")
-    ]);
-    expect(words).toEqual([
-      ["I", false],
-      ["am", false],
-      ["a", false],
-      ["professional", true],
-      ["overthinker", true],
-      ["who", false],
-      ["ships", true],
-      ["things.", false]
-    ]);
+    const highlighted = Array.from(container.querySelectorAll(".text-accent"), (node) => node.textContent);
+    expect(highlighted).toEqual(["professional", "overthinker", "ships"]);
     expect(container.textContent).toBe("I am a professional overthinker who ships things.");
   });
 });

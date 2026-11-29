@@ -13,9 +13,7 @@ const RunWords = ({ run, highlighted }: { run: ParagraphRun; highlighted: boolea
     {run.words.map(({ word, index }, position) => (
       <Fragment key={`${word.text}-${index}`}>
         {position > 0 && word.spaceBefore ? " " : null}
-        <span data-word className={highlighted[index] ? "text-accent" : undefined}>
-          {word.text}
-        </span>
+        {highlighted[index] ? <span className="text-accent">{word.text}</span> : word.text}
       </Fragment>
     ))}
   </>

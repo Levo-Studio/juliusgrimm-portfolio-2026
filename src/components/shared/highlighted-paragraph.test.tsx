@@ -34,26 +34,22 @@ describe("HighlightedParagraph", () => {
     expect(anchors[0].getAttribute("href")).toBe("https://example.com/log");
     expect(anchors[0].getAttribute("target")).toBe("_blank");
     expect(anchors[0].getAttribute("rel")).toBe("noreferrer");
-    expect(Array.from(anchors[0].querySelectorAll("[data-word]"), (word) => word.textContent)).toEqual([
-      "decision",
-      "log",
-      "here"
-    ]);
+    expect(visibleText(anchors[0])).toBe("decision log here");
     expect(anchors[0].querySelector(".sr-only")?.textContent).toBe(" (opens in a new tab)");
     expect(visibleText(container)).toBe("Read the decision log here, all of it.");
-    expect(container.querySelectorAll("[data-word]")).toHaveLength(9);
     const glued = anchors[0].parentElement;
     expect(glued?.className).toBe("whitespace-nowrap");
     expect(visibleText(glued)).toBe("decision log here,");
   });
 
-  it("splits plain paragraphs into the same words and highlights as before", () => {
+  it("highlights exactly the words chosen by highlightWords", () => {
     const text = "Every workout app I tried felt like a CRM for gym bros, so I built one that stays out of the way.";
     const container = render(<HighlightedParagraph paragraph={whyBuiltOf(text)} />);
 
-    const words = Array.from(container.querySelectorAll("[data-word]"));
-    expect(words.map((word) => word.textContent)).toEqual(text.split(" "));
-    expect(words.map((word) => word.classList.contains("text-accent"))).toEqual(highlightWords(text.split(" ")));
+    const words = text.split(" ");
+    const expected = words.filter((_, index) => highlightWords(words)[index]);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(Array.from(container.querySelectorAll(".text-accent"), (word) => word.textContent)).toEqual(expected);
     expect(container.querySelector("a")).toBeNull();
     expect(container.textContent).toBe(text);
   });
