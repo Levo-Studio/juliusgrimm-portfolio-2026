@@ -150,7 +150,7 @@ body {
     .row-link:hover {
       background-color: var(--tint);
       border-left-color: var(--accent);
-      padding-left: calc(var(--row-pad) + 12px);
+      padding-left: calc(var(--row-pad) + 8px);
     }
   }
 
