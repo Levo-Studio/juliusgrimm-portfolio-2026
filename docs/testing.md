@@ -6,7 +6,7 @@
 pnpm test
 ```
 
-Vitest with jsdom. Tests sit next to the code they cover (`*.test.ts`, `*.test.tsx`): content parsing, analytics, CSP and headers, favicon lookup, highlighting, formatting, and the homepage and note page rendered from a temporary content fixture (`src/server/content/test-fixture.ts`).
+Vitest with jsdom. Tests sit next to the code they cover (`*.test.ts`, `*.test.tsx`): content parsing, analytics, CSP and headers, favicon lookup, highlighting, formatting, and the homepage, header, case study and note page rendered from a temporary content fixture (`src/server/content/test-fixture.ts`).
 
 ## End-to-end and accessibility tests
 
@@ -20,10 +20,10 @@ Playwright runs against `http://localhost:3000` (`playwright.config.ts`). The sp
 
 | Spec | Covers |
 |---|---|
-| `homepage.spec.ts` | homepage sections, Notes only when notes exist, working note links |
+| `homepage.spec.ts` | homepage sections, Notes only when notes exist, working note links, 404 links that find their targets |
 | `security.spec.ts` | CSP nonce on every page including case studies and notes, no CSP violations, security headers, project icons, sitemap, removed routes |
 | `legal.spec.ts` | legal pages and their footer links |
-| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every page, case study and note in light and dark mode, desktop and mobile; landmarks, one `h1`, skip link |
+| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every page, case study and note in light and dark mode, desktop and mobile; landmarks, one `h1`, skip link; no sideways scrolling at 320 px, 44 px entry titles |
 
 Install the browser once with `pnpm exec playwright install chromium`.
 

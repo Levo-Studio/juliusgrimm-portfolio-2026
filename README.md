@@ -9,7 +9,7 @@ The source of my portfolio at [juliusgrimm.dev](https://juliusgrimm.dev): case s
 
 ## Highlights
 
-- **A quiet homepage.** A short intro with profile links on the left; the current focus, notes and the projects on the right.
+- **A quiet homepage.** A short intro with profile links, then the current focus, notes and projects in labelled rows that line up with the header.
 - **Content as files.** Every case study and note is a Markdown file in `content/`. No database, no admin panel, nothing to log into.
 - **Validated before every build.** A broken case study fails the build instead of reaching the live site.
 - **No cookies, no tracking scripts.** Page views are counted on the server with truncated IP addresses.

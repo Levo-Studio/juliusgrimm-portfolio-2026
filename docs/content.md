@@ -33,8 +33,8 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 | `title` | yes | |
 | `subtitle` | yes | One line. |
 | `date` | yes | `YYYY-MM`. The homepage lists projects newest first. |
-| `stack` | yes | Shown as one line on the case study. |
-| `links` | yes | `https` only. The first link is highlighted. The first link that is not GitHub, GitLab or Bitbucket provides the icon. |
+| `stack` | yes | Shown as chips under the title of the case study. |
+| `links` | yes | `https` only. Shown as line icons in this order: GitHub for `github.com`, a package for `npmjs.com`, a globe for anything else; the label is the icon's accessible name. The first link that is not GitHub, GitLab or Bitbucket provides the project icon. |
 | `section` | no | `focus` or `maintained` (default). See [Homepage sections](#homepage-sections). |
 | `lead` | no | `true` makes this focus project the large lead entry. Only allowed with `section: focus`. |
 | `visible` | no | `false` hides the case study from the site. |
@@ -47,8 +47,8 @@ Both sections, `## Context` and `## Why I built it`, are required. Any other fie
 
 The homepage lists case studies in two groups, both newest first:
 
-- **Focus**: projects with `section: focus`. The one with `lead: true` comes first; the others follow it, slightly indented. Both show their icon. Today that is Velve with Velve Auth under it. Exactly one visible focus project must have `lead: true`, or the check fails.
-- **Projects**: everything with `section: maintained`, as flat entries without icons. The homepage shows title, subtitle, month and links; the context and stack only appear on the case study.
+- **Focus**: projects with `section: focus`. The one with `lead: true` comes first, large; the others follow it, slightly indented. Focus projects are the only ones that show their project icon, on the homepage and on the case study, and the only homepage entries with link icons. Today that is Velve with Velve Auth under it. Exactly one visible focus project must have `lead: true`, or the check fails.
+- **Projects**: everything with `section: maintained`, as a ruled list without icons: title, month and subtitle. Links, stack and body only appear on the case study.
 
 ## Notes
 
