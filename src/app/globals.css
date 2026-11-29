@@ -84,6 +84,8 @@
   --text-sub--line-height: 1.55;
   --text-nav: 18px;
   --text-nav--line-height: 1.5;
+  --text-chip: clamp(13px, 4vw, 18px);
+  --text-chip--line-height: 1.5;
   --text-meta: 17px;
   --text-meta--line-height: 1.5;
   --text-label: 15px;

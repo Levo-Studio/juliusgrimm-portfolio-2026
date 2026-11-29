@@ -33,7 +33,7 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 | `title` | yes | |
 | `subtitle` | yes | One line. |
 | `date` | yes | `YYYY-MM`. The homepage lists projects newest first. |
-| `stack` | yes | Shown as chips under the title of the case study. |
+| `stack` | yes | Shown as chips under the title of the case study. A chip never wraps inside; on a 320 px phone about 31 characters fit, longer entries are cut off with "…". |
 | `links` | yes | `https` only. Shown as line icons in this order: GitHub for `github.com`, a package for `npmjs.com`, a globe for anything else; the label is the icon's accessible name. The first link that is not GitHub, GitLab or Bitbucket provides the project icon. |
 | `section` | no | `focus` or `maintained` (default). See [Homepage sections](#homepage-sections). |
 | `lead` | no | `true` makes this focus project the large lead entry. Only allowed with `section: focus`. |
