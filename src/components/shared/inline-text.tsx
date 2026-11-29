@@ -1,27 +1,12 @@
-import { NewTabHint } from "@/components/shared/new-tab-hint";
+import { TextLink } from "@/components/shared/text-link";
 import type { Paragraph } from "@/types/project";
 
-const LINK_CLASS = "text-accent underline decoration-accent/40 decoration-1 underline-offset-4 hover:decoration-accent";
-const CODE_CLASS = "box-decoration-clone rounded-[5px] bg-surface px-1.5 py-0.5 font-mono text-code text-fg";
+const CODE_CLASS = "box-decoration-clone rounded border border-line bg-surface px-[5px] py-px font-mono text-sm";
 
 const Segment = ({ segment }: { segment: Paragraph[number] }): React.JSX.Element => {
-  if (segment.href?.startsWith("mailto:")) {
-    return (
-      <a href={segment.href} className={LINK_CLASS}>
-        {segment.text}
-      </a>
-    );
-  }
-  if (segment.href) {
-    return (
-      <a href={segment.href} target="_blank" rel="noreferrer" className={LINK_CLASS}>
-        {segment.text}
-        <NewTabHint />
-      </a>
-    );
-  }
+  if (segment.href) return <TextLink href={segment.href}>{segment.text}</TextLink>;
   if (segment.format === "code") return <code className={CODE_CLASS}>{segment.text}</code>;
-  if (segment.format === "strong") return <strong className="font-medium text-fg">{segment.text}</strong>;
+  if (segment.format === "strong") return <strong className="font-medium">{segment.text}</strong>;
   return <>{segment.text}</>;
 };
 
@@ -31,4 +16,24 @@ export const InlineText = ({ paragraph }: { paragraph: Paragraph }): React.JSX.E
       <Segment key={index} segment={segment} />
     ))}
   </>
+);
+
+export const Paragraphs = ({ paragraphs }: { paragraphs: Paragraph[] }): React.JSX.Element => (
+  <div className="stack">
+    {paragraphs.map((paragraph, index) => (
+      <p key={index}>
+        <InlineText paragraph={paragraph} />
+      </p>
+    ))}
+  </div>
+);
+
+export const BulletList = ({ items }: { items: Paragraph[] }): React.JSX.Element => (
+  <ul className="list-disc pl-5">
+    {items.map((item, index) => (
+      <li key={index}>
+        <InlineText paragraph={item} />
+      </li>
+    ))}
+  </ul>
 );

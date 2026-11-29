@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LegalPage, legalPageMetadata } from "@/components/legal/legal-page";
-import { SectionShell } from "@/components/shared/section-shell";
-import { NewTabHint } from "@/components/shared/new-tab-hint";
-import { LegalSection, legalLinkClass } from "@/components/legal/legal-section";
+import { LegalSection } from "@/components/legal/legal-section";
+import { TextLink } from "@/components/shared/text-link";
 import { contactEmail, contactEmailHref, contactPhone, contactPhoneHref } from "@/lib/contact";
 
 const title = "Privacy policy";
@@ -11,193 +9,131 @@ const description = "Privacy policy (Datenschutzerklärung) for juliusgrimm.dev:
 
 export const metadata: Metadata = legalPageMetadata({ title, description, path: "/datenschutz" });
 
-const codeClass = "rounded-[5px] bg-surface px-1.5 py-0.5 font-mono text-code text-fg";
+const SUPERVISORY_AUTHORITY = "https://www.baden-wuerttemberg.datenschutz.de";
 
 export default function DatenschutzPage(): React.JSX.Element {
   return (
-    <LegalPage label="Privacy policy" heading="Privacy." intro="What happens to your data on this site.">
-      <LegalSection label="Controller" heading="Verantwortlicher">
-        <p className="m-0">
-          Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website im Sinne der
-          Datenschutz-Grundverordnung (DSGVO) ist:
-        </p>
-        <p className="m-0">
+    <LegalPage heading="Privacy policy" intro="What happens to your data on this site." updated="Nov 2026">
+      <LegalSection label="Controller">
+        <p>The controller responsible for processing personal data on this website within the meaning of the General Data Protection Regulation (GDPR) is:</p>
+        <p>
           Julius Grimm
           <br />
           Europaplatz 2/1
           <br />
           72074 Tübingen
           <br />
-          Deutschland
+          Germany
         </p>
-        <p className="m-0">
-          Telefon:{" "}
-          <Link href={contactPhoneHref} className={legalLinkClass}>
-            {contactPhone}
-          </Link>
+        <p>
+          Phone: <TextLink href={contactPhoneHref}>{contactPhone}</TextLink>
           <br />
-          E-Mail:{" "}
-          <Link href={contactEmailHref} className={legalLinkClass}>
-            {contactEmail}
-          </Link>
+          Email: <TextLink href={contactEmailHref}>{contactEmail}</TextLink>
         </p>
       </LegalSection>
 
-      <LegalSection label="Hosting" heading="Hosting und Zugriffsdaten">
-        <p className="m-0">
-          Diese Website wird bei der Scaleway SAS, Frankreich, betrieben (Dienst „Serverless Containers“,
-          Rechenzentrumsregion Amsterdam, Niederlande). Mit Scaleway besteht ein Vertrag zur Auftragsverarbeitung
-          nach Art. 28 DSGVO.
+      <LegalSection label="Hosting">
+        <p>
+          This website is operated by Scaleway SAS, France (service “Serverless Containers”, data centre region Amsterdam, Netherlands). A data
+          processing agreement under Art. 28 GDPR is in place with Scaleway.
         </p>
-        <p className="m-0">
-          Bei jedem Aufruf der Website verarbeitet der Hosting-Anbieter technische Zugriffsdaten: IP-Adresse,
-          Datum und Uhrzeit des Zugriffs, aufgerufene URL, Referrer (die zuvor besuchte Seite, sofern Ihr Browser
-          sie übermittelt) und User-Agent (Angaben zu Browser und Betriebssystem). Diese Daten werden verarbeitet,
-          um die Website auszuliefern und ihre Sicherheit zu gewährleisten. Sie werden nur so lange gespeichert, wie es dafür erforderlich ist.
+        <p>
+          Each time the website is accessed, the hosting provider processes technical access data: IP address, date and time of access, the
+          requested URL, the referrer (the previously visited page, if your browser transmits it) and the user agent (information about browser
+          and operating system). This data is processed to deliver the website and to ensure its security. It is stored only for as long as
+          this requires.
         </p>
-        <p className="m-0">
-          Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt in der sicheren und
-          zuverlässigen Bereitstellung der Website.
+        <p>
+          The legal basis is Art. 6 (1) (f) GDPR. The legitimate interest lies in providing the website securely and reliably.
         </p>
-        <p className="m-0">Die Verbindung zu dieser Website ist per HTTPS (TLS) verschlüsselt.</p>
-        <p className="m-0">
-          Um im Seitenfuß das Datum der letzten Änderung anzuzeigen, ruft der Server dieser Website in
-          regelmäßigen Abständen öffentliche Informationen über das Quellcode-Repository von der GitHub-API ab.
-          Dabei werden keine Daten über Sie übermittelt.
+        <p>The connection to this website is encrypted via HTTPS (TLS).</p>
+      </LegalSection>
+
+      <LegalSection label="Analytics">
+        <p>
+          To learn which pages are visited and how often, I use Umami. I run Umami myself on servers of Scaleway SAS in the EU, with which a
+          data processing agreement under Art. 28 GDPR is in place. The data is not passed on to third parties.
+        </p>
+        <p>
+          The measurement takes place on the server only. No script is loaded in your browser for it, no cookies are set and no information is
+          stored on or read from your device.
+        </p>
+        <p>
+          With every page view, the server of this website sends Umami the requested page, the previously visited page, your language setting
+          and the browser identifier (user agent), from which browser, operating system and device type are derived. Your IP address is
+          truncated beforehand, by the last byte for IPv4 and to the first 48 bits for IPv6. Umami does not receive the full IP address.
+        </p>
+        <p>
+          From the truncated IP address, Umami derives the approximate location (country, region, city) and, together with the browser
+          identifier and a key that changes monthly, creates a hash value in order to group page views into visits. The data is therefore
+          pseudonymised. I do not combine it with other data and only evaluate it in aggregate. The statistics are stored for as long as they
+          are needed for the evaluation.
+        </p>
+        <p>
+          If your browser sends the “Do Not Track” or “Global Privacy Control” signal, no measurement takes place. The legal basis is Art. 6 (1)
+          (f) GDPR. The legitimate interest lies in understanding how the website is used and improving it. You can object to this processing.
         </p>
       </LegalSection>
 
-      <LegalSection label="Analytics" heading="Reichweitenmessung mit Umami">
-        <p className="m-0">
-          Um zu erfahren, welche Seiten wie oft aufgerufen werden, nutze ich Umami. Umami betreibe ich selbst auf
-          Servern der Scaleway SAS in der EU, mit der ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO besteht.
-          Die Daten werden nicht an Dritte weitergegeben.
-        </p>
-        <p className="m-0">
-          Die Messung findet ausschließlich auf dem Server statt. In Ihrem Browser wird dafür kein Skript geladen, es
-          werden keine Cookies gesetzt und keine Informationen auf Ihrem Gerät gespeichert oder ausgelesen.
-        </p>
-        <p className="m-0">
-          Bei jedem Seitenaufruf übermittelt der Server dieser Website an Umami die aufgerufene Seite, die zuvor
-          besuchte Seite, Ihre Spracheinstellung und die Browserkennung (User-Agent), aus der Browser, Betriebssystem
-          und Gerätetyp abgeleitet werden. Ihre IP-Adresse wird vorher gekürzt, bei IPv4 um das letzte Byte und bei IPv6
-          auf die ersten 48 Bit. Die vollständige IP-Adresse erhält Umami nicht.
-        </p>
-        <p className="m-0">
-          Aus der gekürzten IP-Adresse leitet Umami den ungefähren Standort ab (Land, Region, Stadt) und bildet zusammen
-          mit der Browserkennung und einem monatlich wechselnden Schlüssel einen Hashwert, um Seitenaufrufe zu Besuchen
-          zusammenzufassen. Die Daten sind damit pseudonymisiert. Ich führe sie nicht mit anderen Daten zusammen und
-          werte sie nur zusammengefasst aus. Die Statistikdaten werden gespeichert, solange sie für die Auswertung
-          erforderlich sind.
-        </p>
-        <p className="m-0">
-          Sendet Ihr Browser das Signal „Do Not Track“ oder „Global Privacy Control“, findet keine Messung statt.
-          Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt darin, die Nutzung der Website
-          zu verstehen und sie zu verbessern. Sie können dieser Verarbeitung widersprechen.
+      <LegalSection label="Storage">
+        <p>This website does not set cookies and does not store any entries in your browser’s storage.</p>
+      </LegalSection>
+
+      <LegalSection label="Fonts">
+        <p>
+          The fonts used are delivered by this website itself. When the site is visited, no connection is made to third-party servers, such as
+          Google Fonts.
         </p>
       </LegalSection>
 
-      <LegalSection label="Storage" heading="Speicherung im Browser">
-        <p className="m-0">
-          Diese Website setzt keine Cookies. Im Speicher Ihres Browsers werden nur folgende Einträge abgelegt:
+      <LegalSection label="Contact">
+        <p>
+          If you contact me by email, phone or WhatsApp, I process the data you share with me (for example your name, contact details and the
+          content of your enquiry) in order to handle your enquiry. Emails are processed via Proton Mail by Proton AG, Switzerland. The
+          European Commission has found that Switzerland provides an adequate level of data protection (Art. 45 GDPR).
         </p>
-        <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
-          <li>
-            <span className={codeClass}>theme</span> (localStorage): Ohne eigene Auswahl folgt die Website dem
-            Farbschema Ihres Systems. Wählen Sie im Kopfbereich ein Farbschema (hell oder dunkel), wird diese Auswahl
-            gespeichert, damit sie beim nächsten Aufruf erhalten bleibt. Der Eintrag bleibt bestehen, bis Sie ihn in Ihrem Browser löschen.
-          </li>
-          <li>
-            <span className={codeClass}>scrollToHash:y</span> und <span className={codeClass}>scrollToHash:target</span>{" "}
-            (sessionStorage): Wenn Sie von der
-            Startseite eine Projektseite öffnen und wieder zurückkehren, wird die vorherige Position auf der
-            Startseite kurz zwischengespeichert, damit die Startseite an derselben Stelle fortgesetzt wird. Die
-            Einträge werden bei der Rückkehr gelöscht, spätestens beim Schließen des Tabs.
-          </li>
-        </ul>
-        <p className="m-0">
-          Diese Einträge werden nicht an den Server übertragen. Ihre Speicherung ist unbedingt erforderlich, um
-          eine von Ihnen ausdrücklich gewünschte Funktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG). Eine
-          Einwilligung ist dafür nicht erforderlich.
+        <p>
+          The legal basis is Art. 6 (1) (b) GDPR insofar as your enquiry relates to a contract or pre-contractual measures, and Art. 6 (1) (f)
+          GDPR otherwise. The legitimate interest lies in answering your enquiry. I delete your enquiry as soon as it has been dealt with
+          conclusively and no statutory retention obligations prevent this.
+        </p>
+        <p>
+          WhatsApp is operated by WhatsApp Ireland Limited (Meta). Using it is voluntary. Data may also be transferred to the USA in the
+          process. If you do not want this, please use email or phone.
         </p>
       </LegalSection>
 
-      <LegalSection label="Fonts" heading="Schriftarten">
-        <p className="m-0">
-          Die verwendeten Schriftarten werden von dieser Website selbst ausgeliefert. Beim Aufruf wird keine
-          Verbindung zu Servern Dritter, etwa Google Fonts, hergestellt.
+      <LegalSection label="Links">
+        <p>
+          This website contains links to external services such as GitHub and LinkedIn. These are plain links without embedded content. No data
+          is transmitted to these providers when you visit this website. Only when you click a link is the provider’s page loaded; their
+          privacy policy applies there.
         </p>
       </LegalSection>
 
-      <LegalSection label="Contact" heading="Kontaktaufnahme">
-        <p className="m-0">
-          Wenn Sie mich per E-Mail, Telefon oder WhatsApp kontaktieren, verarbeite ich die Daten, die Sie mir
-          dabei mitteilen (zum Beispiel Name, Kontaktdaten und Inhalt der Anfrage), um Ihre Anfrage zu
-          bearbeiten. E-Mails werden über Proton Mail der Proton AG, Schweiz, verarbeitet. Für die Schweiz hat die
-          EU-Kommission ein angemessenes Datenschutzniveau festgestellt (Art. 45 DSGVO).
+      <LegalSection label="Your rights">
+        <p>
+          You have the right of access to the data processed about you (Art. 15 GDPR), to rectification (Art. 16 GDPR), to erasure (Art. 17
+          GDPR), to restriction of processing (Art. 18 GDPR) and to data portability (Art. 20 GDPR).
         </p>
-        <p className="m-0">
-          Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage mit einem Vertrag oder
-          vorvertraglichen Maßnahmen zusammenhängt, im Übrigen Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte
-          Interesse liegt in der Beantwortung Ihrer Anfrage. Ihre Anfrage lösche ich, sobald sie abschließend bearbeitet ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+        <p>
+          Right to object: Where processing is based on Art. 6 (1) (f) GDPR, you can object to it at any time on grounds relating to your
+          particular situation (Art. 21 GDPR).
         </p>
-        <p className="m-0">
-          WhatsApp wird von der WhatsApp Ireland Limited (Meta) betrieben. Die Nutzung ist freiwillig. Dabei
-          können Daten auch in die USA übermittelt werden. Wenn Sie das nicht möchten, nutzen Sie bitte E-Mail
-          oder Telefon.
+        <p>
+          To exercise your rights, a message to <TextLink href={contactEmailHref}>{contactEmail}</TextLink> is sufficient.
         </p>
       </LegalSection>
 
-      <LegalSection label="Links" heading="Links zu anderen Websites">
-        <p className="m-0">
-          Diese Website enthält Links zu externen Angeboten wie GitHub und LinkedIn. Es handelt sich um
-          einfache Links ohne eingebettete Inhalte. Beim Aufruf dieser Website werden keine Daten an diese
-          Anbieter übertragen. Erst wenn Sie einen Link anklicken, wird die Seite des jeweiligen Anbieters
-          geladen; dort gelten dessen Datenschutzbestimmungen.
+      <LegalSection label="Complaint">
+        <p>
+          You have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The authority responsible for
+          Tübingen is the State Commissioner for Data Protection and Freedom of Information Baden-Württemberg:{" "}
+          <TextLink href={SUPERVISORY_AUTHORITY} className="text-link wrap-anywhere">
+            {SUPERVISORY_AUTHORITY}
+          </TextLink>
         </p>
       </LegalSection>
-
-      <LegalSection label="Your rights" heading="Ihre Rechte">
-        <p className="m-0">
-          Sie haben das Recht auf Auskunft über die zu Ihrer Person verarbeiteten Daten (Art. 15 DSGVO), auf
-          Berichtigung (Art. 16 DSGVO), auf Löschung (Art. 17 DSGVO), auf Einschränkung der Verarbeitung
-          (Art. 18 DSGVO) und auf Datenübertragbarkeit (Art. 20 DSGVO).
-        </p>
-        <p className="m-0">
-          Widerspruchsrecht: Soweit eine Verarbeitung auf Art. 6 Abs. 1 lit. f DSGVO beruht, können Sie ihr aus
-          Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO).
-        </p>
-        <p className="m-0">
-          Zur Ausübung Ihrer Rechte genügt eine Nachricht an{" "}
-          <Link href={contactEmailHref} className={legalLinkClass}>
-            {contactEmail}
-          </Link>
-          .
-        </p>
-      </LegalSection>
-
-      <LegalSection label="Complaint" heading="Beschwerderecht">
-        <p className="m-0">
-          Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für
-          Tübingen zuständig ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit
-          Baden-Württemberg:{" "}
-          <Link
-            href="https://www.baden-wuerttemberg.datenschutz.de"
-            target="_blank"
-            rel="noreferrer"
-            className={`${legalLinkClass} wrap-anywhere`}
-          >
-            https://www.baden-wuerttemberg.datenschutz.de
-            <NewTabHint locale="de" />
-          </Link>
-        </p>
-      </LegalSection>
-
-      <SectionShell label="">
-        <p lang="de" className="m-0 text-meta text-fg-muted">
-          Stand: November 2026
-        </p>
-      </SectionShell>
     </LegalPage>
   );
 }

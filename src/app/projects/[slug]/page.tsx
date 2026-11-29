@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProjectIcon } from "@/components/shared/project-icon";
+import { BulletList, Paragraphs } from "@/components/shared/inline-text";
 import { JsonLd } from "@/components/shared/json-ld";
-import { ARTICLE_BODY_CLASS, ARTICLE_SUBHEADING_CLASS, ArticleParagraph, ArticleRow } from "@/components/shared/article";
-import { ProjectLinks } from "@/components/shared/icon-link";
-import { BackLink } from "@/components/shared/back-link";
-import { ARTICLE_MAIN_CLASS, CONTAINER_CLASS } from "@/components/shared/layout";
+import { NoteRows, ProjectRows } from "@/components/shared/rows";
+import { Section } from "@/components/shared/section";
+import { SiteHeader } from "@/components/shared/site-header";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
-import { getProjectBySlug } from "@/server/content";
-import { getFaviconUrl } from "@/server/favicons";
+import { TextLink } from "@/components/shared/text-link";
+import { getNextProjects, getNotesAbout, getParts, getProjectBySlug } from "@/server/content";
 import { getProjectMonthShort, projectMonthStart } from "@/lib/project-meta";
-import { getProjectSiteUrl } from "@/lib/project-icon";
 import { paragraphPlainText } from "@/lib/paragraph-words";
 import { articleMetadata } from "@/lib/article-metadata";
-import { cn } from "@/lib/utils";
-import type { Paragraph, Project } from "@/types/project";
+import type { Project } from "@/types/project";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
+
+type BackLink = { label: string; href: string };
 
 const MAX_DESCRIPTION_LENGTH = 155;
 
@@ -31,12 +31,18 @@ const metaDescription = (project: Project): string => {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.]+$/, "")}…`;
 };
 
-const ParagraphList = ({ paragraphs }: { paragraphs: Paragraph[] }): React.JSX.Element => (
-  <>
-    {paragraphs.map((paragraph, index) => (
-      <ArticleParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} />
-    ))}
-  </>
+const backLink = (project: Project, parent: Project | null): BackLink => {
+  if (parent) return { label: parent.title, href: `/projects/${parent.slug}` };
+  return project.section === "focus" ? { label: "Building", href: "/#building" } : { label: "Projects", href: "/#projects" };
+};
+
+const ProjectMeta = ({ project, parent }: { project: Project; parent: Project | null }): React.JSX.Element => (
+  <p className="mt-2.5 font-mono text-xs text-muted">
+    {project.status ? "Since " : null}
+    <time dateTime={project.date}>{getProjectMonthShort(project.date)}</time>
+    {project.status ? ` · ${project.status}` : null}
+    {parent ? ` · part of ${parent.title}` : null}
+  </p>
 );
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
@@ -57,6 +63,11 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
   const project = getProjectBySlug(slug);
   if (!project) notFound();
 
+  const parent = project.parent ? getProjectBySlug(project.parent) : null;
+  const back = backLink(project, parent);
+  const parts = getParts(project);
+  const notes = getNotesAbout(project.slug);
+  const next = getNextProjects(project);
 
   const projectSchema = {
     "@context": "https://schema.org",
@@ -72,38 +83,72 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
   };
 
   return (
-    <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, ARTICLE_MAIN_CLASS)}>
-      <JsonLd data={projectSchema} />
-      <BackLink href={`/#project-${project.slug}`} />
-      <ArticleRow
-        meta={
-          <>
-            {project.section === "focus" ? (
-              <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} size={16} />
-            ) : null}
-            <time dateTime={project.date}>{getProjectMonthShort(project.date)}</time>
-          </>
-        }
-      >
-        <h1 className="m-0 text-title">{project.title}</h1>
-        <p className="m-0 mt-4 text-body leading-[1.5] text-fg-muted">{project.subtitle}</p>
-        {project.links.length > 0 ? <ProjectLinks links={project.links} className="mt-2" /> : null}
-        {project.stack.length > 0 ? (
-          <ul aria-label="Stack" className={cn("m-0 flex list-none flex-wrap gap-2 p-0", project.links.length > 0 ? "mt-2" : "mt-5")}>
-            {project.stack.map((entry) => (
-              <li key={entry} className="max-w-full truncate rounded-full border border-line px-3 py-1 font-mono text-small leading-5 text-fg-muted">
-                {entry}
-              </li>
-            ))}
-          </ul>
+    <>
+      <SiteHeader />
+      <main id={MAIN_CONTENT_ID} className="enter">
+        <JsonLd data={projectSchema} />
+        <Section
+          label={
+            <Link href={back.href} className="hit text-muted">
+              {back.label}
+            </Link>
+          }
+          labelAs="p"
+          narrow
+        >
+          <h1 className="text-lg font-medium">{project.title}</h1>
+          <p className="mt-0.5 text-muted">{project.subtitle}</p>
+          <ProjectMeta project={project} parent={parent} />
+        </Section>
+        <Section label="Context" narrow>
+          <Paragraphs paragraphs={project.context} />
+        </Section>
+        <Section label="Why" narrow>
+          <Paragraphs paragraphs={project.whyBuilt} />
+        </Section>
+        {project.features.length > 0 ? (
+          <Section label="What it does" narrow>
+            <BulletList items={project.features} />
+          </Section>
         ) : null}
-        <div className={cn(ARTICLE_BODY_CLASS, "mt-10 md:mt-12")}>
-          <h2 className={ARTICLE_SUBHEADING_CLASS}>Context</h2>
-          <ParagraphList paragraphs={project.context} />
-          <h2 className={ARTICLE_SUBHEADING_CLASS}>Why I built it</h2>
-          <ParagraphList paragraphs={project.whyBuilt} />
-        </div>
-      </ArticleRow>
-    </main>
+        {parts.length > 0 ? (
+          <Section label="Parts" narrow>
+            <ProjectRows projects={parts} />
+          </Section>
+        ) : null}
+        {project.stack.length > 0 ? (
+          <Section label="Stack" narrow>
+            <ul className="flex flex-wrap gap-1.5">
+              {project.stack.map((entry) => (
+                <li key={entry} className="rounded-md border border-line bg-surface px-[9px] py-[3px] text-chip">
+                  {entry}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
+        {notes.length > 0 ? (
+          <Section label="Writing" narrow>
+            <NoteRows notes={notes} />
+          </Section>
+        ) : null}
+        {project.links.length > 0 ? (
+          <Section label="Links" narrow>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1">
+              {project.links.map((link) => (
+                <li key={link.url}>
+                  <TextLink href={link.url}>{link.label}</TextLink>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
+        {next.length > 0 ? (
+          <Section label="Next" narrow>
+            <ProjectRows projects={next} />
+          </Section>
+        ) : null}
+      </main>
+    </>
   );
 }

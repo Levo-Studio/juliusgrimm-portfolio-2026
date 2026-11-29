@@ -1,6 +1,7 @@
 ---
 title: Velve Auth
-subtitle: We wrote the operating system. The login was not going to be someone else's.
+subtitle: Authentication library for TypeScript and PostgreSQL. Available on npm.
+parent: velve
 date: 2026-09
 section: focus
 stack: [TypeScript, PostgreSQL, Node.js, Argon2id, WebAuthn, "@noble/hashes", GitHub Actions]

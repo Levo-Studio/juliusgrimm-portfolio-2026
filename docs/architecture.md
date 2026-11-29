@@ -9,9 +9,9 @@ A small Next.js app with no database. Content comes from files, every page is re
    - hands the nonce to the page through a request header,
    - counts the page view in the background (see [Analytics](#analytics)).
 2. **Page** (`src/app/…`) renders on the server. It reads content through `src/server/content`, which parses and validates the files once per process in production and on every request in development.
-3. **Response** goes out. Next.js puts the nonce on its own scripts; the only hand-written inline script is the theme script that runs before the first paint (`src/components/shared/pre-paint-script.tsx`).
+3. **Response** goes out. Next.js puts the nonce on its own scripts; there is no hand-written inline script.
 
-Pages render per request because the nonce must be new for every response. Static pages would need `'unsafe-inline'` scripts.
+Pages render per request because the nonce must be new for every response; the root layout calls `connection()` so that no page is prerendered. Static pages would need `'unsafe-inline'` scripts.
 
 ## Routes
 
@@ -19,55 +19,70 @@ Pages render per request because the nonce must be new for every response. Stati
 |---|---|
 | `/` | `src/app/page.tsx` → `src/components/sections/homepage.tsx` |
 | `/projects/[slug]` | `src/app/projects/[slug]/page.tsx` |
+| `/notes` | `src/app/notes/page.tsx`, every published note grouped by year; 404 without notes |
 | `/notes/[slug]` | `src/app/notes/[slug]/page.tsx`, only answers for published notes (drafts too in `next dev`) |
+| `/rss.xml` | `src/app/rss.xml/route.ts`, RSS 2.0 feed of the published notes (`src/lib/rss.ts`) |
 | `/impressum`, `/datenschutz`, `/barrierefreiheit` | `src/app/…/page.tsx`, shared layout in `src/components/legal/` |
 | `/api/health` | `src/app/api/health/route.ts`, used by uptime monitoring |
 | `/sitemap.xml`, `/robots.txt` | `src/app/sitemap.ts`, `src/app/robots.ts` |
 
 ## Layout
 
-One container holds the header, every page body and the footer: at most 1000 px of content with 24 px gutters (`CONTAINER_CLASS` in `src/components/shared/layout.ts`), so every page's edges line up with the header. The header renders once in the root layout: the logo, links to the homepage sections that exist (the focus link is named after the lead project) and the theme toggle. The toggle has two buttons, light and dark, drawn as line icons. Until the visitor picks one, the site follows the system colour scheme and the matching button shows as pressed; a choice is stored in `localStorage` and applied by the pre-paint script, with no way back to following the system. Below the `md` breakpoint (768 px) the section links are hidden and the logo and the toggle share one row. The footer holds the legal links, the source link and the date of the last commit on `main`.
+One column, one typeface (Inter, self-hosted through `next/font` with its optical-size axis; monospace text uses the system `ui-monospace` stack), dark only. The root layout holds a container of at most 960 px of content with 32 px gutters (20 px below 640 px) around every page and the footer. The footer holds the copyright and links to the RSS feed, the source code and the legal pages.
 
-Homepage sections, legal pages and the 404 page are built from one row: a 160 px label column, a 40 px gap and the content column, which wraps below the label below the `md` breakpoint (768 px). Case studies and notes span the full container instead.
+Every page is a stack of sections (`src/components/shared/section.tsx`): a 160 px label column in muted 14 px text and a content column with a flexible basis of 560 px, so the label moves above the content once the container is narrower than 720 px. Sections have 40 px of padding above and 48 px below. Case studies, notes, the writing index and the legal pages cap the content column at 640 px.
 
-Every font size lives as a named token in `src/app/globals.css` (`text-display`, `text-title`, `text-body`, `text-label` and so on), together with its line height and tracking, and `src/lib/utils.ts` tells the class merger about them. Sizes that are one step smaller on phones use `clamp()` and reach their desktop size at 768 px; on desktop the name is 60 px, case study and note titles 44 px, body text 19 px, entry titles 17 px. Spacing stays on the 4 px scale. Colours are tokens there too, one set for dark and one for light. Every control and every homepage entry keeps a tap area of at least 44 px.
+Every page starts with the identity block (`src/components/shared/site-header.tsx`) inside the `header` landmark: the logo (`public/jg_logo.png`, 40 px in a circle with a hairline border), the name and "Privacy advocate". On the homepage the name is the page's `h1`; everywhere else it links home.
+
+Lists of projects and notes use one row (`src/components/shared/rows.tsx`): title in 500 weight, subtitle in muted 14 px text, and on the right the date in 12 px monospace (`Nov 2026` for notes, `09 / 2026` for maintained projects), separated by hairlines. The whole row is one link and the tap target.
+
+Design tokens live in `src/app/globals.css`: colours (`bg` #070708, `fg` #EDEDED, `muted` #8F8F8F, `hairline` #1A1A1C, `line` #232325, `surface` #0F0F10, `raised` #111113, `accent` #5BE38B, `underline` #3A3A3D), four text sizes with their line heights (12/20, 14/20, 16/28, 20/28, plus 13/20 for stack chips) and the default transition (200 ms, `ease`). Small links that are not part of running text get the `.hit` class, which extends their tap area to at least 44 × 44 px without changing the layout. Focus is a 2 px accent outline.
+
+## Hover and touch
+
+Every hover style uses the custom `hover` variant from `src/app/globals.css`:
+
+- With a fine pointer (`(hover: hover) and (pointer: fine)`) it applies on `:hover`, but only while `<html>` has no `data-scrolling` attribute. `src/components/shared/scroll-hover-guard.tsx`, the only client component, sets the attribute on `scroll` and removes it on the next `pointermove` that really changes the pointer position (synthetic moves at the same position are ignored), and 150 ms after the scroll ends if the pointer moved in between. Content sliding under a resting cursor therefore never lights up a row, and the first real movement shows the hover at once. There is no hover delay.
+- On touch screens (`(hover: none)`) the same styles apply on `:active`, so a tap shows the pressed state and scrolling past a row does not. The guard adds an empty passive `touchstart` listener so that iOS Safari applies `:active`, and `-webkit-tap-highlight-color` is transparent.
+
+A row's hover is a `#111113` tint, a 2 px accent edge and a 12 px shift of its content; icon buttons get a surface background and a border; links get an accent underline.
 
 ## Homepage
 
-The intro opens the page at full width: the name as the only `h1`, the `@levo-studio` link to Levo Studio, a row of icon links (GitHub, LinkedIn, Email, WhatsApp) and the about text. The icon paths live in `src/lib/line-icons.ts`, the profile links in `src/lib/profile-links.ts`; email and phone come from `src/lib/contact.ts`, which the legal pages use too.
+`src/components/sections/homepage.tsx`, in this order:
 
-Below follow labelled rows, each with a small mono label as its `h2` and every entry title as an `h3`:
-
-1. **Focus**: the `section: focus` project with `lead: true` first, then the other focus projects (Velve, then Velve Auth).
-2. **Notes**: every published note newest first, as entries like the ones below with the date in place of the month and the summary in place of the subtitle. Rendered only when at least one published note exists; notes with `draft: true` only show in `next dev`, marked "Draft".
-3. **Projects**: one entry per `maintained` project.
-
-Focus, Notes and Projects share one entry: title with the month at the right of the same row, then the subtitle, separated by hairlines. The title link stretches over the whole entry, so the entry is the tap target and takes the `.row-link` hover from `src/app/globals.css` (tint, accent edge, an 8 px indent). The list pulls the entries' padding outwards, so titles and subtitles start on the label's left edge, months end on the container's right edge and only the hover tint reaches past them; the visible gap between intro, Focus and Projects is the same (64 px on desktop, 48 px on phones). Focus entries show their 16 px project icon in front of the title.
+1. **Intro**: two paragraphs and the icon links GitHub, Email and LinkedIn as 36 px buttons. The copy and the contact sentence live in `src/components/sections/about-text.tsx`; the profile links in `src/lib/profile-links.ts`, email and phone in `src/lib/contact.ts`.
+2. **Building**: the lead focus project as a block (title link, `description`, "Currently {status}."), then the other focus projects as rows without a date.
+3. **Writing**: the three newest published notes and a link to `/notes`. Left out when there is no published note.
+4. **Projects**: one row per `maintained` project.
+5. **Contact**: one sentence with links to email, GitHub, LinkedIn and Levo Studio.
 
 ## Motion
 
-Motion is CSS only, in `src/app/globals.css`, with no animation library and no client script. On load the children of `.enter` (the homepage's intro and sections, and the parts of a case study or note) fade in and rise 16 px one after another, 80 ms apart for at most five steps. Inside the homepage sections, entries below the first screen rise in as they scroll into view through a scroll-driven animation (`animation-timeline: view()`); browsers without it show them straight away. Timings and the easing curve are tokens on `:root`. With reduced motion nothing animates, and without the animations nothing is hidden.
+Motion is CSS only, in `src/app/globals.css`, with no animation library. On load the sections inside `main` fade in and rise 16 px one after another, 80 ms apart for at most five steps. Hover and press states ease over 200 ms. With reduced motion nothing animates, transitions are off and rows do not shift.
 
 ## Case studies and notes
 
-Both share one article layout (`src/components/shared/article.tsx`) across the full container width: "← Home" above it, then one mono meta line with the date (a focus project's icon in front of it, a note's "Draft" marker after it in `next dev`), the title as `h1`, the subtitle (case study) or tags (note), link icons and stack chips (case study) and the body with `h2` subheadings. Link icons start at the text edge and keep a 44 px tap area. Note bodies add bullet lists, inline code and fenced code blocks, which scroll sideways on their own instead of widening the page. "← Home" returns to the entry the visitor came from.
+A case study (`src/app/projects/[slug]/page.tsx`) is one labelled section per block: the header (back link to Building, Projects or the parent project; `h1`; subtitle; a monospace line such as "Since 09 / 2026 · in development" or "09 / 2026 · part of Velve"), Context, Why, What it does (only when the file has it), Parts (projects whose `parent` is this one), Stack as chips, Writing (published notes that name the project in `projects`; left out when none does), Links as underlined text links and Next (the parent first, then the projects that follow in homepage order, two at most; not on the lead project).
 
-The 404 page keeps the `.row-link` hover from `src/app/globals.css` for its destination rows.
+A note (`src/app/notes/[slug]/page.tsx`) has a back link to the writing index, the title as `h1`, a monospace line with month, "Draft" in `next dev` and the reading time (words divided by 230, rounded up, `src/lib/reading-time.ts`), the body (`src/components/shared/note-body.tsx`) and "More writing" rows for the other notes. Body spacing: 24 px between blocks, 40 px above a subheading, 8 px below it. Code blocks scroll sideways on their own instead of widening the page.
+
+The 404 page and the legal pages use the same sections. The legal pages are in English.
 
 ## Content
 
-`src/server/content/parse.ts` turns one Markdown file into a project or a note: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has exactly two sections; a note has paragraphs, optional `##` subheadings, bullet lists and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything except files starting with `_`, collects errors per file and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `index.ts` drops draft notes unless `NODE_ENV` is `development`, so every page, the header and the sitemap see the same set. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
+`src/server/content/parse.ts` turns one Markdown file into a project or a note: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has the sections Context and Why I built it and an optional What it does list; a note has paragraphs, optional `##` subheadings, bullet lists, quotes and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything except files starting with `_`, collects errors per file and checks that every `parent` and every project a note names exists, and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `index.ts` drops draft notes unless `NODE_ENV` is `development`, so every page, the RSS feed and the sitemap see the same set. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
 
 ## Security
 
 - **CSP** (`src/lib/security-headers.ts`): `default-src 'self'`, scripts only with the nonce and `'strict-dynamic'`, images, fonts and connections only from the site itself, no framing.
 - **Headers**: HSTS, `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy, camera, microphone and geolocation disabled. `X-Powered-By` is off.
-- **No runtime fetching of third-party content.** Project icons are static files, downloaded by `scripts/sync-favicons.ts`, which only accepts real images and rejects SVGs with scripts or event handlers.
+- **No runtime fetching of third-party content.** The server only talks to the self-hosted analytics instance.
 - **No secrets at runtime.** The app needs no environment variables.
 
 ## Privacy
 
-- **No cookies.** The browser only stores the theme choice (`localStorage`) and, for one navigation, the scroll position on the homepage (`sessionStorage`).
+- **No cookies and no browser storage.** The site writes nothing to `localStorage`, `sessionStorage` or cookies. The only client script sets a `data-scrolling` attribute on the page while it scrolls.
 - **Fonts** are bundled with the build, nothing is loaded from Google.
 - **Analytics**: see below.
 

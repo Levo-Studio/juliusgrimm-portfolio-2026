@@ -81,6 +81,27 @@ describe("parseProjectFile", () => {
     expect(parseProjectFile("hidden.md", projectSource(`${FRONTMATTER}\nvisible: false`)).visible).toBe(false);
   });
 
+  it("reads the optional description, status and parent", () => {
+    const project = parseProjectFile("auth.md", projectSource(`${FRONTMATTER}\ndescription: Longer text.\nstatus: in development\nparent: velve`));
+    expect(project).toMatchObject({ description: "Longer text.", status: "in development", parent: "velve" });
+    expect(problemsOf(() => parseProjectFile("velve.md", projectSource(`${FRONTMATTER}\nparent: velve`)))).toEqual([
+      "parent: a project cannot be its own parent"
+    ]);
+  });
+
+  it("reads an optional What it does section as bullet items", () => {
+    expect(parseProjectFile("reps.md", projectSource()).features).toEqual([]);
+    const body = `${BODY}\n\n## What it does\n\n- Logs sets\n- Times rests,\n  with sound cues`;
+    expect(parseProjectFile("reps.md", projectSource(FRONTMATTER, body)).features).toEqual([
+      [{ text: "Logs sets", href: null }],
+      [{ text: "Times rests, with sound cues", href: null }]
+    ]);
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, `${BODY}\n\n## What it does\n\nA paragraph.`)))).toEqual([
+      'section "## What it does" is empty',
+      '## What it does: "A paragraph." is not a bullet item'
+    ]);
+  });
+
   it("rejects a missing section", () => {
     const body = "## Context\n\nOnly context.";
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
@@ -92,7 +113,7 @@ describe("parseProjectFile", () => {
     const body = `Intro.\n\n${BODY}\n\n## Context\n\nAgain.\n\n## Roadmap\n\nLater.`;
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
       'section "## Context" appears more than once',
-      'unknown section "## Roadmap", expected only "## Context" and "## Why I built it"',
+      'unknown section "## Roadmap", expected only "## Context", "## Why I built it", "## What it does"',
       "text before the first ## heading"
     ]);
   });
@@ -164,6 +185,7 @@ Then the tests.`;
       date: "2026-11-02",
       summary: "What broke first.",
       tags: [],
+      projects: [],
       draft: false,
       body: [
         { kind: "paragraph", paragraph: [{ text: "The first paragraph, over two lines.", href: null }] },
@@ -220,6 +242,28 @@ Then the tests.`;
     const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ndraft: maybe`)));
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatch(/^draft: /);
+  });
+
+  it("reads the projects a note names", () => {
+    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [velve-auth]`)).projects).toEqual(["velve-auth"]);
+    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [Velve Auth]`)));
+    expect(problems).toEqual(["projects.0: must be project file names"]);
+  });
+
+  it("joins consecutive > lines into one quote", () => {
+    const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "Before.\n> Trust has to be\n> **earned**.\nAfter."));
+    expect(note.body).toEqual([
+      { kind: "paragraph", paragraph: [{ text: "Before.", href: null }] },
+      {
+        kind: "quote",
+        paragraph: [
+          { text: "Trust has to be ", href: null },
+          { text: "earned", href: null, format: "strong" },
+          { text: ".", href: null }
+        ]
+      },
+      { kind: "paragraph", paragraph: [{ text: "After.", href: null }] }
+    ]);
   });
 
   it("reads tags", () => {

@@ -15,11 +15,14 @@ const CLOSING_FENCE_PATTERN = /^```\s*$/;
 const MAILTO_PATTERN = /^mailto:[^\s@?/]+@[^\s@?/]+\.[^\s@?/]+$/;
 const LIST_ITEM_PATTERN = /^[-*]\s+(\S.*)$/;
 const CONTINUATION_PATTERN = /^\s+\S/;
+const QUOTE_PATTERN = /^>\s?(.*)$/;
 
-const SECTIONS = { Context: "context", "Why I built it": "whyBuilt" } as const;
+const SECTIONS = { Context: "context", "Why I built it": "whyBuilt", "What it does": "features" } as const;
 type SectionTitle = keyof typeof SECTIONS;
 type SectionKey = (typeof SECTIONS)[SectionTitle];
 const SECTION_TITLES = Object.keys(SECTIONS) as SectionTitle[];
+const REQUIRED_SECTIONS: SectionTitle[] = ["Context", "Why I built it"];
+const LIST_SECTION: SectionTitle = "What it does";
 
 export class ContentError extends Error {
   constructor(
@@ -31,7 +34,7 @@ export class ContentError extends Error {
   }
 }
 
-export const isHttpsUrl = (value: string): boolean => {
+const isHttpsUrl = (value: string): boolean => {
   try {
     const url = new URL(value);
     return url.protocol === "https:" && url.hostname.length > 0 && value.trim() === value;
@@ -53,6 +56,9 @@ const httpsUrl = z.string().refine(isHttpsUrl, "must be an https URL");
 const projectFrontmatterSchema = z.strictObject({
   title: text,
   subtitle: text,
+  description: text.optional(),
+  status: text.optional(),
+  parent: z.string().regex(SLUG_PATTERN, "must be the file name of another project").optional(),
   date: z.string().regex(MONTH_PATTERN, "must be a month in the form YYYY-MM"),
   visible: z.boolean().default(true),
   section: z.enum(["focus", "maintained"]).default("maintained"),
@@ -66,6 +72,7 @@ const noteFrontmatterSchema = z.strictObject({
   date: z.string().refine(isCalendarDay, "must be a date in the form YYYY-MM-DD"),
   summary: text,
   tags: z.array(text).default([]),
+  projects: z.array(z.string().regex(SLUG_PATTERN, "must be project file names")).default([]),
   draft: z.boolean().default(false)
 });
 
@@ -126,6 +133,18 @@ const invalidLinkProblems = (paragraphs: Paragraph[], scope: string, rule: LinkR
     .filter((segment) => segment.href !== null && !rule.allows(segment.href))
     .map((segment) => `${scope}: link "${segment.href}" must be ${rule.description}`);
 
+const parseListSection = (lines: string[]): { texts: string[]; problems: string[] } => {
+  const texts: string[] = [];
+  const problems: string[] = [];
+  for (const line of lines) {
+    const item = LIST_ITEM_PATTERN.exec(line)?.[1];
+    if (item !== undefined) texts.push(item.trim());
+    else if (texts.length > 0 && CONTINUATION_PATTERN.test(line)) texts[texts.length - 1] += ` ${line.trim()}`;
+    else if (line.trim()) problems.push(`## ${LIST_SECTION}: "${line.trim()}" is not a bullet item`);
+  }
+  return { texts, problems };
+};
+
 const isSectionTitle = (title: string): title is SectionTitle => SECTION_TITLES.includes(title as SectionTitle);
 
 type ParsedBody = { sections: Partial<Record<SectionKey, Paragraph[]>>; problems: string[] };
@@ -144,7 +163,7 @@ const parseBody = (body: string): ParsedBody => {
       continue;
     }
     if (!isSectionTitle(heading)) {
-      problems.push(`unknown section "## ${heading}", expected only "## Context" and "## Why I built it"`);
+      problems.push(`unknown section "## ${heading}", expected only ${SECTION_TITLES.map((title) => `"## ${title}"`).join(", ")}`);
       current = [];
       continue;
     }
@@ -159,12 +178,13 @@ const parseBody = (body: string): ParsedBody => {
   for (const title of SECTION_TITLES) {
     const lines = linesBySection.get(title);
     if (!lines) {
-      problems.push(`missing section "## ${title}"`);
+      if (REQUIRED_SECTIONS.includes(title)) problems.push(`missing section "## ${title}"`);
       continue;
     }
-    const paragraphs = toParagraphTexts(lines).map(parseInline);
+    const parsed = title === LIST_SECTION ? parseListSection(lines) : { texts: toParagraphTexts(lines), problems: [] };
+    const paragraphs = parsed.texts.map(parseInline);
     if (paragraphs.length === 0) problems.push(`section "## ${title}" is empty`);
-    problems.push(...invalidLinkProblems(paragraphs, `## ${title}`, HTTPS_LINKS));
+    problems.push(...parsed.problems, ...invalidLinkProblems(paragraphs, `## ${title}`, HTTPS_LINKS));
     sections[SECTIONS[title]] = paragraphs;
   }
 
@@ -201,6 +221,7 @@ export const parseProjectFile = (file: string, source: string): Project => {
   const frontmatter = readFrontmatter(file, source, projectFrontmatterSchema, problems);
   problems.push(...frontmatter.problems);
   if (frontmatter.data?.lead && frontmatter.data.section !== "focus") problems.push("lead: only a project with section: focus can lead");
+  if (frontmatter.data?.parent === slug) problems.push("parent: a project cannot be its own parent");
 
   const body = parseBody(frontmatter.body);
   problems.push(...body.problems);
@@ -209,7 +230,13 @@ export const parseProjectFile = (file: string, source: string): Project => {
     throw new ContentError(file, problems);
   }
 
-  return { slug, ...frontmatter.data, context: body.sections.context, whyBuilt: body.sections.whyBuilt };
+  return {
+    slug,
+    ...frontmatter.data,
+    context: body.sections.context,
+    whyBuilt: body.sections.whyBuilt,
+    features: body.sections.features ?? []
+  };
 };
 
 type ParsedNoteBody = { blocks: NoteBlock[]; problems: string[] };
@@ -224,6 +251,7 @@ const textOf = (blocks: NoteBlock[]): Paragraph[] =>
   blocks.flatMap((block) => {
     if (block.kind === "paragraph") return [block.paragraph];
     if (block.kind === "list") return block.items;
+    if (block.kind === "quote") return [block.paragraph];
     return [];
   });
 
@@ -234,6 +262,7 @@ const parseNoteBody = (body: string): ParsedNoteBody => {
   let listItems: string[] | null = null;
   let blankLineInList = false;
   let codeLines: string[] | null = null;
+  let quoteLines: string[] | null = null;
 
   const closeParagraphs = (): void => {
     for (const paragraph of toParagraphTexts(lines)) blocks.push({ kind: "paragraph", paragraph: parseInline(paragraph) });
@@ -244,6 +273,17 @@ const parseNoteBody = (body: string): ParsedNoteBody => {
     if (listItems) blocks.push({ kind: "list", items: listItems.map(parseInline) });
     listItems = null;
     blankLineInList = false;
+  };
+
+  const closeQuote = (): void => {
+    if (quoteLines) blocks.push({ kind: "quote", paragraph: parseInline(collapseLines(quoteLines.join("\n"))) });
+    quoteLines = null;
+  };
+
+  const closeBlocks = (): void => {
+    closeParagraphs();
+    closeList();
+    closeQuote();
   };
 
   for (const line of body.split(/\r?\n/)) {
@@ -259,13 +299,19 @@ const parseNoteBody = (body: string): ParsedNoteBody => {
 
     const heading = HEADING_PATTERN.exec(line)?.[1];
     const listItem = LIST_ITEM_PATTERN.exec(line)?.[1];
+    const quote = QUOTE_PATTERN.exec(line)?.[1];
+    if (quote !== undefined) {
+      if (!quoteLines) closeBlocks();
+      quoteLines ??= [];
+      quoteLines.push(quote);
+      continue;
+    }
+    closeQuote();
     if (OPENING_FENCE_PATTERN.test(line)) {
-      closeParagraphs();
-      closeList();
+      closeBlocks();
       codeLines = [];
     } else if (heading !== undefined) {
-      closeParagraphs();
-      closeList();
+      closeBlocks();
       blocks.push({ kind: "heading", text: heading });
     } else if (OTHER_HEADING_PATTERN.test(line)) {
       problems.push(`"${line.trim()}" is not allowed, use ## for subheadings`);
@@ -284,8 +330,7 @@ const parseNoteBody = (body: string): ParsedNoteBody => {
     }
   }
   if (codeLines) problems.push("a code block is not closed with ```");
-  closeParagraphs();
-  closeList();
+  closeBlocks();
 
   if (blocks.every((block) => block.kind === "heading")) problems.push("the note has no text");
   problems.push(...emptySubheadingProblems(blocks), ...invalidLinkProblems(textOf(blocks), "body", NOTE_LINKS));
