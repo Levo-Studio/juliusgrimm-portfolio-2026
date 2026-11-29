@@ -24,7 +24,7 @@ const whyBuiltOf = (paragraph: string) =>
   ).whyBuilt[0];
 
 describe("HighlightedParagraph", () => {
-  it("renders an inline Markdown link as one external anchor around its animated words", () => {
+  it("renders an inline Markdown link as one external anchor around its words", () => {
     const container = render(
       <HighlightedParagraph paragraph={whyBuiltOf("Read the [decision log here](https://example.com/log), all of it.")} />
     );
