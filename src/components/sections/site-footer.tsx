@@ -27,7 +27,7 @@ export const SiteFooter = async (): Promise<React.JSX.Element> => {
   return (
     <footer className="mt-auto flex flex-col gap-2.5 border-t border-line px-[22px] py-5 text-[12px] leading-[1.5] text-fg-faint md:px-14 md:py-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
       <nav aria-label="Footer">
-        <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 md:gap-x-6">
+        <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-1.5 p-0 min-[384px]:flex min-[384px]:flex-wrap md:gap-x-6">
           {FOOTER_LINKS.map((link) => (
             <li key={link.href}>
               <Link
@@ -43,11 +43,11 @@ export const SiteFooter = async (): Promise<React.JSX.Element> => {
           ))}
         </ul>
       </nav>
-      <p className="m-0 flex flex-wrap gap-x-1.5 font-mono">
+      <p className="m-0 flex flex-col gap-x-1.5 gap-y-1.5 font-mono min-[384px]:flex-row min-[384px]:flex-wrap">
         <span className="whitespace-nowrap">© {currentYear} Julius Grimm</span>
         {lastCommit ? (
           <>
-            <span aria-hidden>·</span>
+            <span aria-hidden className="hidden min-[384px]:inline">·</span>
             <Link href={lastCommit.url} target="_blank" rel="noreferrer" className={LINK_CLASS}>
               Last touched {lastTouchedFormatter.format(lastCommit.date)}
               <NewTabHint />
