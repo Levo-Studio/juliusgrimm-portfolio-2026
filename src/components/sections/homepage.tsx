@@ -198,7 +198,7 @@ const FocusBlock = ({ lead, related }: { lead: Project; related: Project[] }): R
 
   return (
     <article aria-labelledby={`project-${lead.slug}-title`}>
-      <div id={`project-${lead.slug}`} className="row-link relative flex flex-col gap-3.5 px-1 pt-8 pb-7 md:px-3 md:pt-10">
+      <div id={`project-${lead.slug}`} className="row-link relative flex flex-col gap-3.5 pt-8 pr-1 pb-7 md:pt-10 md:pr-3">
         <EntryDate dateTime={lead.date}>{getProjectMonthShort(lead.date)}</EntryDate>
         <div className="flex flex-col gap-2">
           <ProjectTitle
@@ -220,7 +220,7 @@ const FocusBlock = ({ lead, related }: { lead: Project; related: Project[] }): R
       {related.length > 0 ? (
         <div className="ml-[13px] flex flex-col border-l border-line-strong md:ml-[21px]">
           {related.map((project) => (
-            <CompactProjectEntry key={project.slug} project={project} headingAs="h4" className="py-5 pr-1 pl-5 md:pr-3 md:pl-6" />
+            <CompactProjectEntry key={project.slug} project={project} headingAs="h4" className="py-5 pr-1 [--row-pad:20px] md:pr-3 md:[--row-pad:24px]" />
           ))}
         </div>
       ) : null}
@@ -256,7 +256,7 @@ const NotesList = ({ notes }: { notes: Note[] }): React.JSX.Element => (
       <li
         key={note.slug}
         id={`note-${note.slug}`}
-        className="row-link relative flex flex-col gap-2 border-b border-line px-1 py-5 last:border-b-0 md:grid md:grid-cols-[104px_minmax(0,1fr)] md:gap-x-6 md:px-3"
+        className="row-link relative flex flex-col gap-2 border-b py-5 pr-1 last:border-b-0 md:grid md:grid-cols-[104px_minmax(0,1fr)] md:gap-x-6 md:pr-3"
       >
         <span className="md:pt-[6px]">
           <EntryDate dateTime={note.date}>{getNoteDateShort(note.date)}</EntryDate>
@@ -324,7 +324,7 @@ export const Homepage = (): React.JSX.Element => {
                     key={project.slug}
                     project={project}
                     headingAs="h3"
-                    className="border-b border-line px-1 py-6 last:border-b-0 md:px-3"
+                    className="border-b py-6 pr-1 last:border-b-0 md:pr-3"
                   />
                 ))}
               </MainSection>

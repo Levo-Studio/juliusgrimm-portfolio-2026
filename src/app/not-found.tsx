@@ -41,7 +41,7 @@ export default function NotFound(): React.JSX.Element {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="row-link flex flex-col gap-1 border-b border-line px-1 py-[13px] md:grid md:grid-cols-[140px_minmax(0,1fr)] md:items-baseline md:gap-[18px] md:px-3 md:py-3.5"
+                  className="row-link flex flex-col gap-1 border-b py-[13px] pr-1 md:grid md:grid-cols-[140px_minmax(0,1fr)] md:items-baseline md:gap-[18px] md:py-3.5 md:pr-3"
                 >
                   <span className="text-[15px] md:text-[16px]">{item.label}</span>
                   <span className="text-[13px] leading-[1.4] text-fg-muted">{item.note}</span>

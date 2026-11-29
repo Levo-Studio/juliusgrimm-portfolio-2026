@@ -151,7 +151,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
                   <Link
                     key={entry.slug}
                     href={`/projects/${entry.slug}`}
-                    className="row-link grid grid-cols-[16px_minmax(0,1fr)] items-start gap-3 border-b border-line px-1 py-[13px] md:grid-cols-[18px_200px_minmax(0,1fr)] md:items-center md:gap-[18px] md:py-[15px] md:pr-[14px] md:pl-3"
+                    className="row-link grid grid-cols-[16px_minmax(0,1fr)] items-start gap-3 border-b py-[13px] pr-1 md:grid-cols-[18px_200px_minmax(0,1fr)] md:items-center md:gap-[18px] md:py-[15px] md:pr-[14px]"
                   >
                     <span className="mt-0.5 md:mt-0">
                       <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(entry.links))} title={entry.title} />

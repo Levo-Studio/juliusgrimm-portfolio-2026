@@ -57,9 +57,11 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-* {
-  border-color: var(--line);
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
+@layer base {
+  * {
+    border-color: var(--line);
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
+  }
 }
 
 html,
@@ -88,30 +90,40 @@ body {
   color: var(--fg);
 }
 
-.row-link {
-  border-left: 1px solid transparent;
-  transition: background-color 0.18s ease, padding-left 0.18s ease, border-left-color 0.18s ease, color 0.25s ease;
-}
-
-@media (hover: hover) {
-  .row-link:hover {
-    background-color: var(--tint);
-    border-left-color: var(--accent);
-    padding-left: 20px;
+@layer components {
+  .row-link {
+    --row-pad: 4px;
+    padding-left: var(--row-pad);
+    border-left: 1px solid transparent;
+    transition: background-color 0.18s ease, padding-left 0.18s ease, border-left-color 0.18s ease, color 0.25s ease;
   }
-}
 
-.row-link:focus-visible {
-  background-color: var(--tint);
-  outline-offset: -2px;
-}
+  @media (width >= 48rem) {
+    .row-link {
+      --row-pad: 12px;
+    }
+  }
 
-.row-link:has(:focus-visible) {
-  background-color: var(--tint);
-}
+  @media (hover: hover) {
+    .row-link:hover {
+      background-color: var(--tint);
+      border-left-color: var(--accent);
+      padding-left: calc(var(--row-pad) + 12px);
+    }
+  }
 
-.row-flash {
-  animation: row-flash 4s ease-in-out;
+  .row-link:focus-visible {
+    background-color: var(--tint);
+    outline-offset: -2px;
+  }
+
+  .row-link:has(:focus-visible) {
+    background-color: var(--tint);
+  }
+
+  .row-flash {
+    animation: row-flash 4s ease-in-out;
+  }
 }
 
 @keyframes row-flash {
