@@ -25,7 +25,7 @@ export default function NotFound(): React.JSX.Element {
 
       <main id={MAIN_CONTENT_ID} className="flex flex-1 flex-col">
         <div className="grid flex-1 grid-cols-1 content-start gap-x-10 gap-y-4 px-[22px] pt-16 pb-10 md:grid-cols-[136px_minmax(0,640px)] md:px-14 md:pt-24">
-          <p className="m-0 font-mono text-[12px] font-medium uppercase leading-[1.6] tracking-[0.14em] text-accent md:pt-[14px]">
+          <p className="m-0 font-mono text-[13px] font-medium uppercase leading-[1.6] tracking-[0.14em] text-accent md:pt-[14px]">
             404
           </p>
           <div>

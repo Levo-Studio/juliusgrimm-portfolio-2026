@@ -41,7 +41,7 @@ export const LegalPage = ({ label, heading, intro, children }: LegalPageProps): 
 
     <main id={MAIN_CONTENT_ID}>
       <div className="grid grid-cols-1 gap-x-10 gap-y-4 px-[22px] pt-10 pb-8 md:grid-cols-[136px_minmax(0,640px)] md:px-14 md:pt-16 md:pb-12">
-        <p className="m-0 font-mono text-[12px] font-medium uppercase leading-[1.6] tracking-[0.14em] text-fg-muted md:pt-[14px]">
+        <p className="m-0 font-mono text-[13px] font-medium uppercase leading-[1.6] tracking-[0.14em] text-fg-muted md:pt-[14px]">
           {label}
         </p>
         <div>

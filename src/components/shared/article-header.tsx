@@ -11,7 +11,7 @@ export const ArticleHeader = ({ label, meta, title, subtitle }: ArticleHeaderPro
   <div
     className={`grid grid-cols-1 gap-x-10 gap-y-4 px-[22px] pt-10 pb-8 md:px-14 md:pt-16 md:pb-12 ${ARTICLE_COLUMNS_CLASS}`}
   >
-    <p className="m-0 flex h-[18px] items-center font-mono text-[12px] font-medium uppercase leading-none tracking-[0.14em] text-fg-muted">
+    <p className="m-0 flex h-[18px] items-center font-mono text-[13px] font-medium uppercase leading-none tracking-[0.14em] text-fg-muted">
       {label}
     </p>
     <div>

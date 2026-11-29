@@ -25,7 +25,7 @@ export const SiteFooter = async (): Promise<React.JSX.Element> => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto flex flex-col gap-2.5 border-t border-line px-[22px] py-5 text-[12px] leading-[1.5] text-fg-faint md:px-14 md:py-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+    <footer className="mt-auto flex flex-col gap-2.5 border-t border-line px-[22px] py-5 text-[13px] leading-[1.5] text-fg-faint md:px-14 md:py-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
       <nav aria-label="Footer">
         <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-1.5 p-0 min-[384px]:flex min-[384px]:flex-wrap md:gap-x-6">
           {FOOTER_LINKS.map((link) => (

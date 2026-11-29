@@ -35,7 +35,7 @@ export const SiteHeader = ({ back }: SiteHeaderProps): React.JSX.Element => {
       <Link
         href={back.href}
         onClick={navigateBackWithoutNativeHashScroll}
-        className="text-[13px] text-fg-muted transition-colors hover:text-fg"
+        className="text-[14px] text-fg-muted transition-colors hover:text-fg"
       >
         {back.label}
       </Link>

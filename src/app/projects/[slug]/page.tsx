@@ -84,7 +84,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
           meta={
             <>
               <ProjectIcon faviconUrl={favicon} title={project.title} />
-              <span className="font-mono text-[12px] leading-none tracking-[0.06em] text-fg-faint">
+              <span className="font-mono text-[13px] leading-none tracking-[0.06em] text-fg-faint">
                 {getProjectMonthShort(project.date)}
               </span>
             </>
@@ -112,13 +112,13 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
 
           {project.stack.length > 0 ? (
             <SectionShell label="Stack">
-              <p className="m-0 text-[14px] leading-[1.6] text-fg-muted md:pt-px">{project.stack.join(" · ")}</p>
+              <p className="m-0 text-[15px] leading-[1.6] text-fg-muted md:pt-px">{project.stack.join(" · ")}</p>
             </SectionShell>
           ) : null}
 
           {project.links.length > 0 ? (
             <SectionShell label="Links">
-              <div className="flex flex-col gap-2.5 text-[15px] md:flex-row md:flex-wrap md:gap-x-[22px]">
+              <div className="flex flex-col gap-2.5 text-[16px] md:flex-row md:flex-wrap md:gap-x-[22px]">
                 {project.links.map((link, position) => (
                   <Link
                     key={link.url}
@@ -149,7 +149,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
                     </span>
                     <span className="flex min-w-0 flex-col gap-1 md:contents">
                       <span className="text-[15px] leading-[1.3] md:text-[16px]">{entry.title}</span>
-                      <span className="text-[13px] leading-[1.4] text-fg-muted">
+                      <span className="text-[14px] leading-[1.4] text-fg-muted">
                         {entry.subtitle}
                       </span>
                     </span>

@@ -17,10 +17,10 @@
 :root[data-theme="light"] {
   --bg: #fafafa;
   --fg: #0e0e10;
-  --fg-muted: #6b6b68;
-  --fg-faint: #6e6e6b;
+  --fg-muted: #545451;
+  --fg-faint: #5c5c59;
   --fg-body: #1c1c1e;
-  --accent: #0e7c4d;
+  --accent: #0a6640;
   --accent-fg: #fafafa;
   --line: rgba(0, 0, 0, 0.09);
   --line-strong: rgba(0, 0, 0, 0.12);
@@ -31,10 +31,10 @@
   :root:not([data-theme="dark"]):not([data-theme="light"]) {
     --bg: #fafafa;
     --fg: #0e0e10;
-    --fg-muted: #6b6b68;
-    --fg-faint: #6e6e6b;
+    --fg-muted: #545451;
+    --fg-faint: #5c5c59;
     --fg-body: #1c1c1e;
-    --accent: #0e7c4d;
+    --accent: #0a6640;
     --accent-fg: #fafafa;
     --line: rgba(0, 0, 0, 0.09);
     --line-strong: rgba(0, 0, 0, 0.12);

@@ -75,7 +75,7 @@ export default async function NotePage({ params }: Props): Promise<React.JSX.Ele
         <ArticleHeader
           label="Note"
           meta={
-            <time dateTime={note.date} className="font-mono text-[12px] leading-none tracking-[0.06em] text-fg-faint">
+            <time dateTime={note.date} className="font-mono text-[13px] leading-none tracking-[0.06em] text-fg-faint">
               {getNoteDateShort(note.date)}
             </time>
           }
