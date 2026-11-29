@@ -12,7 +12,7 @@ export const SectionShell = ({ label, children, labelAs = "h2" }: SectionShellPr
 
   return (
     <section className={cn(ROW_CLASS, "gap-y-3")}>
-      <Label className={cn(LABEL_CLASS, ROW_LABEL_CLASS, "pt-3")}>{label}</Label>
+      <Label className={cn(LABEL_CLASS, ROW_LABEL_CLASS, "md:pt-[19px]")}>{label}</Label>
       <div className={cn(ROW_CONTENT_CLASS, "text-sub leading-[1.7] text-fg-body text-pretty")}>{children}</div>
     </section>
   );

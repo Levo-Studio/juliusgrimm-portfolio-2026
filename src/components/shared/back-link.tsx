@@ -22,7 +22,7 @@ export const BackLink = ({ href }: { href: string }): React.JSX.Element => {
   };
 
   return (
-    <Link href={href} onClick={navigateBackWithoutNativeHashScroll} className="self-start py-2.5 text-nav text-fg-muted">
+    <Link href={href} onClick={navigateBackWithoutNativeHashScroll} className="inline-flex min-h-11 items-center self-start text-nav text-fg-muted">
       ← Home
     </Link>
   );

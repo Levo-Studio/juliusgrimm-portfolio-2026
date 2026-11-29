@@ -32,7 +32,7 @@ export const AboutText = ({ children }: AboutTextProps): React.JSX.Element => {
   const words = splitHandPickedHighlights(children);
 
   return (
-    <p className="m-0 mt-3 max-w-[760px] text-lead text-fg-body text-pretty">
+    <p className="m-0 max-w-[720px] text-lead text-fg-body text-pretty">
       {words.map(({ display, highlighted }, index) => (
         <Fragment key={`${display}-${index}`}>
           {index > 0 ? " " : null}

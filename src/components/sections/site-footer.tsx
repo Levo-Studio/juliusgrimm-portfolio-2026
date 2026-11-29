@@ -27,7 +27,7 @@ export const SiteFooter = async (): Promise<React.JSX.Element> => {
 
   return (
     <footer className="mt-auto border-t border-line">
-      <div className={`${CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6 text-meta text-fg-faint`}>
+      <div className={`${CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6 text-small text-fg-faint`}>
         <nav aria-label="Footer">
           <ul className="m-0 flex list-none flex-wrap gap-x-6.5 gap-y-1 p-0">
             {FOOTER_LINKS.map((link) => (
