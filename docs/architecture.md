@@ -26,11 +26,11 @@ Pages render per request because the nonce must be new for every response. Stati
 
 ## Layout
 
-One container holds the header, every page body and the footer: at most 1000 px of content with 24 px gutters (`CONTAINER_CLASS` in `src/components/shared/layout.ts`), so every page's edges line up with the header. The header renders once in the root layout: the logo, links to the homepage sections that exist (the focus link is named after the lead project) and the theme toggle. Below the `md` breakpoint (768 px) the section links are hidden and the logo and the toggle share one row. The footer holds the legal links, the source link and the date of the last commit on `main`.
+One container holds the header, every page body and the footer: at most 1000 px of content with 24 px gutters (`CONTAINER_CLASS` in `src/components/shared/layout.ts`), so every page's edges line up with the header. The header renders once in the root layout: the logo, links to the homepage sections that exist (the focus link is named after the lead project) and the theme toggle. The toggle has two buttons, light and dark. Until the visitor picks one, the site follows the system colour scheme and the matching button shows as pressed; a choice is stored in `localStorage` and applied by the pre-paint script, with no way back to following the system. Below the `md` breakpoint (768 px) the section links are hidden and the logo and the toggle share one row. The footer holds the legal links, the source link and the date of the last commit on `main`.
 
-Page bodies are built from one row: a 160 px label or meta column, a 40 px gap and the content column, which wraps below the label when there is no room for both (phones and narrow tablets). Homepage sections, case studies, notes, legal pages and the 404 page all use it.
+Homepage sections, legal pages and the 404 page are built from one row: a 160 px label column, a 40 px gap and the content column, which wraps below the label when there is no room for both (phones and narrow tablets). Case studies and notes span the full container instead.
 
-Every font size lives as a named token in `src/app/globals.css` (`text-display`, `text-title`, `text-body`, `text-label` and so on), together with its line height and tracking, and `src/lib/utils.ts` tells the class merger about them. Colours are tokens there too, one set for dark and one for light. Controls and entry titles keep a tap area of at least 44 px.
+Every font size lives as a named token in `src/app/globals.css` (`text-display`, `text-title`, `text-body`, `text-label` and so on), together with its line height and tracking, and `src/lib/utils.ts` tells the class merger about them. Sizes that are one step smaller on phones use `clamp()` and reach their desktop size at 768 px; on desktop the name is 60 px, case study and note titles 44 px, body text 19 px, entry titles 17 px. Spacing stays on the 4 px scale. Colours are tokens there too, one set for dark and one for light. Every control and every homepage entry keeps a tap area of at least 44 px.
 
 ## Homepage
 
@@ -38,13 +38,15 @@ The intro opens the page at full width: the name as the only `h1`, the `@levo-st
 
 Below follow labelled rows, each with a small mono label as its `h2` and every entry title as an `h3`:
 
-1. **Focus**: the `section: focus` project with `lead: true` first and large, the other focus projects indented under it (Velve Auth under Velve). Each shows its project icon, month, subtitle and its links as line icons. Only these entries show icons.
-2. **Notes**: every published note newest first with date, read time, title, summary and a read link. Rendered only when at least one published note exists; notes with `draft: true` only show in `next dev`, marked "Draft".
-3. **Projects**: one ruled entry per `maintained` project: title linking to the case study, month and subtitle.
+1. **Focus**: the `section: focus` project with `lead: true` first, then the other focus projects (Velve, then Velve Auth).
+2. **Notes**: every published note newest first with date, title, summary and a read link. Rendered only when at least one published note exists; notes with `draft: true` only show in `next dev`, marked "Draft".
+3. **Projects**: one entry per `maintained` project.
+
+Focus and Projects share one entry: title, month (right of the title on desktop, above it on phones) and subtitle, separated by hairlines. The title link stretches over the whole entry, so the entry is the tap target and takes the `.row-link` hover from `src/app/globals.css` (tint, accent edge, a small indent). Focus entries show their 16 px project icon in a slot in front of the title; the slot stays empty for other projects so all titles line up.
 
 ## Case studies and notes
 
-Both share one article row (`src/components/shared/article.tsx`): "← Home" at the container's left edge above it, the date (and a note's read time) in the 160 px column, then the title as `h1`, the subtitle (case study) or tags (note), link icons and stack chips (case study) and the body with `h2` subheadings in the content column. Note bodies add bullet lists, inline code and fenced code blocks, which scroll sideways on their own instead of widening the page. The read time counts words at 230 per minute (`src/lib/read-time.ts`). "← Home" returns to the entry the visitor came from.
+Both share one article layout (`src/components/shared/article.tsx`) across the full container width: "← Home" above it, then one mono meta line with the date (a focus project's icon in front of it, a note's "Draft" marker after it in `next dev`), the title as `h1`, the subtitle (case study) or tags (note), link icons and stack chips (case study) and the body with `h2` subheadings. Link icons start at the text edge and keep a 44 px tap area. Note bodies add bullet lists, inline code and fenced code blocks, which scroll sideways on their own instead of widening the page. "← Home" returns to the entry the visitor came from.
 
 The 404 page keeps the `.row-link` hover from `src/app/globals.css` for its destination rows.
 
