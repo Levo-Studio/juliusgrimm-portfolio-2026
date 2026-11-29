@@ -69,31 +69,31 @@ export default function DatenschutzPage(): React.JSX.Element {
 
       <LegalSection label="Analytics" heading="Reichweitenmessung mit Umami">
         <p className="m-0">
-          Diese Website verwendet Umami, eine Software zur Reichweitenmessung. Das Skript wird von
-          analytics.levo-studio.com geladen und sendet Angaben zum Seitenaufruf an diesen Server. Dabei wird
-          technisch bedingt auch Ihre IP-Adresse an diesen Server übertragen.
+          Um zu erfahren, welche Seiten wie oft aufgerufen werden, nutze ich Umami. Umami betreibe ich selbst auf
+          Servern der Scaleway SAS in der EU, mit der ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO besteht.
+          Die Daten werden nicht an Dritte weitergegeben.
         </p>
         <p className="m-0">
-          Umami betreibe ich selbst auf Servern der Scaleway SAS in der EU, mit der ein Vertrag zur
-          Auftragsverarbeitung nach Art. 28 DSGVO besteht. Die Daten werden nicht an Dritte weitergegeben.
+          Die Messung findet ausschließlich auf dem Server statt. In Ihrem Browser wird dafür kein Skript geladen, es
+          werden keine Cookies gesetzt und keine Informationen auf Ihrem Gerät gespeichert oder ausgelesen.
         </p>
         <p className="m-0">
-          Umami setzt keine Cookies und erstellt keine seitenübergreifenden Nutzerprofile. Ihre IP-Adresse wird
-          nicht gespeichert. Erfasst werden die aufgerufene Seite, die zuvor besuchte Seite, Browser, Betriebssystem,
-          Gerätetyp, Bildschirmgröße, Spracheinstellung sowie das aus der IP-Adresse abgeleitete Land, die Region und
-          die Stadt. Um Seitenaufrufe zu Besuchen zusammenzufassen, bildet Umami aus IP-Adresse und Browserangaben
-          einen Hashwert mit einem regelmäßig wechselnden Schlüssel. Die Daten sind damit pseudonymisiert; ich führe
-          sie nicht mit anderen Daten zusammen und werte sie nur zusammengefasst aus.
+          Bei jedem Seitenaufruf übermittelt der Server dieser Website an Umami die aufgerufene Seite, die zuvor
+          besuchte Seite, Ihre Spracheinstellung und die Browserkennung (User-Agent), aus der Browser, Betriebssystem
+          und Gerätetyp abgeleitet werden. Ihre IP-Adresse wird vorher gekürzt, bei IPv4 um das letzte Byte und bei IPv6
+          auf die ersten 48 Bit. Die vollständige IP-Adresse erhält Umami nicht.
         </p>
         <p className="m-0">
-          Sendet Ihr Browser das Signal „Do Not Track“, findet keine Reichweitenmessung statt. Die Statistikdaten
-          werden gespeichert, solange sie für die Auswertung der Nutzung erforderlich sind.
+          Aus der gekürzten IP-Adresse leitet Umami den ungefähren Standort ab (Land, Region, Stadt) und bildet zusammen
+          mit der Browserkennung und einem monatlich wechselnden Schlüssel einen Hashwert, um Seitenaufrufe zu Besuchen
+          zusammenzufassen. Die Daten sind damit pseudonymisiert. Ich führe sie nicht mit anderen Daten zusammen und
+          werte sie nur zusammengefasst aus. Die Statistikdaten werden gespeichert, solange sie für die Auswertung
+          erforderlich sind.
         </p>
         <p className="m-0">
-          Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt darin, die Nutzung der
-          Website zu verstehen und sie zu verbessern. Sie können dieser Verarbeitung widersprechen. Ist JavaScript
-          deaktiviert oder wird das Skript durch einen Inhaltsblocker blockiert, findet keine Reichweitenmessung
-          statt.
+          Sendet Ihr Browser das Signal „Do Not Track“ oder „Global Privacy Control“, findet keine Messung statt.
+          Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt darin, die Nutzung der Website
+          zu verstehen und sie zu verbessern. Sie können dieser Verarbeitung widersprechen.
         </p>
       </LegalSection>
 
