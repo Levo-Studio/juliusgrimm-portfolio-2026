@@ -128,7 +128,7 @@ export const Homepage = (): React.JSX.Element => {
   const { lead, related, notes, maintained } = getHomepageSections();
 
   return (
-    <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, "flex flex-col gap-28 pt-18 pb-30")}>
+    <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, "flex flex-col gap-14 pt-10 pb-16 md:gap-28 md:pt-18 md:pb-30")}>
       <ScrollToHash />
       <Intro />
       {lead ? (
