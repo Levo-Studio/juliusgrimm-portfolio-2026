@@ -2,13 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 
-type Theme = "auto" | "light" | "dark";
+type Theme = "light" | "dark";
 
 const THEME_STORAGE_KEY = "theme";
-const THEME_BEFORE_HYDRATION: Theme = "auto";
+const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";
 
 const OPTIONS: { value: Theme; glyph: string; label: string }[] = [
-  { value: "auto", glyph: "A", label: "Match system theme" },
   { value: "light", glyph: "☀", label: "Light theme" },
   { value: "dark", glyph: "☾", label: "Dark theme" }
 ];
@@ -26,33 +25,35 @@ const withLocalStorageIfAvailable = <T,>(access: (storage: Storage) => T, fallba
 const themeListeners = new Set<() => void>();
 let themeChosenThisPageView: Theme | undefined;
 
-const subscribeToThemeChoice = (listener: () => void): (() => void) => {
+const subscribeToTheme = (listener: () => void): (() => void) => {
+  const systemDark = window.matchMedia(SYSTEM_DARK_QUERY);
   themeListeners.add(listener);
-  return () => themeListeners.delete(listener);
+  systemDark.addEventListener("change", listener);
+  return () => {
+    themeListeners.delete(listener);
+    systemDark.removeEventListener("change", listener);
+  };
 };
 
-const readStoredTheme = (): Theme =>
+const readStoredTheme = (): Theme | null =>
   withLocalStorageIfAvailable((storage) => {
     const stored = storage.getItem(THEME_STORAGE_KEY);
-    return isTheme(stored) ? stored : THEME_BEFORE_HYDRATION;
-  }, THEME_BEFORE_HYDRATION);
+    return isTheme(stored) ? stored : null;
+  }, null);
 
-const currentTheme = (): Theme => themeChosenThisPageView ?? readStoredTheme();
+const systemTheme = (): Theme => (window.matchMedia(SYSTEM_DARK_QUERY).matches ? "dark" : "light");
 
-const applyToDocument = (theme: Theme): void => {
-  if (theme === "auto") document.documentElement.removeAttribute("data-theme");
-  else document.documentElement.setAttribute("data-theme", theme);
-};
+const currentTheme = (): Theme => themeChosenThisPageView ?? readStoredTheme() ?? systemTheme();
 
 const chooseTheme = (theme: Theme): void => {
   themeChosenThisPageView = theme;
-  applyToDocument(theme);
+  document.documentElement.setAttribute("data-theme", theme);
   withLocalStorageIfAvailable((storage) => storage.setItem(THEME_STORAGE_KEY, theme), undefined);
   themeListeners.forEach((listener) => listener());
 };
 
 export const ThemeToggle = (): React.JSX.Element => {
-  const theme = useSyncExternalStore(subscribeToThemeChoice, currentTheme, () => THEME_BEFORE_HYDRATION);
+  const theme = useSyncExternalStore(subscribeToTheme, currentTheme, () => null);
 
   return (
     <div className="flex rounded-full border border-line p-[3px]" role="group" aria-label="Theme">
