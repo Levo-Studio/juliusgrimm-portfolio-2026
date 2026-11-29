@@ -112,16 +112,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
 
           {project.stack.length > 0 ? (
             <SectionShell label="Stack">
-              <div className="flex flex-wrap gap-[7px] md:gap-2">
-                {project.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-[5px] border border-line-strong px-[11px] py-2 text-[13px] leading-none md:py-[7px]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
+              <p className="m-0 text-[14px] leading-[1.6] text-fg-muted md:pt-px">{project.stack.join(" · ")}</p>
             </SectionShell>
           ) : null}
 
