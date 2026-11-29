@@ -1,6 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ANALYTICS_ORIGIN } from "../lib/analytics";
 
 const WCAG_21_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const DECORATIVE_ASCII_ART = 'pre[aria-hidden="true"]';
@@ -14,9 +13,6 @@ const VIEWPORTS = [
 type Finding = { rule: string; impact: string | null | undefined; help: string; targets: string[] };
 
 const open = async (page: Page, path: string): Promise<void> => {
-  await page.route(`${ANALYTICS_ORIGIN}/**`, (route) =>
-    route.fulfill({ status: 200, contentType: "text/javascript", body: "" })
-  );
   await page.goto(path);
   await page.waitForLoadState("networkidle");
 };

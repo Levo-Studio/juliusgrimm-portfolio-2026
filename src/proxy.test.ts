@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { config, proxy } from "@/proxy";
-import { ANALYTICS_ORIGIN, ANALYTICS_SCRIPT_SRC } from "@/lib/analytics";
 
 const request = (path: string, headers: Record<string, string> = {}): NextRequest =>
   new NextRequest(`http://localhost:3000${path}`, { headers });
@@ -41,10 +40,9 @@ describe("proxy security headers", () => {
     expect(forwarded(response, "x-nonce")).toBe(nonce);
   });
 
-  it("allows connections only to the analytics host the layout loads", () => {
-    expect(ANALYTICS_ORIGIN).toBe(new URL(ANALYTICS_SCRIPT_SRC).origin);
+  it("allows browser connections only to the site itself", () => {
     const csp = proxy(request("/")).headers.get("Content-Security-Policy");
-    expect(csp).toContain(`connect-src 'self' ${ANALYTICS_ORIGIN};`);
+    expect(csp).toContain("connect-src 'self';");
   });
 
   it("uses a different nonce for every request", () => {

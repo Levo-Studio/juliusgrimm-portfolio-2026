@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { headers } from "next/headers";
 import "./globals.css";
 import { geistSans, geistMono } from "@/lib/fonts";
 import { PrePaintScript } from "@/components/shared/pre-paint-script";
 import { SkipLink } from "@/components/shared/skip-link";
-import { ANALYTICS_SCRIPT_SRC, ANALYTICS_WEBSITE_ID } from "@/lib/analytics";
 import { CSP_NONCE_REQUEST_HEADER } from "@/lib/security-headers";
 
 export const metadata: Metadata = {
@@ -79,13 +77,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         <SkipLink />
         {children}
-        <Script
-          src={ANALYTICS_SCRIPT_SRC}
-          data-website-id={ANALYTICS_WEBSITE_ID}
-          data-do-not-track="true"
-          strategy="afterInteractive"
-          nonce={cspNonce}
-        />
       </body>
     </html>
   );

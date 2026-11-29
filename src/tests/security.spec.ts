@@ -1,21 +1,14 @@
 import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
-import { ANALYTICS_ORIGIN } from "../lib/analytics";
 
 type Violation = { directive: string; blocked: string; sample: string };
 
 declare global {
   interface Window {
     __cspViolations: Violation[];
-    __analyticsStubLoaded?: boolean;
-    __analyticsStubSent?: boolean;
   }
 }
 
 const NOT_FOUND_PATHS = ["/this-page-does-not-exist", "/admin"];
-
-const ANALYTICS_STUB = `window.__analyticsStubLoaded = true;
-fetch(new URL("/api/send", document.currentScript.src), { method: "POST", body: "{}" })
-  .then(function () { window.__analyticsStubSent = true; });`;
 
 type Watch = { consoleErrors: string[]; pageErrors: string[] };
 
@@ -27,11 +20,6 @@ const watch = async (page: Page): Promise<Watch> => {
       window.__cspViolations.push({ directive: event.violatedDirective, blocked: event.blockedURI, sample: event.sample });
     });
   });
-  await page.route(`${ANALYTICS_ORIGIN}/**`, (route) =>
-    route.request().method() === "GET"
-      ? route.fulfill({ status: 200, contentType: "text/javascript", body: ANALYTICS_STUB })
-      : route.fulfill({ status: 200, contentType: "application/json", body: "{}" })
-  );
   page.on("console", (message: ConsoleMessage) => {
     if (message.type() !== "error") return;
     const source = message.location().url;
@@ -48,8 +36,6 @@ const hydrated = (page: Page): Promise<boolean> =>
 const expectCleanPage = async (page: Page, seen: Watch): Promise<void> => {
   await expect.poll(() => hydrated(page), { message: "React hydrated the page" }).toBe(true);
   await expect(page.locator("html")).toHaveClass(/\breveal-ready\b/);
-  await expect.poll(() => page.evaluate(() => window.__analyticsStubLoaded === true), { message: "analytics script ran" }).toBe(true);
-  await expect.poll(() => page.evaluate(() => window.__analyticsStubSent === true), { message: "analytics beacon was allowed" }).toBe(true);
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
   expect(seen.consoleErrors).toEqual([]);

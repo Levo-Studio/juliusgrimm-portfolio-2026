@@ -1,8 +1,4 @@
-import { ANALYTICS_ORIGIN } from "@/lib/analytics";
-
 export type SecurityMode = { isDev: boolean; isProd: boolean };
-
-const CONNECT_ORIGINS = [ANALYTICS_ORIGIN];
 
 export const CSP_NONCE_REQUEST_HEADER = "x-nonce";
 
@@ -15,7 +11,7 @@ export const buildContentSecurityPolicy = (nonce: string, { isDev, isProd }: Sec
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self' ${CONNECT_ORIGINS.join(" ")}`,
+    "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",

@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { isTrackablePageView, sendPageView } from "@/lib/analytics";
 import {
   buildContentSecurityPolicy,
   createNonce,
@@ -6,7 +7,7 @@ import {
   staticSecurityHeaders
 } from "@/lib/security-headers";
 
-export const proxy = (request: NextRequest): NextResponse => {
+export const proxy = (request: NextRequest, event?: NextFetchEvent): NextResponse => {
   const mode = { isDev: process.env.NODE_ENV === "development", isProd: process.env.NODE_ENV === "production" };
   const nonce = createNonce();
   const csp = buildContentSecurityPolicy(nonce, mode);
@@ -18,6 +19,8 @@ export const proxy = (request: NextRequest): NextResponse => {
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
   for (const [name, value] of Object.entries(staticSecurityHeaders(mode))) response.headers.set(name, value);
+
+  if (isTrackablePageView(request)) event?.waitUntil(sendPageView(request));
 
   return response;
 };
