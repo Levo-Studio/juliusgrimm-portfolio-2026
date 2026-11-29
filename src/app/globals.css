@@ -122,6 +122,7 @@ body {
   min-height: 100vh;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
 }
 
 :focus-visible {
