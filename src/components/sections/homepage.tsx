@@ -82,151 +82,118 @@ const Intro = (): React.JSX.Element => (
   </div>
 );
 
-const EntryTitleLink = ({ href, children }: { href: string; children: React.ReactNode }): React.JSX.Element => (
-  <SaveScrollLink href={href} className="after:absolute after:inset-0 after:content-['']">
-    {children}
-  </SaveScrollLink>
+const META_LINK_CLASS =
+  "whitespace-nowrap text-fg-muted decoration-1 underline-offset-[3px] transition-colors hover:text-accent hover:underline focus-visible:text-accent focus-visible:underline";
+const TITLE_LINK_CLASS = "text-fg transition-colors hover:text-accent";
+
+const MetaLine = ({ date, dateTime, links }: { date: string; dateTime: string; links: Project["links"] }): React.JSX.Element => (
+  <p className="m-0 mt-1.5 font-mono text-[13px] leading-[1.5] text-fg-muted">
+    <time dateTime={dateTime}>{date}</time>
+    {links.map((link) => (
+      <Fragment key={link.url}>
+        {" · "}
+        <Link href={link.url} target="_blank" rel="noreferrer" className={META_LINK_CLASS}>
+          {link.label}
+          <NewTabHint />
+        </Link>
+      </Fragment>
+    ))}
+  </p>
 );
 
-const ProjectTitle = ({
+const EntryTitle = ({
+  id,
+  href,
+  icon,
+  className = "text-[16px]",
+  children
+}: {
+  id: string;
+  href: string;
+  icon?: React.ReactNode;
+  className?: string;
+  children: string;
+}): React.JSX.Element => (
+  <h3 id={id} className={`relative m-0 flex gap-2 font-normal leading-[1.4] md:block ${className}`}>
+    {icon ? <span className="flex h-[1lh] shrink-0 items-center md:absolute md:top-0 md:-left-[26px]">{icon}</span> : null}
+    <SaveScrollLink href={href} className={TITLE_LINK_CLASS}>
+      {children}
+    </SaveScrollLink>
+  </h3>
+);
+
+const ProjectEntry = ({
   project,
-  as: Heading,
-  className
+  withIcon = false,
+  className = "",
+  titleClassName
 }: {
   project: Project;
-  as: "h2" | "h3";
-  className: string;
+  withIcon?: boolean;
+  className?: string;
+  titleClassName?: string;
 }): React.JSX.Element => (
-  <Heading id={`project-${project.slug}-title`} className={`m-0 flex items-start gap-2.5 font-normal ${className}`}>
-    <span className="mt-[0.2em] shrink-0">
-      <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} />
-    </span>
-    <EntryTitleLink href={`/projects/${project.slug}`}>{project.title}</EntryTitleLink>
-  </Heading>
-);
-
-const EntryDate = ({ children, dateTime }: { children: string; dateTime: string }): React.JSX.Element => (
-  <time dateTime={dateTime} className="font-mono text-[13px] leading-none whitespace-nowrap text-fg-faint">
-    {children}
-  </time>
-);
-
-const ProjectLinks = ({ links, className = "" }: { links: Project["links"]; className?: string }): React.JSX.Element | null =>
-  links.length > 0 ? (
-    <ul className={`relative m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[14px] ${className}`}>
-      {links.map((link) => (
-        <li key={link.url}>
-          <Link href={link.url} target="_blank" rel="noreferrer" className={INLINE_LINK_CLASS}>
-            {link.label}
-            <NewTabHint />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  ) : null;
-
-const RelatedLine = ({ project }: { project: Project }): React.JSX.Element => (
-  <article
-    id={`project-${project.slug}`}
-    aria-labelledby={`project-${project.slug}-title`}
-    className="row-link relative flex flex-col gap-1.5 py-3 pr-1 md:pr-3"
-  >
-    <div className="flex items-start gap-2.5">
-      <span className="mt-[0.2em] shrink-0">
-        <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} />
-      </span>
-      <div className="text-[14px] leading-[1.6] text-fg-muted">
-        <h3 id={`project-${project.slug}-title`} className="m-0 mr-2 inline text-[16px] font-normal text-fg">
-          <EntryTitleLink href={`/projects/${project.slug}`}>{project.title}</EntryTitleLink>
-        </h3>
-        <span>{project.subtitle}</span>
-      </div>
-    </div>
-    <ProjectLinks links={project.links} className="pl-7" />
+  <article id={`project-${project.slug}`} aria-labelledby={`project-${project.slug}-title`} className={className}>
+    <EntryTitle
+      id={`project-${project.slug}-title`}
+      href={`/projects/${project.slug}`}
+      className={titleClassName}
+      icon={withIcon ? <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} /> : undefined}
+    >
+      {project.title}
+    </EntryTitle>
+    <p className="m-0 mt-1 text-[15px] leading-[1.55] text-fg-muted">{project.subtitle}</p>
+    <MetaLine date={getProjectMonthShort(project.date)} dateTime={project.date} links={project.links} />
   </article>
 );
 
-const NotesList = ({ label, notes }: { label: string; notes: Note[] }): React.JSX.Element => (
-  <section id="notes" aria-labelledby="notes-heading" className="flex scroll-mt-6 flex-col pt-4">
-    <h3 id="notes-heading" className={`${LABEL_CLASS} pb-1 pl-1 md:pl-3`}>
+const Section = ({ id, label, children }: { id: string; label: string; children: React.ReactNode }): React.JSX.Element => (
+  <section id={id} aria-labelledby={`${id}-heading`} className="flex scroll-mt-6 flex-col gap-4">
+    <h2 id={`${id}-heading`} className={LABEL_CLASS}>
       {label}
-    </h3>
-    <ol className="m-0 list-none p-0">
-      {notes.map((note) => (
-        <li
-          key={note.slug}
-          id={`note-${note.slug}`}
-          className="row-link relative flex flex-col gap-1.5 py-3 pr-1 md:grid md:grid-cols-[112px_minmax(0,1fr)] md:items-baseline md:gap-x-4 md:pr-3"
-        >
-          <EntryDate dateTime={note.date}>{getNoteDateShort(note.date)}</EntryDate>
-          <div className="flex flex-col gap-0.5">
-            <h4 className="m-0 text-[16px] font-normal leading-[1.4]">
-              <EntryTitleLink href={`/notes/${note.slug}`}>{note.title}</EntryTitleLink>
-            </h4>
-            <p className="m-0 text-[14px] leading-[1.5] text-fg-muted">{note.summary}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  </section>
-);
-
-const FocusBlock = ({ lead, related, notes }: { lead: Project; related: Project[]; notes: Note[] }): React.JSX.Element => (
-  <article aria-labelledby={`project-${lead.slug}-title`}>
-    <div id={`project-${lead.slug}`} className="row-link relative flex flex-col gap-3 pt-6 pr-1 pb-6 md:pr-3">
-      <EntryDate dateTime={lead.date}>{getProjectMonthShort(lead.date)}</EntryDate>
-      <div className="flex flex-col gap-1.5">
-        <ProjectTitle
-          project={lead}
-          as="h2"
-          className="text-[26px] font-light leading-[1.2] tracking-[-0.02em] md:text-[30px] md:leading-[1.16]"
-        />
-        <p className="m-0 text-[16px] leading-[1.5] text-fg-muted">{lead.subtitle}</p>
-      </div>
-      <ProjectLinks links={lead.links} />
-    </div>
-    {related.length > 0 || notes.length > 0 ? (
-      <div className="ml-[13px] flex flex-col border-l border-line-strong md:ml-[21px]">
-        {related.map((project) => (
-          <RelatedLine key={project.slug} project={project} />
-        ))}
-        {notes.length > 0 ? <NotesList label={`Building ${lead.title}`} notes={notes} /> : null}
-      </div>
-    ) : null}
-  </article>
-);
-
-const ProjectRow = ({ project }: { project: Project }): React.JSX.Element => (
-  <article
-    id={`project-${project.slug}`}
-    aria-labelledby={`project-${project.slug}-title`}
-    className="row-link relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b py-4 pr-1 last:border-b-0 md:pr-3"
-  >
-    <ProjectTitle project={project} as="h3" className="text-[16px] leading-[1.4]" />
-    <EntryDate dateTime={project.date}>{getProjectMonthShort(project.date)}</EntryDate>
-    <p className="col-span-2 m-0 pl-7 text-[14px] leading-[1.5] text-fg-muted">{project.subtitle}</p>
-    <ProjectLinks links={project.links} className="col-span-2 pt-1 pl-7" />
-  </article>
-);
-
-const ProjectList = ({ projects }: { projects: Project[] }): React.JSX.Element => (
-  <section id="projects" aria-labelledby="projects-heading" className="flex scroll-mt-6 flex-col">
-    <h2 id="projects-heading" className={`${LABEL_CLASS} pb-2 pl-1 md:pl-3`}>
-      Projects
     </h2>
-    {projects.map((project) => (
-      <ProjectRow key={project.slug} project={project} />
-    ))}
+    <div className="flex flex-col gap-7">{children}</div>
   </section>
+);
+
+const FocusSection = ({ lead, related }: { lead: Project; related: Project[] }): React.JSX.Element => (
+  <Section id="focus" label="Focus">
+    <ProjectEntry project={lead} withIcon titleClassName="text-[18px]" />
+    {related.map((project) => (
+      <ProjectEntry key={project.slug} project={project} withIcon className="ml-[26px]" />
+    ))}
+  </Section>
+);
+
+const NotesSection = ({ notes }: { notes: Note[] }): React.JSX.Element => (
+  <Section id="notes" label="Notes">
+    {notes.map((note) => (
+      <article key={note.slug} id={`note-${note.slug}`} aria-labelledby={`note-${note.slug}-title`}>
+        <EntryTitle id={`note-${note.slug}-title`} href={`/notes/${note.slug}`}>
+          {note.title}
+        </EntryTitle>
+        <p className="m-0 mt-1 text-[15px] leading-[1.55] text-fg-muted">{note.summary}</p>
+        <MetaLine date={getNoteDateShort(note.date)} dateTime={note.date} links={[]} />
+      </article>
+    ))}
+  </Section>
+);
+
+const ProjectsSection = ({ projects }: { projects: Project[] }): React.JSX.Element => (
+  <Section id="projects" label="Projects">
+    {projects.map((project) => (
+      <ProjectEntry key={project.slug} project={project} />
+    ))}
+  </Section>
 );
 
 const EarlierLine = ({ items }: { items: EarlierItem[] }): React.JSX.Element => (
-  <p id="earlier" className="m-0 pl-1 text-[14px] leading-[1.5] text-fg-muted md:pl-3">
+  <p id="earlier" className="m-0 text-[15px] leading-[1.55] text-fg-muted">
     Earlier:{" "}
     {items.map((item, index) => (
       <Fragment key={item.url}>
         {index > 0 ? " · " : null}
-        <Link href={item.url} target="_blank" rel="noreferrer" className={INLINE_LINK_CLASS}>
+        <Link href={item.url} target="_blank" rel="noreferrer" className={TITLE_LINK_CLASS}>
           {item.name}
           <span className="sr-only"> on GitHub</span>
           <NewTabHint />
@@ -251,9 +218,10 @@ export const Homepage = (): React.JSX.Element => {
       <div className="lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <Intro />
         <main id={MAIN_CONTENT_ID} className="px-[22px] pb-12 md:px-14 md:pb-16 lg:pt-[68px] lg:pl-0">
-          <div className="flex max-w-[720px] flex-col gap-10 md:gap-12">
-            {lead ? <FocusBlock lead={lead} related={related} notes={notes} /> : null}
-            {maintained.length > 0 ? <ProjectList projects={maintained} /> : null}
+          <div className="flex max-w-[32rem] flex-col gap-14 md:gap-16">
+            {lead ? <FocusSection lead={lead} related={related} /> : null}
+            {notes.length > 0 ? <NotesSection notes={notes} /> : null}
+            {maintained.length > 0 ? <ProjectsSection projects={maintained} /> : null}
             {earlier.length > 0 ? <EarlierLine items={earlier} /> : null}
           </div>
         </main>

@@ -51,18 +51,21 @@ describe("Homepage", () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
-    expect(mainHeadings(document)).toEqual(["H2 Velve", "H3 Velve Auth", "H2 Projects", "H3 Score"]);
+    expect(mainHeadings(document)).toEqual(["H2 Focus", "H3 Velve", "H3 Velve Auth", "H2 Projects", "H3 Score"]);
     expect(document.querySelector("#notes")).toBeNull();
     expect(document.querySelector('a[href^="/notes/"]')).toBeNull();
   });
 
-  it("nests the other focus projects inside the lead entry and links every title to its case study", async () => {
+  it("lists the lead first in the focus section with the other focus projects after it and links every title to its case study", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
-    const lead = document.querySelector("#project-velve")?.closest("article");
-    expect(lead?.querySelector("#project-velve-auth h3 a")?.getAttribute("href")).toBe("/projects/velve-auth");
+    const focus = Array.from(document.querySelectorAll("#focus article"), (entry) => entry.id);
+    expect(focus).toEqual(["project-velve", "project-velve-auth"]);
+    expect(document.querySelector("#project-velve h3 a")?.getAttribute("href")).toBe("/projects/velve");
+    expect(document.querySelector("#project-velve-auth h3 a")?.getAttribute("href")).toBe("/projects/velve-auth");
     expect(document.querySelector("#project-score h3 a")?.getAttribute("href")).toBe("/projects/score");
+    expect(document.querySelector("#project-score p:last-child time")?.textContent).toBe("08 / 2026");
   });
 
   it("shows earlier projects as one line of GitHub links", async () => {
@@ -91,7 +94,7 @@ describe("Homepage", () => {
     expect(document.querySelector("h1")?.textContent).toBe("Julius Grimm");
   });
 
-  it("lists notes newest first as the build log under the lead", async () => {
+  it("lists notes newest first in their own section between focus and projects", async () => {
     writeContentFixture(root, {
       ...BASE_CONTENT,
       "notes/older.md": fixtureNote("Older", "2026-10-01"),
@@ -99,9 +102,9 @@ describe("Homepage", () => {
     });
     const document = await renderHomepage();
 
-    expect(mainHeadings(document).slice(2, 6)).toEqual(["H3 Building Velve", "H4 Newer", "H4 Older", "H2 Projects"]);
-    expect(document.querySelector("#notes")?.closest("article")?.getAttribute("aria-labelledby")).toBe("project-velve-title");
-    const firstNote = document.querySelector("#notes li");
+    expect(mainHeadings(document).slice(3, 7)).toEqual(["H2 Notes", "H3 Newer", "H3 Older", "H2 Projects"]);
+    expect(document.querySelector("#notes")?.closest("article")).toBeNull();
+    const firstNote = document.querySelector("#notes article");
     expect(firstNote?.querySelector("a")?.getAttribute("href")).toBe("/notes/newer");
     expect(firstNote?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
     expect(firstNote?.querySelector("time")?.textContent).toBe("02 / 11 / 2026");
