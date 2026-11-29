@@ -3,22 +3,17 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readContent } from "@/server/content/collect";
-
-const STACK = "groups:\n  - caption: Daily.\n    color: green\n    tags: [Zed]\n";
-const EARLIER = "items:\n  - name: Loop\n    description: Timer.\n    url: https://github.com/example/loop\n";
-
-const project = (title: string, date: string, extra = ""): string =>
-  `---\ntitle: ${title}\nsubtitle: Sub.\ndate: ${date}\nstack: []\nlinks: []\n${extra}---\n\n## Context\n\nC.\n\n## Why I built it\n\nW.\n`;
-
-const note = (title: string, date: string): string => `---\ntitle: ${title}\ndate: ${date}\nsummary: Sum.\n---\n\nText.\n`;
+import {
+  FIXTURE_EARLIER as EARLIER,
+  FIXTURE_STACK as STACK,
+  fixtureNote as note,
+  fixtureProject as project,
+  writeContentFixture
+} from "@/server/content/test-fixture";
 
 let root = "";
 
-const writeContent = (files: Record<string, string>): void => {
-  mkdirSync(path.join(root, "content", "projects"), { recursive: true });
-  if (Object.keys(files).some((name) => name.startsWith("notes/"))) mkdirSync(path.join(root, "content", "notes"));
-  for (const [name, source] of Object.entries(files)) writeFileSync(path.join(root, "content", name), source);
-};
+const writeContent = (files: Record<string, string>): void => writeContentFixture(root, files);
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "content-test-"));
