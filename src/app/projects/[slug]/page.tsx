@@ -82,8 +82,8 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
           ) : null}
           <span>{project.title}</span>
         </h1>
-        <p className="m-0 mt-[18px] text-lead leading-[1.5] text-fg-muted">{project.subtitle}</p>
-        {project.links.length > 0 ? <ProjectLinks links={project.links} className="mt-[18px]" /> : null}
+        <p className="m-0 mt-6 text-lead leading-[1.5] text-fg-muted">{project.subtitle}</p>
+        {project.links.length > 0 ? <ProjectLinks links={project.links} className="mt-5 mb-3" /> : null}
         {project.stack.length > 0 ? (
           <ul aria-label="Stack" className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
             {project.stack.map((entry) => (

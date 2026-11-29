@@ -88,7 +88,7 @@ const FocusEntry = ({ project, lead }: { project: Project; lead: boolean }): Rea
       <ProjectDate project={project} />
     </div>
     <p className="m-0 text-sub text-fg-muted">{project.subtitle}</p>
-    <ProjectLinks links={project.links} />
+    <ProjectLinks links={project.links} className="mt-1 mb-4" />
   </article>
 );
 
