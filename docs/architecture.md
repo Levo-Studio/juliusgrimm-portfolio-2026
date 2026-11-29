@@ -21,14 +21,13 @@ Pages render per request because the nonce must be new for every response; the r
 | `/projects/[slug]` | `src/app/projects/[slug]/page.tsx` |
 | `/notes` | `src/app/notes/page.tsx`, every published note grouped by year; 404 without notes |
 | `/notes/[slug]` | `src/app/notes/[slug]/page.tsx`, only answers for published notes (drafts too in `next dev`) |
-| `/rss.xml` | `src/app/rss.xml/route.ts`, RSS 2.0 feed of the published notes (`src/lib/rss.ts`) |
 | `/impressum`, `/datenschutz`, `/barrierefreiheit` | `src/app/…/page.tsx`, shared layout in `src/components/legal/` |
 | `/api/health` | `src/app/api/health/route.ts`, used by uptime monitoring |
 | `/sitemap.xml`, `/robots.txt` | `src/app/sitemap.ts`, `src/app/robots.ts` |
 
 ## Layout
 
-One column, one typeface (Inter, self-hosted through `next/font` with its optical-size axis; monospace text uses the system `ui-monospace` stack), dark only. The root layout holds a container of at most 960 px of content with 32 px gutters (20 px below 640 px) around every page and the footer. The footer holds the copyright and links to the RSS feed, the source code and the legal pages.
+One column, one typeface (Inter, self-hosted through `next/font` with its optical-size axis; monospace text uses the system `ui-monospace` stack), dark only. The root layout holds a container of at most 960 px of content with 32 px gutters (20 px below 640 px) around every page and the footer. The footer holds the copyright and links to the source code and the legal pages.
 
 Every page is a stack of sections (`src/components/shared/section.tsx`): a 160 px label column in muted 14 px text and a content column with a flexible basis of 560 px, so the label moves above the content once the container is narrower than 720 px. Sections have 40 px of padding above and 48 px below. Case studies, notes, the writing index and the legal pages cap the content column at 640 px.
 
@@ -71,7 +70,7 @@ The 404 page and the legal pages use the same sections. The legal pages are in E
 
 ## Content
 
-`src/server/content/parse.ts` turns one Markdown file into a project or a note: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has the sections Context and Why I built it and an optional What it does list; a note has paragraphs, optional `##` subheadings, bullet lists, quotes and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything except files starting with `_`, collects errors per file and checks that every `parent` and every project a note names exists, and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `index.ts` drops draft notes unless `NODE_ENV` is `development`, so every page, the RSS feed and the sitemap see the same set. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
+`src/server/content/parse.ts` turns one Markdown file into a project or a note: strict schemas (Zod), paragraphs with inline links, strong text and inline code. A project has the sections Context and Why I built it and an optional What it does list; a note has paragraphs, optional `##` subheadings, bullet lists, quotes and fenced code blocks, parsed by the same small hand-written parser, without a Markdown library. `collect.ts` reads everything except files starting with `_`, collects errors per file and checks that every `parent` and every project a note names exists, and sorts projects and notes newest first; a missing `content/notes/` folder means no notes. `index.ts` drops draft notes unless `NODE_ENV` is `development`, so every page and the sitemap see the same set. `scripts/check-content.ts` runs the same code before every build. Format: [content.md](content.md).
 
 ## Security
 

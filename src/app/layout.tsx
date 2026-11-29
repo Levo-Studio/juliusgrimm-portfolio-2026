@@ -72,7 +72,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" className={inter.variable}>
       <head>
-        <link rel="alternate" type="application/rss+xml" title="Julius Grimm" href="/rss.xml" />
       </head>
       <body>
         <SkipLink />

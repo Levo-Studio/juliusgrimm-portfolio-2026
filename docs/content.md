@@ -63,7 +63,7 @@ Every row links to the case study. Links, stack and body only appear on the case
 
 ## Notes
 
-A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. The three newest notes appear on the homepage in the "Writing" section between Building and Projects, with a link to `/notes`, which lists every note grouped by year; dates show as `Nov 2026`. Every published note is also in the RSS feed at `/rss.xml`. Without a published note, the homepage shows no Writing section and neither `/notes` nor any `/notes/…` page exists; the feed is empty.
+A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. The three newest notes appear on the homepage in the "Writing" section between Building and Projects, with a link to `/notes`, which lists every note grouped by year; dates show as `Nov 2026`. Without a published note, the homepage shows no Writing section and neither `/notes` nor any `/notes/…` page exists.
 
 ````md
 ---
@@ -94,7 +94,7 @@ const fencedCode = "is shown as it is, without highlighting";
 | `title` | yes | |
 | `date` | yes | `YYYY-MM-DD`. The homepage lists notes newest first. |
 | `summary` | yes | One line. |
-| `tags` | no | Used as RSS categories and structured-data keywords; not shown on the page. |
+| `tags` | no | Used as structured-data keywords; not shown on the page. |
 | `projects` | no | File names of the projects the note is about, like `[velve-auth]`. Default `[]`. The note then appears in the Writing section of each of those case studies; a case study no note names has no Writing section. The check fails on an unknown file name. |
 | `draft` | no | `true` keeps the note off the live site. Default `false`. |
 

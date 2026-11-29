@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 describe("writing index", () => {
-  it("groups the notes by year, newest first, under one h1 with the RSS feed", async () => {
+  it("groups the notes by year, newest first, under one h1", async () => {
     writeContentFixture(root, {
       "notes/old.md": fixtureNote("Old", "2025-12-30"),
       "notes/new.md": fixtureNote("New", "2026-11-02"),
@@ -29,7 +29,6 @@ describe("writing index", () => {
     const document = await renderToDocument(<NotesPage />);
 
     expect(Array.from(document.querySelectorAll("h1"), (node) => node.textContent)).toEqual(["Writing"]);
-    expect(document.querySelector('main a[href="/rss.xml"]')?.textContent).toBe("RSS feed");
     const years = Array.from(document.querySelectorAll("main h2"), (heading) => [
       heading.textContent,
       Array.from(heading.parentElement?.querySelectorAll("li a") ?? [], (link) => link.getAttribute("href"))

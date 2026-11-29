@@ -1,7 +1,6 @@
 import { TextLink } from "@/components/shared/text-link";
 
 const FOOTER_LINKS = [
-  { label: "RSS", href: "/rss.xml" },
   { label: "Source", href: "https://github.com/Levo-Studio/juliusgrimm-portfolio-2026" },
   { label: "Legal notice", href: "/impressum" },
   { label: "Privacy", href: "/datenschutz" },

@@ -46,18 +46,3 @@ test("the 404 page links only to homepage sections that exist", async ({ page })
   await page.goto("/");
   for (const hash of hashes) await expect(page.locator(hash ?? ""), hash).toHaveCount(1);
 });
-
-test("the RSS feed lists every published note and every page points to it", async ({ page }) => {
-  const sitemap = await (await page.request.get("/sitemap.xml")).text();
-  const notePaths = [...sitemap.matchAll(/juliusgrimm\.dev(\/notes\/[^<]+)<\/loc>/g)].map((match) => match[1]);
-  const response = await page.request.get("/rss.xml");
-  expect(response.status()).toBe(200);
-  expect(response.headers()["content-type"]).toContain("application/rss+xml");
-  const links = [...(await response.text()).matchAll(/<link>https:\/\/juliusgrimm\.dev(\/notes\/[^<]+)<\/link>/g)].map((match) => match[1]);
-  expect(links).toEqual(notePaths);
-
-  for (const path of ["/", "/impressum"]) {
-    await page.goto(path);
-    await expect(page.locator('head link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute("href", "/rss.xml");
-  }
-});

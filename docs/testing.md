@@ -6,7 +6,7 @@
 pnpm test
 ```
 
-Vitest with jsdom. Tests sit next to the code they cover (`*.test.ts`, `*.test.tsx`): content parsing and cross-references, analytics, CSP and headers, dates, reading time, the RSS feed, and the homepage, case study, writing index and note page rendered from a temporary content fixture, with `NODE_ENV` stubbed where drafts matter (`src/server/content/test-fixture.ts`).
+Vitest with jsdom. Tests sit next to the code they cover (`*.test.ts`, `*.test.tsx`): content parsing and cross-references, analytics, CSP and headers, dates, reading time, and the homepage, case study, writing index and note page rendered from a temporary content fixture, with `NODE_ENV` stubbed where drafts matter (`src/server/content/test-fixture.ts`).
 
 ## End-to-end and accessibility tests
 
@@ -20,7 +20,7 @@ Playwright runs against `http://localhost:3000` (`playwright.config.ts`). The sp
 
 | Spec | Covers |
 |---|---|
-| `homepage.spec.ts` | homepage sections, Writing only when published notes exist, working note links and `/notes`, drafts and `_` files never published, the RSS feed and its `<link rel="alternate">`, 404 links that find their targets |
+| `homepage.spec.ts` | homepage sections, Writing only when published notes exist, working note links and `/notes`, drafts and `_` files never published, 404 links that find their targets |
 | `security.spec.ts` | CSP nonce on every page including case studies and notes, no CSP violations, security headers, local images only, sitemap, removed routes |
 | `legal.spec.ts` | legal pages in English, their footer links, the VAT number, no stale storage facts in the privacy policy |
 | `hover.spec.ts` | scrolling under a resting pointer leaves rows unhovered; moving the pointer hovers at once |
