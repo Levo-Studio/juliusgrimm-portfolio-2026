@@ -16,17 +16,19 @@ const navLinks = (): NavLink[] => {
 };
 
 export const SiteHeader = (): React.JSX.Element => (
-  <header className={`${CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-4 py-8`}>
+  <header className={`${CONTAINER_CLASS} flex items-center justify-between gap-4 py-5 md:py-8`}>
     <Link href="/" aria-label="Julius Grimm — home" className="grid size-11 place-items-center">
       <Image src="/jg_logo.png" alt="" width={36} height={36} className="size-9" preload />
     </Link>
-    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-7 gap-y-2 text-nav">
-      {navLinks().map((link) => (
-        <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center text-fg-muted">
-          {link.label}
-        </Link>
-      ))}
+    <div className="flex items-center gap-7">
+      <nav aria-label="Main" className="hidden flex-wrap items-center gap-x-7 gap-y-2 text-nav md:flex">
+        {navLinks().map((link) => (
+          <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center text-fg-muted">
+            {link.label}
+          </Link>
+        ))}
+      </nav>
       <ThemeToggle />
-    </nav>
+    </div>
   </header>
 );

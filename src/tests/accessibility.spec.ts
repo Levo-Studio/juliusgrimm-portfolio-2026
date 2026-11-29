@@ -86,6 +86,14 @@ test.describe("narrow screens", () => {
     }
   });
 
+  test("the header keeps the logo and the theme toggle on one row and hides the section links", async ({ page }) => {
+    await open(page, "/");
+    const logo = await page.locator('header a[href="/"]').boundingBox();
+    const toggle = await page.getByRole("group", { name: "Theme" }).boundingBox();
+    expect(Math.abs((logo?.y ?? 0) + (logo?.height ?? 0) / 2 - ((toggle?.y ?? 0) + (toggle?.height ?? 0) / 2))).toBeLessThanOrEqual(1);
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+  });
+
   test("entry titles on the homepage are at least 44 px tall to tap", async ({ page }) => {
     await open(page, "/");
     const heights = await page.locator("main h3 a").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
