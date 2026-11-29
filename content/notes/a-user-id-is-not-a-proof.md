@@ -1,13 +1,13 @@
 ---
 title: A user ID is not a proof
 date: 2026-11-29
-summary: Velve Auth can only act for a user once it has proof the request is theirs, and the compiler enforces it.
+summary: Why Velve Auth won't let my own code touch a user's data until it knows the request is really theirs.
 ---
 
-The most common bug in auth code isn't broken crypto. It's one missing line: the check that the user changing something is the user it belongs to. You resolve the session, take a user ID from the request and forget to compare the two, once. Nothing crashes. It just works for the wrong person.
+Most auth bugs aren't fancy. Nobody breaks the crypto. Someone just forgets one check: is the person changing this actually the person it belongs to?
 
-In Velve Auth, every repository method on a user-bound table takes an Actor. An actor looks like a string, but TypeScript won't accept a plain user ID where one is expected. There are exactly five ways to get one, and each starts from a proof: a resolved session, a redeemed one-time token, a consumed OAuth flow, a consumed recovery code, or an explicit maintenance call from the application itself.
+You load the session, grab the user ID from the request and never compare the two. Everything works. Just for the wrong person. I've seen that bug in plenty of security advisories, and I'm pretty sure I'd write it myself on a bad day.
 
-So the check can't be forgotten anymore. Without the proof, the code doesn't compile. You can still pass the wrong actor, but you can't skip the question of who is acting.
+So in Velve Auth I made it impossible to forget. Every function that touches a user's data wants an Actor, not a user ID. And you can't just turn an ID from a request into an Actor. You only get one from something that proves who's asking: a valid session, a used one-time link, a finished OAuth login, a used recovery code, or the app saying out loud "this is maintenance, I know what I'm doing".
 
-It costs a handful of extra types and a bit of ceremony in every route. I'll take that trade every time.
+If that proof isn't there, the code doesn't compile. It means a few extra types and a bit more typing in every route. Fine by me. I'd rather argue with the compiler than read an advisory with my name on it.
