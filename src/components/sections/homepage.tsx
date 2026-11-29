@@ -86,7 +86,7 @@ export const Homepage = (): React.JSX.Element => {
         <div className="flex flex-col gap-12 px-[22px] pb-10 md:gap-21 md:px-14 md:pb-19">
           <SectionShell id="about" label="About" reveal={false}>
             <AboutText>
-              {"I'm Julius. I build software that *keeps your data where it belongs,* mostly in TypeScript, sometimes in Swift or Rust, all *hosted in Europe.* Most of these projects started as fixes for my own problems and then got *slightly out of hand.*"}
+              {"I'm Julius, a *privacy advocate* who builds software. I care about who can see your data, where it lives and who gets to decide, and I'd rather *build the alternative* than complain about it. I love finding tools that respect their users, and I'm *always down to talk* about them, whether you're switching your email or rethinking a whole stack."}
             </AboutText>
           </SectionShell>
 

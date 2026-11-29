@@ -1,0 +1,36 @@
+# Testing
+
+## Unit tests
+
+```bash
+pnpm test
+```
+
+Vitest with jsdom. Tests sit next to the code they cover (`*.test.ts`, `*.test.tsx`): content parsing, analytics, CSP and headers, favicon lookup, highlighting, formatting.
+
+## End-to-end and accessibility tests
+
+```bash
+pnpm build
+pnpm start
+pnpm test:e2e
+```
+
+Playwright runs against `http://localhost:3000` (`playwright.config.ts`). The specs in `src/tests/`:
+
+| Spec | Covers |
+|---|---|
+| `homepage.spec.ts` | content, navigation, case studies, icons, sitemap, removed routes |
+| `security.spec.ts` | CSP nonce on every page, no CSP violations, security headers |
+| `legal.spec.ts` | legal pages and their footer links |
+| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every page in light and dark mode, desktop and mobile; landmarks, one `h1`, skip link |
+
+Install the browser once with `pnpm exec playwright install chromium`.
+
+## Accessibility rules
+
+Every change keeps the site at WCAG 2.1 AA: one `h1` per page, no skipped heading levels, visible keyboard focus, text contrast of at least 4.5:1, usable at 320 px width and 200 % zoom, motion off with reduced motion. The axe spec fails the build otherwise. The public statement is at `/barrierefreiheit`.
+
+## In CI
+
+All of the above runs on every pull request that changes code. See [deployment.md](deployment.md).

@@ -32,7 +32,7 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 |---|---|---|
 | `title` | yes | |
 | `subtitle` | yes | One line. |
-| `date` | yes | `YYYY-MM`. The homepage lists projects oldest first. |
+| `date` | yes | `YYYY-MM`. The homepage lists projects newest first. |
 | `stack` | yes | Shown as tags on the case study. |
 | `links` | yes | `https` only. The first link is highlighted. The first link that is not GitHub, GitLab or Bitbucket provides the icon. |
 | `visible` | no | `false` hides the case study from the site. |
