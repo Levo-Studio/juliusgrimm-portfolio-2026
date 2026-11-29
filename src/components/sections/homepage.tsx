@@ -16,7 +16,7 @@ import { getProjectSiteUrl } from "@/lib/project-icon";
 import { PROFILE_LINKS, type ProfileLink } from "@/lib/profile-links";
 import type { EarlierItem, Note, Project } from "@/types/project";
 
-const LABEL_CLASS = "m-0 font-mono text-[12px] font-medium uppercase leading-[1.5] tracking-[0.14em] text-fg-muted";
+const LABEL_CLASS = "m-0 font-mono text-[13px] font-medium uppercase leading-[1.5] tracking-[0.14em] text-fg-muted";
 const INLINE_LINK_CLASS =
   "text-accent underline decoration-accent/40 decoration-1 underline-offset-[3px] transition-colors hover:decoration-accent";
 
@@ -56,25 +56,27 @@ const Intro = (): React.JSX.Element => (
         </Link>
         <ThemeToggle />
       </div>
+      <div className="flex flex-col items-center text-center">
       <h1 className="m-0 mt-12 text-[32px] font-light leading-[1.15] tracking-[-0.022em] md:mt-16 lg:mt-14 lg:text-[30px]">
         Julius Grimm
       </h1>
-      <p className="m-0 mt-2.5 font-mono text-[13px] leading-none">
+      <p className="m-0 mt-2.5 font-mono text-[14px] leading-none">
         <Link href="https://levo-studio.com" target="_blank" rel="noreferrer" className={INLINE_LINK_CLASS}>
           @levo-studio
           <NewTabHint />
         </Link>
       </p>
-      <ul className="m-0 mt-5 -ml-2 flex list-none flex-wrap gap-0.5 p-0">
+      <ul className="m-0 mt-5 flex list-none flex-wrap justify-center gap-0.5 p-0">
         {PROFILE_LINKS.map((link) => (
           <li key={link.label}>
             <ProfileIconLink link={link} />
           </li>
         ))}
       </ul>
+      </div>
     </header>
 
-    <aside aria-label="About Julius" className="mt-6 max-w-[600px]">
+    <aside aria-label="About Julius" className="mx-auto mt-6 max-w-[600px] text-center">
       <AboutText>
         {"I'm Julius, a *privacy advocate* who builds software. I care about who can see your data, where it lives and who gets to decide, and I'd rather *build the alternative* than complain about it. I love finding tools that respect their users, and I'm *always down to talk* about them, whether you're switching your email or rethinking a whole stack."}
       </AboutText>
@@ -106,14 +108,14 @@ const ProjectTitle = ({
 );
 
 const EntryDate = ({ children, dateTime }: { children: string; dateTime: string }): React.JSX.Element => (
-  <time dateTime={dateTime} className="font-mono text-[12px] leading-none whitespace-nowrap text-fg-faint">
+  <time dateTime={dateTime} className="font-mono text-[13px] leading-none whitespace-nowrap text-fg-faint">
     {children}
   </time>
 );
 
 const ProjectLinks = ({ links, className = "" }: { links: Project["links"]; className?: string }): React.JSX.Element | null =>
   links.length > 0 ? (
-    <ul className={`relative m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[13px] ${className}`}>
+    <ul className={`relative m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[14px] ${className}`}>
       {links.map((link) => (
         <li key={link.url}>
           <Link href={link.url} target="_blank" rel="noreferrer" className={INLINE_LINK_CLASS}>
