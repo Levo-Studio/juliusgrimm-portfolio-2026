@@ -12,6 +12,7 @@ const OTHER_HEADING_PATTERN = /^ {0,3}#{1,6}(?:\s|$)/;
 const INLINE_PATTERN = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
 const OPENING_FENCE_PATTERN = /^```[\w+-]*\s*$/;
 const CLOSING_FENCE_PATTERN = /^```\s*$/;
+const MAILTO_PATTERN = /^mailto:[^\s@?/]+@[^\s@?/]+\.[^\s@?/]+$/;
 const LIST_ITEM_PATTERN = /^[-*]\s+(\S.*)$/;
 const CONTINUATION_PATTERN = /^\s+\S/;
 
@@ -110,11 +111,19 @@ const parseInline = (paragraph: string): Paragraph => {
   return segments;
 };
 
-const invalidLinkProblems = (paragraphs: Paragraph[], scope: string): string[] =>
+type LinkRule = { allows: (href: string) => boolean; description: string };
+
+const HTTPS_LINKS: LinkRule = { allows: isHttpsUrl, description: "an https URL" };
+const NOTE_LINKS: LinkRule = {
+  allows: (href) => isHttpsUrl(href) || MAILTO_PATTERN.test(href),
+  description: "an https URL or a mailto: address"
+};
+
+const invalidLinkProblems = (paragraphs: Paragraph[], scope: string, rule: LinkRule): string[] =>
   paragraphs
     .flat()
-    .filter((segment) => segment.href !== null && !isHttpsUrl(segment.href))
-    .map((segment) => `${scope}: link "${segment.href}" must be an https URL`);
+    .filter((segment) => segment.href !== null && !rule.allows(segment.href))
+    .map((segment) => `${scope}: link "${segment.href}" must be ${rule.description}`);
 
 const isSectionTitle = (title: string): title is SectionTitle => SECTION_TITLES.includes(title as SectionTitle);
 
@@ -154,7 +163,7 @@ const parseBody = (body: string): ParsedBody => {
     }
     const paragraphs = toParagraphTexts(lines).map(parseInline);
     if (paragraphs.length === 0) problems.push(`section "## ${title}" is empty`);
-    problems.push(...invalidLinkProblems(paragraphs, `## ${title}`));
+    problems.push(...invalidLinkProblems(paragraphs, `## ${title}`, HTTPS_LINKS));
     sections[SECTIONS[title]] = paragraphs;
   }
 
@@ -278,7 +287,7 @@ const parseNoteBody = (body: string): ParsedNoteBody => {
   closeList();
 
   if (blocks.every((block) => block.kind === "heading")) problems.push("the note has no text");
-  problems.push(...emptySubheadingProblems(blocks), ...invalidLinkProblems(textOf(blocks), "body"));
+  problems.push(...emptySubheadingProblems(blocks), ...invalidLinkProblems(textOf(blocks), "body", NOTE_LINKS));
 
   return { blocks, problems };
 };

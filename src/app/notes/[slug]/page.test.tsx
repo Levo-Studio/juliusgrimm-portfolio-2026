@@ -21,7 +21,7 @@ The first paragraph links to [Velve](https://velve.dev).
 
 ## What broke
 
-The scheduler, twice.
+The scheduler, twice. Questions go to [me@example.com](mailto:me@example.com).
 
 - **First:** the \`tick\` loop.
 - Then the clock.
@@ -74,6 +74,10 @@ describe("note page", () => {
     const link = document.querySelector<HTMLAnchorElement>('main a[href="https://velve.dev"]');
     expect(link?.target).toBe("_blank");
     expect(link?.rel).toBe("noreferrer");
+
+    const mail = document.querySelector<HTMLAnchorElement>('main a[href="mailto:me@example.com"]');
+    expect(mail?.textContent).toBe("me@example.com");
+    expect(mail?.hasAttribute("target")).toBe(false);
 
     expect(document.querySelector('main a[href="/#note-first-week"]')?.textContent).toBe("← Home");
   });

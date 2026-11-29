@@ -5,6 +5,13 @@ const LINK_CLASS = "text-accent underline decoration-accent/40 decoration-1 unde
 const CODE_CLASS = "rounded-[5px] bg-surface px-1.5 py-0.5 font-mono text-code text-fg";
 
 const Segment = ({ segment }: { segment: Paragraph[number] }): React.JSX.Element => {
+  if (segment.href?.startsWith("mailto:")) {
+    return (
+      <a href={segment.href} className={LINK_CLASS}>
+        {segment.text}
+      </a>
+    );
+  }
   if (segment.href) {
     return (
       <a href={segment.href} target="_blank" rel="noreferrer" className={LINK_CLASS}>

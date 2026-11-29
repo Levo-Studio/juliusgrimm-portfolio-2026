@@ -121,6 +121,13 @@ describe("parseProjectFile", () => {
     ]);
   });
 
+  it("rejects mailto: links in a case study, which only allows https", () => {
+    const body = BODY.replace("https://example.com/apps", "mailto:me@example.com");
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
+      '## Why I built it: link "mailto:me@example.com" must be an https URL'
+    ]);
+  });
+
   it("rejects file names that are not valid slugs", () => {
     expect(problemsOf(() => parseProjectFile("Reps_App.md", projectSource()))).toEqual([
       'file name "Reps_App" must match ^[a-z0-9-]+$'
@@ -195,7 +202,7 @@ Then the tests.`;
       '"# Title" is not allowed, use ## for subheadings',
       '"### Deep" is not allowed, use ## for subheadings',
       'subheading "## Empty" has no text under it',
-      'body: link "http://example.com" must be an https URL'
+      'body: link "http://example.com" must be an https URL or a mailto: address'
     ]);
   });
 
@@ -272,11 +279,33 @@ Then the tests.`;
     });
   });
 
+  it("accepts mailto: links next to https links, and nothing else", () => {
+    const note = parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, "Write to [me@example.com](mailto:me@example.com)."));
+    expect(note.body).toEqual([
+      {
+        kind: "paragraph",
+        paragraph: [
+          { text: "Write to ", href: null },
+          { text: "me@example.com", href: "mailto:me@example.com" },
+          { text: ".", href: null }
+        ]
+      }
+    ]);
+
+    const body = "[a](mailto:nobody) [b](mailto:me@example.com?subject=x) [c](javascript:alert(1)) [d](tel:+49123)";
+    expect(problemsOf(() => parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, body)))).toEqual([
+      'body: link "mailto:nobody" must be an https URL or a mailto: address',
+      'body: link "mailto:me@example.com?subject=x" must be an https URL or a mailto: address',
+      'body: link "javascript:alert(1" must be an https URL or a mailto: address',
+      'body: link "tel:+49123" must be an https URL or a mailto: address'
+    ]);
+  });
+
   it("rejects an unclosed code block and http links in list items", () => {
     const body = "Text.\n\n- [old](http://example.com)\n\n```\ncode";
     expect(problemsOf(() => parseNoteFile("first-week.md", noteSource(NOTE_FRONTMATTER, body)))).toEqual([
       "a code block is not closed with ```",
-      'body: link "http://example.com" must be an https URL'
+      'body: link "http://example.com" must be an https URL or a mailto: address'
     ]);
   });
 

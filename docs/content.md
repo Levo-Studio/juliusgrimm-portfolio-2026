@@ -81,7 +81,7 @@ const fencedCode = "is shown as it is, without highlighting";
 | `summary` | yes | One line. |
 | `tags` | no | Shown under the title of the note. |
 
-The body is paragraphs, `##` subheadings, bullet lists (`-` or `*`) and fenced code blocks. Paragraphs and list items may contain `https` links, `**strong**` and `` `inline code` ``. A line that starts with `#` but is no heading, like `#1 lesson`, stays text. Other heading levels, empty subheadings, unclosed code blocks and other fields fail the check. The read time is computed from the word count, 230 words per minute. Notes appear in the sitemap and carry `BlogPosting` structured data.
+The body is paragraphs, `##` subheadings, bullet lists (`-` or `*`) and fenced code blocks. Paragraphs and list items may contain `https` links, `mailto:` links to a plain address (`[me@example.com](mailto:me@example.com)`), `**strong**` and `` `inline code` ``. A line that starts with `#` but is no heading, like `#1 lesson`, stays text. Other heading levels, empty subheadings, unclosed code blocks and other fields fail the check. The read time is computed from the word count, 230 words per minute. Notes appear in the sitemap and carry `BlogPosting` structured data.
 
 ## Icons
 
