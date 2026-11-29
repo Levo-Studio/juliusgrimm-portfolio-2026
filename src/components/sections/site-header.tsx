@@ -1,44 +1,32 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { prepareReturnToRow } from "@/components/sections/scroll-to-hash";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { CONTAINER_CLASS } from "@/components/shared/layout";
+import { getHomepageSections } from "@/server/content";
 
-type BackLink = { label: string; href: string };
+type NavLink = { label: string; href: string };
 
-type SiteHeaderProps = { back: BackLink };
-
-const splitHash = (href: string): { path: string; hash: string | undefined } => {
-  const hashStart = href.indexOf("#");
-  if (hashStart === -1) return { path: href, hash: undefined };
-  return { path: href.slice(0, hashStart) || "/", hash: href.slice(hashStart) };
+const navLinks = (): NavLink[] => {
+  const { lead, notes, maintained } = getHomepageSections();
+  return [
+    ...(lead ? [{ label: lead.title, href: "/#focus" }] : []),
+    ...(notes.length > 0 ? [{ label: "Notes", href: "/#notes" }] : []),
+    ...(maintained.length > 0 ? [{ label: "Projects", href: "/#projects" }] : [])
+  ];
 };
 
-export const SiteHeader = ({ back }: SiteHeaderProps): React.JSX.Element => {
-  const router = useRouter();
-  const backTarget = splitHash(back.href);
-
-  const navigateBackWithoutNativeHashScroll = (event: React.MouseEvent<HTMLAnchorElement>): void => {
-    if (!backTarget.hash) return;
-    event.preventDefault();
-    prepareReturnToRow(backTarget.hash);
-    router.push(backTarget.path);
-  };
-
-  return (
-    <header className="flex items-center justify-between px-[22px] py-4 md:px-14 md:py-[22px]">
-      <Link href="/" aria-label="Julius Grimm — home">
-        <Image src="/jg_logo.png" alt="" width={22} height={22} className="size-5 md:size-[22px]" preload />
-      </Link>
-
-      <Link
-        href={back.href}
-        onClick={navigateBackWithoutNativeHashScroll}
-        className="text-[14px] text-fg-muted transition-colors hover:text-fg"
-      >
-        {back.label}
-      </Link>
-    </header>
-  );
-};
+export const SiteHeader = (): React.JSX.Element => (
+  <header className={`${CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-4 py-8`}>
+    <Link href="/" aria-label="Julius Grimm — home" className="grid size-11 place-items-center">
+      <Image src="/jg_logo.png" alt="" width={36} height={36} className="size-9" preload />
+    </Link>
+    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-7 gap-y-2 text-nav">
+      {navLinks().map((link) => (
+        <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center text-fg-muted">
+          {link.label}
+        </Link>
+      ))}
+      <ThemeToggle />
+    </nav>
+  </header>
+);

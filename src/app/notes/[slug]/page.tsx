@@ -4,8 +4,8 @@ import { ARTICLE_COLUMNS_CLASS, ArticleHeader } from "@/components/shared/articl
 import { InlineText } from "@/components/shared/inline-text";
 import { JsonLd } from "@/components/shared/json-ld";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
-import { SiteHeader } from "@/components/sections/site-header";
-import { SiteFooter } from "@/components/sections/site-footer";
+import { BackLink } from "@/components/shared/back-link";
+import { ARTICLE_MAIN_CLASS, CONTAINER_CLASS } from "@/components/shared/layout";
 import { getNoteBySlug } from "@/server/content";
 import { articleMetadata } from "@/lib/article-metadata";
 import { getNoteDateShort } from "@/lib/project-meta";
@@ -86,11 +86,10 @@ export default async function NotePage({ params }: Props): Promise<React.JSX.Ele
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-fg">
+    <main id={MAIN_CONTENT_ID} className={`${CONTAINER_CLASS} ${ARTICLE_MAIN_CLASS}`}>
       <JsonLd data={noteSchema} />
-      <SiteHeader back={{ label: "← Home", href: `/#note-${note.slug}` }} />
+      <BackLink href={`/#note-${note.slug}`} />
 
-      <main id={MAIN_CONTENT_ID} className="flex flex-col">
         <ArticleHeader
           label="Note"
           meta={
@@ -107,9 +106,6 @@ export default async function NotePage({ params }: Props): Promise<React.JSX.Ele
             <NoteBody blocks={note.body} />
           </div>
         </div>
-      </main>
-
-      <SiteFooter />
-    </div>
+    </main>
   );
 }

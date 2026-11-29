@@ -1,31 +1,19 @@
 import { cn } from "@/lib/utils";
+import { LABEL_CLASS, ROW_CLASS, ROW_CONTENT_CLASS, ROW_LABEL_CLASS } from "@/components/shared/layout";
 
 type SectionShellProps = {
   label: string;
   children: React.ReactNode;
-  className?: string;
-  id?: string;
   labelAs?: "h2" | "p";
 };
 
-export const SectionShell = ({
-  label,
-  children,
-  className,
-  id,
-  labelAs = "h2"
-}: SectionShellProps): React.JSX.Element => {
+export const SectionShell = ({ label, children, labelAs = "h2" }: SectionShellProps): React.JSX.Element => {
   const Label = label && labelAs === "h2" ? "h2" : "p";
 
   return (
-    <section
-      id={id}
-      className={cn("grid grid-cols-1 gap-x-10 gap-y-3 lg:grid-cols-[136px_minmax(0,1fr)]", className)}
-    >
-      <Label className="m-0 font-mono text-[13px] font-medium uppercase leading-[1.6] tracking-[0.14em] text-fg-muted md:pt-[4px]">
-        {label}
-      </Label>
-      <div className="min-w-0">{children}</div>
+    <section className={cn(ROW_CLASS, "gap-y-3")}>
+      <Label className={cn(LABEL_CLASS, ROW_LABEL_CLASS, "pt-3")}>{label}</Label>
+      <div className={cn(ROW_CONTENT_CLASS, "text-sub leading-[1.7] text-fg-body text-pretty")}>{children}</div>
     </section>
   );
 };

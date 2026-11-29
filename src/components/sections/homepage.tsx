@@ -1,15 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
 import { ProjectIcon } from "@/components/shared/project-icon";
 import { SaveScrollLink } from "@/components/shared/save-scroll-link";
 import { NewTabHint } from "@/components/shared/new-tab-hint";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { ScrollToHash } from "@/components/sections/scroll-to-hash";
 import { AboutText } from "@/components/sections/about-text";
-import { SiteFooter } from "@/components/sections/site-footer";
+import { CONTAINER_CLASS } from "@/components/shared/layout";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
-import { getEarlierItems, getNotes, getVisibleProjects } from "@/server/content";
+import { getHomepageSections } from "@/server/content";
 import { getFaviconUrl } from "@/server/favicons";
 import { getNoteDateShort, getProjectMonthShort } from "@/lib/project-meta";
 import { getProjectSiteUrl } from "@/lib/project-icon";
@@ -48,15 +46,9 @@ const ProfileIconLink = ({ link }: { link: ProfileLink }): React.JSX.Element => 
 };
 
 const Intro = (): React.JSX.Element => (
-  <div className="relative px-[22px] pt-5 pb-12 md:px-14 md:pt-7 md:pb-16 lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:justify-center lg:self-start lg:overflow-y-auto lg:py-20 lg:pr-10">
-    <header className="flex flex-col">
-      <div className="flex items-center justify-between lg:absolute lg:top-7 lg:right-10 lg:left-14">
-        <Link href="/" aria-label="Julius Grimm — home">
-          <Image src="/jg_logo.png" alt="" width={22} height={22} className="size-[22px]" preload />
-        </Link>
-        <ThemeToggle />
-      </div>
-      <h1 className="m-0 mt-12 text-[32px] font-light leading-[1.15] tracking-[-0.022em] md:mt-16 lg:mt-0 lg:text-[30px]">
+  <div className="pb-12">
+    <div className="flex flex-col">
+      <h1 className="m-0 text-[32px] font-light leading-[1.15] tracking-[-0.022em]">
         Julius Grimm
       </h1>
       <p className="m-0 mt-2.5 font-mono text-[14px] leading-none">
@@ -72,7 +64,7 @@ const Intro = (): React.JSX.Element => (
           </li>
         ))}
       </ul>
-    </header>
+    </div>
 
     <aside aria-label="About Julius" className="mt-6 max-w-[600px]">
       <AboutText>
@@ -204,29 +196,18 @@ const EarlierLine = ({ items }: { items: EarlierItem[] }): React.JSX.Element => 
 );
 
 export const Homepage = (): React.JSX.Element => {
-  const projects = getVisibleProjects();
-  const focus = projects.filter((project) => project.section === "focus");
-  const lead = focus.find((project) => project.lead);
-  const related = focus.filter((project) => !project.lead);
-  const maintained = projects.filter((project) => project.section === "maintained");
-  const notes = getNotes();
-  const earlier = getEarlierItems();
+  const { lead, related, notes, maintained, earlier } = getHomepageSections();
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-fg">
+    <main id={MAIN_CONTENT_ID} className={`${CONTAINER_CLASS} pt-18 pb-30`}>
       <ScrollToHash />
-      <div className="lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-        <Intro />
-        <main id={MAIN_CONTENT_ID} className="px-[22px] pb-12 md:px-14 md:pb-16 lg:pt-[68px] lg:pl-0">
-          <div className="flex max-w-[32rem] flex-col gap-14 md:gap-16">
-            {lead ? <FocusSection lead={lead} related={related} /> : null}
-            {notes.length > 0 ? <NotesSection notes={notes} /> : null}
-            {maintained.length > 0 ? <ProjectsSection projects={maintained} /> : null}
-            {earlier.length > 0 ? <EarlierLine items={earlier} /> : null}
-          </div>
-        </main>
+      <Intro />
+      <div className="flex max-w-[32rem] flex-col gap-14 md:gap-16">
+        {lead ? <FocusSection lead={lead} related={related} /> : null}
+        {notes.length > 0 ? <NotesSection notes={notes} /> : null}
+        {maintained.length > 0 ? <ProjectsSection projects={maintained} /> : null}
+        {earlier.length > 0 ? <EarlierLine items={earlier} /> : null}
       </div>
-      <SiteFooter />
-    </div>
+    </main>
   );
 };

@@ -5,10 +5,10 @@ import { SectionShell } from "@/components/shared/section-shell";
 import { ProjectIcon } from "@/components/shared/project-icon";
 import { HighlightedParagraph } from "@/components/shared/highlighted-paragraph";
 import { JsonLd } from "@/components/shared/json-ld";
-import { ARTICLE_COLUMNS_CLASS, ArticleHeader } from "@/components/shared/article-header";
+import { ArticleHeader } from "@/components/shared/article-header";
 import { NewTabHint } from "@/components/shared/new-tab-hint";
-import { SiteHeader } from "@/components/sections/site-header";
-import { SiteFooter } from "@/components/sections/site-footer";
+import { BackLink } from "@/components/shared/back-link";
+import { ARTICLE_MAIN_CLASS, CONTAINER_CLASS } from "@/components/shared/layout";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
 import { getProjectBySlug, getVisibleProjects } from "@/server/content";
 import { getFaviconUrl } from "@/server/favicons";
@@ -74,11 +74,10 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-fg">
+    <main id={MAIN_CONTENT_ID} className={`${CONTAINER_CLASS} ${ARTICLE_MAIN_CLASS}`}>
       <JsonLd data={projectSchema} />
-      <SiteHeader back={{ label: "← Home", href: `/#project-${project.slug}` }} />
+      <BackLink href={`/#project-${project.slug}`} />
 
-      <main id={MAIN_CONTENT_ID} className="flex flex-col">
         <ArticleHeader
           label="Case study"
           meta={
@@ -94,7 +93,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
         />
 
         <div className="flex flex-col gap-7 px-[22px] pb-10 md:gap-[34px] md:px-14 md:pb-16">
-          <SectionShell label="Context" className={ARTICLE_COLUMNS_CLASS}>
+          <SectionShell label="Context">
             <div className="flex flex-col gap-[18px] text-[16px] leading-[1.68] text-fg-body">
               {project.context.map((paragraph, index) => (
                 <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
@@ -102,7 +101,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
             </div>
           </SectionShell>
 
-          <SectionShell label="Why I built it" className={ARTICLE_COLUMNS_CLASS}>
+          <SectionShell label="Why I built it">
             <div className="flex flex-col gap-3.5 text-[16px] leading-[1.68] text-fg-body md:gap-[18px]">
               {project.whyBuilt.map((paragraph, index) => (
                 <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
@@ -159,9 +158,6 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
             </SectionShell>
           ) : null}
         </div>
-      </main>
-
-      <SiteFooter />
-    </div>
+    </main>
   );
 }

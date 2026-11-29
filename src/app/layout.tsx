@@ -4,6 +4,8 @@ import "./globals.css";
 import { geistSans, geistMono } from "@/lib/fonts";
 import { PrePaintScript } from "@/components/shared/pre-paint-script";
 import { SkipLink } from "@/components/shared/skip-link";
+import { SiteHeader } from "@/components/sections/site-header";
+import { SiteFooter } from "@/components/sections/site-footer";
 import { CSP_NONCE_REQUEST_HEADER } from "@/lib/security-headers";
 
 export const metadata: Metadata = {
@@ -74,9 +76,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         <PrePaintScript cspNonce={cspNonce} />
       </head>
-      <body>
+      <body className="flex min-h-screen flex-col">
         <SkipLink />
+        <SiteHeader />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

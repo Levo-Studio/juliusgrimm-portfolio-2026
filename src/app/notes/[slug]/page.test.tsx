@@ -10,8 +10,6 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ push: vi.fn() })
 }));
 
-vi.mock("@/server/github", () => ({ getLastMainCommit: async () => null }));
-
 const NOTE = `---
 title: First week of Velve
 date: 2026-11-02
@@ -49,7 +47,7 @@ afterEach(() => {
 const params = (slug: string): { params: Promise<{ slug: string }> } => ({ params: Promise.resolve({ slug }) });
 
 describe("note page", () => {
-  it("renders the note with one h1, its subheadings, links, date and footer", async () => {
+  it("renders the note with one h1, its subheadings, links, date and a way back", async () => {
     const { default: NotePage } = await import("@/app/notes/[slug]/page");
     const document = await renderToDocument(await NotePage(params("first-week")));
 
@@ -71,8 +69,7 @@ describe("note page", () => {
     expect(link?.target).toBe("_blank");
     expect(link?.rel).toBe("noreferrer");
 
-    expect(document.querySelector('header a[href="/#note-first-week"]')?.textContent).toBe("← Home");
-    expect(document.querySelector("footer nav")).not.toBeNull();
+    expect(document.querySelector('main a[href="/#note-first-week"]')?.textContent).toBe("← Home");
   });
 
   it("describes the note as a BlogPosting", async () => {

@@ -36,4 +36,22 @@ export const getNotes = (): Note[] => content().notes;
 
 export const getNoteBySlug = (slug: string): Note | null => content().notes.find((note) => note.slug === slug) ?? null;
 
-export const getEarlierItems = (): EarlierItem[] => content().earlier;
+type HomepageSections = {
+  lead: Project | undefined;
+  related: Project[];
+  notes: Note[];
+  maintained: Project[];
+  earlier: EarlierItem[];
+};
+
+export const getHomepageSections = (): HomepageSections => {
+  const { visibleProjects, notes, earlier } = content();
+  const focus = visibleProjects.filter((project) => project.section === "focus");
+  return {
+    lead: focus.find((project) => project.lead),
+    related: focus.filter((project) => !project.lead),
+    notes,
+    maintained: visibleProjects.filter((project) => project.section === "maintained"),
+    earlier
+  };
+};

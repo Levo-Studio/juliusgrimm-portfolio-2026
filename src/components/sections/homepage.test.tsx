@@ -82,7 +82,7 @@ describe("Homepage", () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
-    const links = Array.from(document.querySelectorAll("header li a"), (link) => [accessibleText(link), link.getAttribute("href")]);
+    const links = Array.from(document.querySelectorAll("main li a"), (link) => [accessibleText(link), link.getAttribute("href")]);
     expect(links).toEqual([
       ["GitHub (opens in a new tab)", "https://github.com/justthatrandomcoder"],
       ["LinkedIn (opens in a new tab)", "https://linkedin.com/in/julius-gr/"],

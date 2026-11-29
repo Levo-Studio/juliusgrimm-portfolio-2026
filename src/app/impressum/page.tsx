@@ -14,7 +14,7 @@ export default function ImpressumPage(): React.JSX.Element {
   return (
     <LegalPage label="Legal notice" heading="Legal stuff." intro="Unfortunately required by German law.">
       <SectionShell label="Info">
-        <div lang="de" className="flex flex-col gap-[18px] text-[16px] leading-[1.68] text-fg-body">
+        <div lang="de" className="flex flex-col gap-[18px]">
           <p className="m-0">Angaben gemäß § 5 DDG</p>
           <p className="m-0">
             Julius Grimm
@@ -42,7 +42,7 @@ export default function ImpressumPage(): React.JSX.Element {
       </SectionShell>
 
       <SectionShell label="Responsible">
-        <p lang="de" className="m-0 text-[16px] leading-[1.68] text-fg-body">
+        <p lang="de" className="m-0">
           Julius Grimm
           <br />
           Europaplatz 2/1
@@ -54,21 +54,21 @@ export default function ImpressumPage(): React.JSX.Element {
       </SectionShell>
 
       <SectionShell label="Disclaimer">
-        <p lang="de" className="m-0 text-[16px] leading-[1.68] text-fg-body text-pretty">
+        <p lang="de" className="m-0">
           Haftung für Inhalte: Die Inhalte dieser Website wurden mit größtmöglicher Sorgfalt erstellt. Für die
           Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden.
         </p>
       </SectionShell>
 
       <SectionShell label="Links">
-        <p lang="de" className="m-0 text-[16px] leading-[1.68] text-fg-body text-pretty">
+        <p lang="de" className="m-0">
           Haftung für Links: Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte kein
           Einfluss besteht. Deshalb kann für diese fremden Inhalte keine Gewähr übernommen werden.
         </p>
       </SectionShell>
 
       <SectionShell label="Copyright">
-        <p lang="de" className="m-0 text-[16px] leading-[1.68] text-fg-body text-pretty">
+        <p lang="de" className="m-0">
           Urheberrecht: Die durch den Seitenbetreiber erstellten Inhalte und Werke auf dieser Website unterliegen
           dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung
           außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung.
@@ -76,14 +76,14 @@ export default function ImpressumPage(): React.JSX.Element {
       </SectionShell>
 
       <SectionShell label="VSBG">
-        <p lang="de" className="m-0 text-[16px] leading-[1.68] text-fg-body text-pretty">
+        <p lang="de" className="m-0">
           Hinweis gemäß § 36 VSBG: Ich bin nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor
           einer Verbraucherschlichtungsstelle teilzunehmen.
         </p>
       </SectionShell>
 
       <SectionShell label="">
-        <p className="m-0 text-[13px] leading-[1.6] text-fg-muted md:text-[14px]">
+        <p className="m-0 text-meta text-fg-muted">
           This page exists because German bureaucracy also discovered the internet.
         </p>
       </SectionShell>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLastMainCommit } from "@/server/github";
 import { NewTabHint } from "@/components/shared/new-tab-hint";
+import { CONTAINER_CLASS } from "@/components/shared/layout";
 
 const lastTouchedFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -9,7 +10,7 @@ const lastTouchedFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC"
 });
 
-const LINK_CLASS = "whitespace-nowrap transition-colors hover:text-fg";
+const LINK_CLASS = "inline-flex min-h-11 items-center whitespace-nowrap";
 
 const FOOTER_LINKS = [
   { label: "Legal notice", href: "/impressum" },
@@ -25,36 +26,38 @@ export const SiteFooter = async (): Promise<React.JSX.Element> => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto flex flex-col gap-2.5 border-t border-line px-[22px] py-5 text-[13px] leading-[1.5] text-fg-faint md:px-14 md:py-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-      <nav aria-label="Footer">
-        <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-1.5 p-0 min-[384px]:flex min-[384px]:flex-wrap md:gap-x-6">
-          {FOOTER_LINKS.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                target={isExternal(link.href) ? "_blank" : undefined}
-                rel={isExternal(link.href) ? "noreferrer" : undefined}
-                className={LINK_CLASS}
-              >
-                {link.label}
-                {isExternal(link.href) ? <NewTabHint /> : null}
+    <footer className="mt-auto border-t border-line">
+      <div className={`${CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6 text-meta text-fg-faint`}>
+        <nav aria-label="Footer">
+          <ul className="m-0 flex list-none flex-wrap gap-x-6.5 gap-y-1 p-0">
+            {FOOTER_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  target={isExternal(link.href) ? "_blank" : undefined}
+                  rel={isExternal(link.href) ? "noreferrer" : undefined}
+                  className={LINK_CLASS}
+                >
+                  {link.label}
+                  {isExternal(link.href) ? <NewTabHint /> : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className="m-0 flex flex-wrap items-center gap-x-1.5 font-mono">
+          <span className="whitespace-nowrap">© {currentYear} Julius Grimm</span>
+          {lastCommit ? (
+            <>
+              <span aria-hidden>·</span>
+              <Link href={lastCommit.url} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+                Last touched {lastTouchedFormatter.format(lastCommit.date)}
+                <NewTabHint />
               </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <p className="m-0 flex flex-col gap-x-1.5 gap-y-1.5 font-mono min-[384px]:flex-row min-[384px]:flex-wrap">
-        <span className="whitespace-nowrap">© {currentYear} Julius Grimm</span>
-        {lastCommit ? (
-          <>
-            <span aria-hidden className="hidden min-[384px]:inline">·</span>
-            <Link href={lastCommit.url} target="_blank" rel="noreferrer" className={LINK_CLASS}>
-              Last touched {lastTouchedFormatter.format(lastCommit.date)}
-              <NewTabHint />
-            </Link>
-          </>
-        ) : null}
-      </p>
+            </>
+          ) : null}
+        </p>
+      </div>
     </footer>
   );
 };

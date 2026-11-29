@@ -47,8 +47,8 @@ export default function BarrierefreiheitPage(): React.JSX.Element {
           </li>
           <li>Kopfbereich, Hauptinhalt und Fußbereich sind als eigene Seitenbereiche ausgezeichnet.</li>
           <li>
-            Das Farbschema folgt standardmäßig der Einstellung Ihres Systems (hell oder dunkel). Auf der
-            Startseite lässt es sich zusätzlich manuell umschalten; die Schaltflächen haben eine Textalternative
+            Das Farbschema folgt standardmäßig der Einstellung Ihres Systems (hell oder dunkel). Im
+            Kopfbereich jeder Seite lässt es sich zusätzlich manuell umschalten; die Schaltflächen haben eine Textalternative
             und geben ihren Zustand an Screenreader weiter.
           </li>
           <li>Jede Seite hat genau eine Hauptüberschrift; längere Seiten sind mit Zwischenüberschriften gegliedert.</li>
@@ -82,7 +82,7 @@ export default function BarrierefreiheitPage(): React.JSX.Element {
       </LegalSection>
 
       <SectionShell label="">
-        <p lang="de" className="m-0 text-[13px] leading-[1.6] text-fg-muted md:text-[14px]">
+        <p lang="de" className="m-0 text-meta text-fg-muted">
           Stand: November 2026
         </p>
       </SectionShell>
