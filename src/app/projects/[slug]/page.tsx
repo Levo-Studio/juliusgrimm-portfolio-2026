@@ -1,22 +1,20 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SectionShell } from "@/components/shared/section-shell";
 import { ProjectIcon } from "@/components/shared/project-icon";
-import { HighlightedParagraph } from "@/components/shared/highlighted-paragraph";
 import { JsonLd } from "@/components/shared/json-ld";
-import { ArticleHeader } from "@/components/shared/article-header";
-import { NewTabHint } from "@/components/shared/new-tab-hint";
+import { ARTICLE_BODY_CLASS, ARTICLE_SUBHEADING_CLASS, ArticleParagraph, ArticleRow } from "@/components/shared/article";
+import { ProjectLinks } from "@/components/shared/icon-link";
 import { BackLink } from "@/components/shared/back-link";
 import { ARTICLE_MAIN_CLASS, CONTAINER_CLASS } from "@/components/shared/layout";
 import { MAIN_CONTENT_ID } from "@/components/shared/skip-link";
-import { getProjectBySlug, getVisibleProjects } from "@/server/content";
+import { getProjectBySlug } from "@/server/content";
 import { getFaviconUrl } from "@/server/favicons";
 import { getProjectMonthShort, projectMonthStart } from "@/lib/project-meta";
 import { getProjectSiteUrl } from "@/lib/project-icon";
 import { paragraphPlainText } from "@/lib/paragraph-words";
 import { articleMetadata } from "@/lib/article-metadata";
-import type { Project } from "@/types/project";
+import { cn } from "@/lib/utils";
+import type { Paragraph, Project } from "@/types/project";
 
 export const dynamic = "force-dynamic";
 
@@ -33,11 +31,13 @@ const metaDescription = (project: Project): string => {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.]+$/, "")}…`;
 };
 
-const followingProjects = (all: Project[], slug: string): Project[] => {
-  const index = all.findIndex((entry) => entry.slug === slug);
-  if (index === -1) return all.slice(0, 2);
-  return [...all.slice(index + 1), ...all.slice(0, index)].slice(0, 2);
-};
+const ParagraphList = ({ paragraphs }: { paragraphs: Paragraph[] }): React.JSX.Element => (
+  <>
+    {paragraphs.map((paragraph, index) => (
+      <ArticleParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} />
+    ))}
+  </>
+);
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { slug } = await params;
@@ -57,8 +57,6 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
   const project = getProjectBySlug(slug);
   if (!project) notFound();
 
-  const next = followingProjects(getVisibleProjects(), project.slug);
-  const favicon = getFaviconUrl(getProjectSiteUrl(project.links));
 
   const projectSchema = {
     "@context": "https://schema.org",
@@ -74,90 +72,34 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
   };
 
   return (
-    <main id={MAIN_CONTENT_ID} className={`${CONTAINER_CLASS} ${ARTICLE_MAIN_CLASS}`}>
+    <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, ARTICLE_MAIN_CLASS)}>
       <JsonLd data={projectSchema} />
       <BackLink href={`/#project-${project.slug}`} />
-
-        <ArticleHeader
-          label="Case study"
-          meta={
-            <>
-              <ProjectIcon faviconUrl={favicon} title={project.title} size={18} />
-              <span className="font-mono text-[13px] leading-none tracking-[0.06em] text-fg-faint">
-                {getProjectMonthShort(project.date)}
-              </span>
-            </>
-          }
-          title={project.title}
-          subtitle={project.subtitle}
-        />
-
-        <div className="flex flex-col gap-7 px-[22px] pb-10 md:gap-[34px] md:px-14 md:pb-16">
-          <SectionShell label="Context">
-            <div className="flex flex-col gap-[18px] text-[16px] leading-[1.68] text-fg-body">
-              {project.context.map((paragraph, index) => (
-                <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
-              ))}
-            </div>
-          </SectionShell>
-
-          <SectionShell label="Why I built it">
-            <div className="flex flex-col gap-3.5 text-[16px] leading-[1.68] text-fg-body md:gap-[18px]">
-              {project.whyBuilt.map((paragraph, index) => (
-                <HighlightedParagraph key={`${index}-${paragraphPlainText(paragraph)}`} paragraph={paragraph} className="m-0 text-pretty" />
-              ))}
-            </div>
-          </SectionShell>
-
-          {project.stack.length > 0 ? (
-            <SectionShell label="Stack">
-              <p className="m-0 text-[15px] leading-[1.6] text-fg-muted md:pt-px">{project.stack.join(" · ")}</p>
-            </SectionShell>
+      <ArticleRow meta={<time dateTime={project.date}>{getProjectMonthShort(project.date)}</time>}>
+        <h1 className="m-0 flex items-center gap-4 text-title">
+          {project.section === "focus" ? (
+            <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(project.links))} title={project.title} size={38} />
           ) : null}
-
-          {project.links.length > 0 ? (
-            <SectionShell label="Links">
-              <div className="flex flex-col gap-2.5 text-[16px] md:flex-row md:flex-wrap md:gap-x-[22px]">
-                {project.links.map((link, position) => (
-                  <Link
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={position === 0 ? "text-accent" : "text-fg-muted transition-colors hover:text-fg"}
-                  >
-                    {link.label}
-                    <NewTabHint />
-                  </Link>
-                ))}
-              </div>
-            </SectionShell>
-          ) : null}
-
-          {next.length > 0 ? (
-            <SectionShell label="Next">
-              <div className="flex flex-col border-t border-line">
-                {next.map((entry) => (
-                  <Link
-                    key={entry.slug}
-                    href={`/projects/${entry.slug}`}
-                    className="row-link grid grid-cols-[16px_minmax(0,1fr)] items-start gap-3 border-b py-[13px] pr-1 md:grid-cols-[18px_200px_minmax(0,1fr)] md:items-center md:gap-[18px] md:py-[15px] md:pr-[14px]"
-                  >
-                    <span className="mt-0.5 md:mt-0">
-                      <ProjectIcon faviconUrl={getFaviconUrl(getProjectSiteUrl(entry.links))} title={entry.title} size={18} />
-                    </span>
-                    <span className="flex min-w-0 flex-col gap-1 md:contents">
-                      <span className="text-[15px] leading-[1.3] md:text-[16px]">{entry.title}</span>
-                      <span className="text-[14px] leading-[1.4] text-fg-muted">
-                        {entry.subtitle}
-                      </span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </SectionShell>
-          ) : null}
+          <span>{project.title}</span>
+        </h1>
+        <p className="m-0 mt-[18px] text-lead leading-[1.5] text-fg-muted">{project.subtitle}</p>
+        {project.links.length > 0 ? <ProjectLinks links={project.links} className="mt-[18px]" /> : null}
+        {project.stack.length > 0 ? (
+          <ul aria-label="Stack" className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
+            {project.stack.map((entry) => (
+              <li key={entry} className="rounded-full border border-line px-3 py-1.5 font-mono text-nav text-fg-muted">
+                {entry}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className={cn(ARTICLE_BODY_CLASS, "mt-14")}>
+          <h2 className={ARTICLE_SUBHEADING_CLASS}>Context</h2>
+          <ParagraphList paragraphs={project.context} />
+          <h2 className={ARTICLE_SUBHEADING_CLASS}>Why I built it</h2>
+          <ParagraphList paragraphs={project.whyBuilt} />
         </div>
+      </ArticleRow>
     </main>
   );
 }
