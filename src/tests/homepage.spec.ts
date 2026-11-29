@@ -10,7 +10,7 @@ test("homepage shows notes only when notes exist, and every note link works", as
   const notePaths = [...sitemap.matchAll(/juliusgrimm\.dev(\/notes\/[^<]+)<\/loc>/g)].map((match) => match[1]);
 
   await page.goto("/");
-  await expect(page.locator("main h2")).toHaveText(["Velve", "Projects"]);
+  await expect(page.locator("main h2")).toHaveText(notePaths.length > 0 ? ["Focus", "Notes", "Projects"] : ["Focus", "Projects"]);
   await expect(page.locator("#notes")).toHaveCount(notePaths.length > 0 ? 1 : 0);
 
   const noteLinks = await page.locator('main a[href^="/notes/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));

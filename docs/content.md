@@ -47,12 +47,12 @@ Both sections, `## Context` and `## Why I built it`, are required. Any other fie
 
 The homepage lists case studies in two groups, both newest first:
 
-- **Focus**: projects with `section: focus`. The one with `lead: true` leads as a large entry; the others sit beneath it as one compact line each. Today that is Velve with Velve Auth under it. Exactly one visible focus project must have `lead: true`, or the check fails.
-- **Projects**: everything with `section: maintained`, as compact rows. The homepage shows title, subtitle, month and links; the context and stack only appear on the case study.
+- **Focus**: projects with `section: focus`. The one with `lead: true` comes first; the others follow it, slightly indented. Both show their icon. Today that is Velve with Velve Auth under it. Exactly one visible focus project must have `lead: true`, or the check fails.
+- **Projects**: everything with `section: maintained`, as flat entries without icons. The homepage shows title, subtitle, month and links; the context and stack only appear on the case study.
 
 ## Notes
 
-A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. Notes appear on the homepage under the focus lead, labelled "Building" plus its title, newest first; dates show as `02 / 11 / 2026`. Without a note, the homepage shows no build log and no `/notes/…` page exists.
+A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. Notes appear on the homepage in their own "Notes" section between Focus and Projects, newest first; dates show as `02 / 11 / 2026`. Without a note, the homepage shows no Notes section and no `/notes/…` page exists.
 
 ```md
 ---

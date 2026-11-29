@@ -28,14 +28,16 @@ Pages render per request because the nonce must be new for every response. Stati
 
 Two columns from `lg` up, one column below (intro first). The left column is a short, sticky intro: logo and theme toggle, the name as the only `h1`, an `@levo-studio` link, a row of icon links (GitHub, LinkedIn, Email, WhatsApp, Levo Studio) and the about text. The icon paths and link targets live in `src/lib/profile-links.ts`; email and phone come from `src/lib/contact.ts`, which the legal pages use too.
 
-The main column has no section captions. Top to bottom:
+The main column is a list of flat sections, each with a small mono label as its `h2` and every entry title as an `h3`. Labels, titles, subtitles and meta lines share one left edge. Top to bottom:
 
-1. **Focus**: the `section: focus` project with `lead: true` as the large entry (month, icon, title, subtitle, links). The other focus projects sit beneath it as one compact line each (Velve Auth under Velve).
-2. **Build log**: under the same rail, labelled "Building" plus the lead's title, every note newest first with date, title and summary. Rendered only when at least one note exists and a lead exists.
-3. **Projects**: one compact row per `maintained` project: icon, title linking to the case study, subtitle, month and links.
+1. **Focus**: the `section: focus` project with `lead: true` first, with its icon before the title. The other focus projects follow, indented by the icon's width, also with their icon (Velve Auth under Velve). From `md` up the lead's icon hangs in the gutter, so its title keeps the shared edge. Only these entries show icons.
+2. **Notes**: every note newest first with title, summary and date. Rendered only when at least one note exists.
+3. **Projects**: one entry per `maintained` project: title linking to the case study, subtitle and meta line.
 4. **Earlier**: one line, "Earlier:" followed by the names from `content/earlier.yml`, each linking to its repository.
 
-Rows share the `.row-link` hover in `src/app/globals.css`: each row sets its own `--row-pad`, and hover adds to it. Case studies and notes share the article header (`src/components/shared/article-header.tsx`), body typography and footer; the case study shows its stack as one muted line.
+Every entry ends in a mono meta line: the date, then its links as plain text separated by " · ". Links carry no underline until hover or focus; titles turn accent on hover.
+
+Rows on the case study and 404 pages share the `.row-link` hover in `src/app/globals.css`: each row sets its own `--row-pad`, and hover adds to it. Case studies and notes share the article header (`src/components/shared/article-header.tsx`), body typography and footer; the case study shows its stack as one muted line.
 
 ## Content
 
