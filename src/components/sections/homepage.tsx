@@ -141,8 +141,10 @@ const ProjectEntry = ({ project }: { project: Project }): React.JSX.Element => {
     >
       <p className="m-0 font-mono text-[12px] leading-none text-fg-faint">{getProjectMonthShort(project.date)}</p>
       <div className="flex flex-col gap-1.5">
-        <h3 id={`project-${project.slug}-title`} className="m-0 flex items-center gap-2.5 text-[20px] font-normal leading-[1.3] tracking-[-0.01em]">
-          <ProjectIcon faviconUrl={favicon} title={project.title} />
+        <h3 id={`project-${project.slug}-title`} className="m-0 flex items-start gap-2.5 text-[20px] font-normal leading-[1.3] tracking-[-0.01em]">
+          <span className="mt-1 shrink-0">
+            <ProjectIcon faviconUrl={favicon} title={project.title} />
+          </span>
           <SaveScrollLink
             href={`/projects/${project.slug}`}
             className="after:absolute after:inset-0 after:content-['']"
