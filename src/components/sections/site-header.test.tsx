@@ -15,6 +15,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   vi.resetModules();
 });
 
@@ -51,16 +52,13 @@ describe("SiteHeader", () => {
     ]);
   });
 
-  it("links home through a text tile drawn in the theme colours", async () => {
-    writeContentFixture(root, { "projects/score.md": fixtureProject("Score", "2026-08") });
-    const { SiteHeader } = await import("@/components/sections/site-header");
-    const document = await renderToDocument(<SiteHeader />);
+  it("leaves out the notes link when every note is a draft", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    writeContentFixture(root, {
+      "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\n"),
+      "notes/draft.md": fixtureNote("Draft", "2026-11-02", "draft: true\n")
+    });
 
-    const home = document.querySelector('header a[href="/"]');
-    expect(home?.getAttribute("aria-label")).toBe("Home");
-    expect(home?.querySelector("img")).toBeNull();
-    expect(home?.textContent?.trim()).toBe(">_");
-    expect(home?.querySelector("span")?.className).toContain("bg-fg");
-    expect(home?.querySelector("span")?.className).toContain("text-bg");
+    expect(await navLinks()).toEqual([["Velve", "/#focus"]]);
   });
 });

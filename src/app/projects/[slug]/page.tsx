@@ -87,13 +87,13 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
         {project.stack.length > 0 ? (
           <ul aria-label="Stack" className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
             {project.stack.map((entry) => (
-              <li key={entry} className="rounded-full border border-line px-3 py-1.5 font-mono text-nav text-fg-muted">
+              <li key={entry} className="max-w-full truncate rounded-full border border-line px-3 py-1.5 font-mono text-chip text-fg-muted">
                 {entry}
               </li>
             ))}
           </ul>
         ) : null}
-        <div className={cn(ARTICLE_BODY_CLASS, "mt-14")}>
+        <div className={cn(ARTICLE_BODY_CLASS, "mt-10 md:mt-14")}>
           <h2 className={ARTICLE_SUBHEADING_CLASS}>Context</h2>
           <ParagraphList paragraphs={project.context} />
           <h2 className={ARTICLE_SUBHEADING_CLASS}>Why I built it</h2>

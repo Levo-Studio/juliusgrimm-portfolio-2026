@@ -1,6 +1,6 @@
 # Content
 
-All content lives in `content/`. `pnpm content:check` validates it, and every build runs that check first, so a broken file never reaches the live site.
+All content lives in `content/`. `pnpm content:check` validates it, and every build runs that check first, so a broken file never reaches the live site. Files whose name starts with `_`, like a `_template.md`, are never loaded, checked or routed.
 
 ## Case studies
 
@@ -33,7 +33,7 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 | `title` | yes | |
 | `subtitle` | yes | One line. |
 | `date` | yes | `YYYY-MM`. The homepage lists projects newest first. |
-| `stack` | yes | Shown as chips under the title of the case study. |
+| `stack` | yes | Shown as chips under the title of the case study. A chip never wraps inside; on a 320 px phone about 31 characters fit, longer entries are cut off with "…". |
 | `links` | yes | `https` only. Shown as line icons in this order: GitHub for `github.com`, a package for `npmjs.com`, a globe for anything else; the label is the icon's accessible name. The first link that is not GitHub, GitLab or Bitbucket provides the project icon. |
 | `section` | no | `focus` or `maintained` (default). See [Homepage sections](#homepage-sections). |
 | `lead` | no | `true` makes this focus project the large lead entry. Only allowed with `section: focus`. |
@@ -52,7 +52,7 @@ The homepage lists case studies in two groups, both newest first:
 
 ## Notes
 
-A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. Notes appear on the homepage in their own "Notes" section between Focus and Projects, newest first; dates show as `02 / 11 / 2026`. Without a note, the homepage shows no Notes section and no `/notes/…` page exists.
+A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. Notes appear on the homepage in their own "Notes" section between Focus and Projects, newest first; dates show as `02 / 11 / 2026`. Without a published note, the homepage shows no Notes section, the header has no "Notes" link and no `/notes/…` page exists.
 
 ````md
 ---
@@ -60,6 +60,7 @@ title: First week of Velve
 date: 2026-11-02
 summary: One line for the homepage list and the meta description.
 tags: [Velve, Scheduling]
+draft: true
 ---
 
 Paragraphs, separated by blank lines. Inline links work: [Velve](https://velve.dev), so do **strong** and `inline code`.
@@ -80,8 +81,17 @@ const fencedCode = "is shown as it is, without highlighting";
 | `date` | yes | `YYYY-MM-DD`. The homepage lists notes newest first. |
 | `summary` | yes | One line. |
 | `tags` | no | Shown under the title of the note. |
+| `draft` | no | `true` keeps the note off the live site. Default `false`. |
 
-The body is paragraphs, `##` subheadings, bullet lists (`-` or `*`) and fenced code blocks. Paragraphs and list items may contain `https` links, `mailto:` links to a plain address (`[me@example.com](mailto:me@example.com)`), `**strong**` and `` `inline code` ``. A line that starts with `#` but is no heading, like `#1 lesson`, stays text. Other heading levels, empty subheadings, unclosed code blocks and other fields fail the check. The read time is computed from the word count, 230 words per minute. Notes appear in the sitemap and carry `BlogPosting` structured data.
+The body is paragraphs, `##` subheadings, bullet lists (`-` or `*`) and fenced code blocks. Paragraphs and list items may contain `https` links, `mailto:` links to a plain address (`[me@example.com](mailto:me@example.com)`), `**strong**` and `` `inline code` ``. A line that starts with `#` but is no heading, like `#1 lesson`, stays text. Other heading levels, empty subheadings, unclosed code blocks and other fields fail the check. The read time is computed from the word count, 230 words per minute. Published notes appear in the sitemap and carry `BlogPosting` structured data.
+
+### Write, preview, publish
+
+1. **Write.** Copy `content/notes/_template.md` to `content/notes/<slug>.md`. It lists every field with a one-line hint and starts as `draft: true`; delete the hints (everything after `#` on a frontmatter line) and the example body as you go.
+2. **Preview.** Run `pnpm dev` and open http://localhost:3000. In development drafts render like published notes, on the homepage, in the header and at `/notes/<slug>`, with "Draft" next to the date. Run `pnpm content:check` to validate it; drafts are checked like any other note.
+3. **Publish.** Remove `draft: true` (or set it to `false`), set `date` to the day it goes out and merge. Production builds (`pnpm build`, `pnpm start`, the live site) leave drafts out completely: no homepage entry, no header link, no sitemap entry, and `/notes/<slug>` answers 404.
+
+The repository is public, so a committed draft can be read on GitHub before it is published.
 
 ## Icons
 

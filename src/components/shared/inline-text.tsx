@@ -2,7 +2,7 @@ import { NewTabHint } from "@/components/shared/new-tab-hint";
 import type { Paragraph } from "@/types/project";
 
 const LINK_CLASS = "text-accent underline decoration-accent/40 decoration-1 underline-offset-4 hover:decoration-accent";
-const CODE_CLASS = "rounded-[5px] bg-surface px-1.5 py-0.5 font-mono text-code text-fg";
+const CODE_CLASS = "box-decoration-clone rounded-[5px] bg-surface px-1.5 py-0.5 font-mono text-code text-fg";
 
 const Segment = ({ segment }: { segment: Paragraph[number] }): React.JSX.Element => {
   if (segment.href?.startsWith("mailto:")) {

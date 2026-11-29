@@ -164,6 +164,7 @@ Then the tests.`;
       date: "2026-11-02",
       summary: "What broke first.",
       tags: [],
+      draft: false,
       body: [
         { kind: "paragraph", paragraph: [{ text: "The first paragraph, over two lines.", href: null }] },
         { kind: "heading", text: "What broke" },
@@ -212,6 +213,13 @@ Then the tests.`;
       { kind: "paragraph", paragraph: [{ text: "#1 lesson: ship it.", href: null }] },
       { kind: "paragraph", paragraph: [{ text: "#hashtag stays text.", href: null }] }
     ]);
+  });
+
+  it("reads draft: true and rejects a draft flag that is not a boolean", () => {
+    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ndraft: true`)).draft).toBe(true);
+    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ndraft: maybe`)));
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^draft: /);
   });
 
   it("reads tags", () => {

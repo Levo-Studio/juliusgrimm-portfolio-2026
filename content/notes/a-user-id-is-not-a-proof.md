@@ -3,6 +3,7 @@ title: Making "who is asking" a type in Velve Auth
 date: 2026-11-29
 summary: How Velve Auth uses a branded TypeScript type so that code can only act for a user after something has proved the request is theirs.
 tags: [Velve Auth, TypeScript, Authorization]
+draft: true
 ---
 
 I'm building [Velve Auth](https://github.com/velve-dev/velve-auth), the authentication library behind Velve. Most of it is the usual: password hashing, sessions, passkeys, OAuth. This post is about one small part I care about more than its size suggests: how the library decides whose data a piece of code is allowed to touch.

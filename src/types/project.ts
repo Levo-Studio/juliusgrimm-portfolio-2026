@@ -39,5 +39,6 @@ export type Note = {
   date: string;
   summary: string;
   tags: string[];
+  draft: boolean;
   body: NoteBlock[];
 };

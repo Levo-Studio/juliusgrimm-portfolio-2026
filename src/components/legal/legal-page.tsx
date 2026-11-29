@@ -41,6 +41,6 @@ export const LegalPage = ({ label, heading, intro, children }: LegalPageProps): 
   <main id={MAIN_CONTENT_ID} className={cn(CONTAINER_CLASS, ARTICLE_MAIN_CLASS)}>
     <BackLink href="/" />
     <PageHeading label={label} heading={heading} intro={intro} />
-    <div className="mt-14 flex flex-col gap-12">{children}</div>
+    <div className="mt-10 flex flex-col gap-10 md:mt-14 md:gap-12">{children}</div>
   </main>
 );

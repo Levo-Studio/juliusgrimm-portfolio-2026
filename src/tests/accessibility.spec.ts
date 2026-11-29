@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const WCAG_21_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const STATIC_PATHS = ["/", "/impressum", "/datenschutz", "/barrierefreiheit", "/this-page-does-not-exist"];
@@ -25,6 +25,21 @@ const findings = async (page: Page): Promise<Finding[]> => {
     targets: violation.nodes.map((node) => node.target.join(" "))
   }));
 };
+
+const singleLineFlags = (elements: Locator): Promise<boolean[]> =>
+  elements.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const tops = new Set<number>();
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        if (text.parentElement?.closest(".sr-only")) continue;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        for (const rect of range.getClientRects()) if (rect.width > 0) tops.add(Math.round(rect.top));
+      }
+      return tops.size === 1 && node.scrollWidth <= node.clientWidth;
+    })
+  );
 
 const articlePaths = async (page: Page): Promise<string[]> => {
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
@@ -84,6 +99,41 @@ test.describe("narrow screens", () => {
       await open(page, path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
     }
+  });
+
+  test("the header keeps the logo and the theme toggle on one row and hides the section links", async ({ page }) => {
+    await open(page, "/");
+    const logo = await page.locator('header a[href="/"]').boundingBox();
+    const toggle = await page.getByRole("group", { name: "Theme" }).boundingBox();
+    expect(Math.abs((logo?.y ?? 0) + (logo?.height ?? 0) / 2 - ((toggle?.y ?? 0) + (toggle?.height ?? 0) / 2))).toBeLessThanOrEqual(1);
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+  });
+
+  test("entry dates sit above their titles", async ({ page }) => {
+    await open(page, "/");
+    const gaps = await page.locator("#focus article, #projects article").evaluateAll((entries) =>
+      entries.map((entry) => {
+        const date = entry.querySelector("time")?.getBoundingClientRect();
+        const title = entry.querySelector("h3")?.getBoundingClientRect();
+        return (title?.top ?? 0) - (date?.bottom ?? 0);
+      })
+    );
+    expect(gaps.length).toBeGreaterThan(0);
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(0);
+  });
+
+  test("stack chips keep their text on one line", async ({ page }) => {
+    for (const path of (await articlePaths(page)).filter((entry) => entry.startsWith("/projects/"))) {
+      await open(page, path);
+      expect(await singleLineFlags(page.locator('ul[aria-label="Stack"] li')), path).not.toContain(false);
+    }
+  });
+
+  test("the copyright and the last commit date each stay on one line", async ({ page }) => {
+    await open(page, "/");
+    const phrases = await singleLineFlags(page.locator("footer p > :not([aria-hidden])"));
+    expect(phrases.length).toBeGreaterThan(0);
+    expect(phrases).not.toContain(false);
   });
 
   test("entry titles on the homepage are at least 44 px tall to tap", async ({ page }) => {

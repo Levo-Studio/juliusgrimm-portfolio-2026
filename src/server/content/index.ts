@@ -8,6 +8,8 @@ type Content = {
 
 let cached: Content | null = null;
 
+const showsDrafts = (): boolean => process.env.NODE_ENV === "development";
+
 const loadContent = (): Content => {
   const snapshot = readContent(process.cwd());
   if (snapshot.errors.length > 0) {
@@ -15,7 +17,7 @@ const loadContent = (): Content => {
   }
   return {
     visibleProjects: snapshot.projects.filter((project) => project.visible),
-    notes: snapshot.notes
+    notes: snapshot.notes.filter((note) => showsDrafts() || !note.draft)
   };
 };
 

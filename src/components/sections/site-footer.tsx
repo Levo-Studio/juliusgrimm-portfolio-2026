@@ -45,11 +45,11 @@ export const SiteFooter = async (): Promise<React.JSX.Element> => {
             ))}
           </ul>
         </nav>
-        <p className="m-0 flex flex-wrap items-center gap-x-1.5 font-mono">
+        <p className="m-0 flex flex-col items-start font-mono md:flex-row md:flex-wrap md:items-center md:gap-x-1.5">
           <span className="whitespace-nowrap">© {currentYear} Julius Grimm</span>
           {lastCommit ? (
             <>
-              <span aria-hidden>·</span>
+              <span aria-hidden className="hidden md:inline">·</span>
               <Link href={lastCommit.url} target="_blank" rel="noreferrer" className={LINK_CLASS}>
                 Last touched {lastTouchedFormatter.format(lastCommit.date)}
                 <NewTabHint />

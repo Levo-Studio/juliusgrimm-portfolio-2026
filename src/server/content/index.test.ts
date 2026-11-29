@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readContent } from "@/server/content/collect";
+import { parseNoteFile } from "@/server/content/parse";
 import { fixtureNote as note, fixtureProject as project, writeContentFixture } from "@/server/content/test-fixture";
 
 let root = "";
@@ -16,6 +17,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   vi.resetModules();
 });
 
@@ -24,6 +26,14 @@ describe("readContent", () => {
     const snapshot = readContent(process.cwd());
     expect(snapshot.errors).toEqual([]);
     expect(snapshot.projects.length).toBeGreaterThan(0);
+  });
+
+  it("keeps the note template valid and marked as a draft", () => {
+    const source = readFileSync(path.join(process.cwd(), "content", "notes", "_template.md"), "utf8");
+    const template = parseNoteFile("content/notes/template.md", source);
+    expect(template.draft).toBe(true);
+    expect(template.tags.length).toBeGreaterThan(0);
+    expect(template.body.map((block) => block.kind)).toEqual(expect.arrayContaining(["paragraph", "heading", "list", "code"]));
   });
 
   it("reads no notes when the notes folder is missing or empty", () => {
@@ -37,6 +47,19 @@ describe("readContent", () => {
     const withEmptyFolder = readContent(root);
     expect(withEmptyFolder.errors).toEqual([]);
     expect(withEmptyFolder.notes).toEqual([]);
+  });
+
+  it("never loads files whose name starts with an underscore", () => {
+    writeContent({
+      "projects/_template.md": "not a project",
+      "projects/reps.md": project("Reps", "2026-08"),
+      "notes/_template.md": "not a note",
+      "notes/first.md": note("First", "2026-11-02")
+    });
+    const snapshot = readContent(root);
+    expect(snapshot.errors).toEqual([]);
+    expect(snapshot.projects.map((entry) => entry.slug)).toEqual(["reps"]);
+    expect(snapshot.notes.map((entry) => entry.slug)).toEqual(["first"]);
   });
 
   it("orders notes newest first, then by slug", () => {
@@ -129,6 +152,30 @@ describe("content getters", () => {
     expect(sections.related.map((entry) => entry.slug)).toEqual(["related"]);
     expect(sections.maintained.map((entry) => entry.slug)).toEqual(["kept"]);
     expect(sections.notes).toEqual([]);
+  });
+
+  it("hide draft notes everywhere except in next dev", async () => {
+    writeContent({
+      "projects/kept.md": project("Kept", "2026-07"),
+      "notes/published.md": note("Published", "2026-11-02"),
+      "notes/draft.md": note("Draft", "2026-11-03", "draft: true\n")
+    });
+    vi.spyOn(process, "cwd").mockReturnValue(root);
+
+    for (const env of ["production", "test"]) {
+      vi.stubEnv("NODE_ENV", env);
+      vi.resetModules();
+      const { getHomepageSections, getNoteBySlug, getNotes } = await import("@/server/content");
+      expect(getNotes().map((entry) => entry.slug), env).toEqual(["published"]);
+      expect(getHomepageSections().notes.map((entry) => entry.slug), env).toEqual(["published"]);
+      expect(getNoteBySlug("draft"), env).toBeNull();
+    }
+
+    vi.stubEnv("NODE_ENV", "development");
+    vi.resetModules();
+    const { getNoteBySlug, getNotes } = await import("@/server/content");
+    expect(getNotes().map((entry) => entry.slug)).toEqual(["draft", "published"]);
+    expect(getNoteBySlug("draft")?.draft).toBe(true);
   });
 
   it("throw a readable error when a file is invalid", async () => {

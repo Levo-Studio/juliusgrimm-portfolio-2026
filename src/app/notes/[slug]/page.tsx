@@ -34,7 +34,7 @@ const NoteBlockView = ({ block }: { block: NoteBlock }): React.JSX.Element => {
   }
   if (block.kind === "code") {
     return (
-      <pre tabIndex={0} className="my-1 overflow-x-auto rounded-[10px] border border-line bg-surface px-5 py-[18px] font-mono text-pre whitespace-pre text-fg-body">
+      <pre tabIndex={0} className="my-1 overflow-x-auto rounded-[10px] border border-line bg-surface px-4 py-[18px] font-mono text-pre whitespace-pre text-fg-body md:px-5">
         <code>{block.code}</code>
       </pre>
     );
@@ -83,6 +83,7 @@ export default async function NotePage({ params }: Props): Promise<React.JSX.Ele
           <>
             <time dateTime={note.date}>{getNoteDateShort(note.date)}</time>
             <span>{readTime(note.body)}</span>
+            {note.draft ? <span className="text-accent">Draft</span> : null}
           </>
         }
       >
@@ -90,7 +91,7 @@ export default async function NotePage({ params }: Props): Promise<React.JSX.Ele
         {note.tags.length > 0 ? (
           <p className="m-0 mt-4 font-mono text-meta leading-[1.6] text-fg-faint">{note.tags.join(" · ")}</p>
         ) : null}
-        <div className={cn(ARTICLE_BODY_CLASS, "mt-12 gap-[30px]")}>
+        <div className={cn(ARTICLE_BODY_CLASS, "mt-10 gap-[30px] md:mt-12")}>
           {note.body.map((block, index) => (
             <NoteBlockView key={index} block={block} />
           ))}
