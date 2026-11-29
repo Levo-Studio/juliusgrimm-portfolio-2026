@@ -1,23 +1,12 @@
-import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
 import { AboutText } from "@/components/sections/about-text";
 
 describe("AboutText highlighting", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    document.body.innerHTML = "";
-  });
-
-  it("highlights single *words* and *multi-word phrases* without the asterisks", async () => {
-    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-    vi.stubGlobal("matchMedia", () => ({ matches: true }));
-
+  it("highlights single *words* and *multi-word phrases* without the asterisks", () => {
     const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-    await act(async () =>
-      root.render(<AboutText>{"I am a *professional overthinker* who *ships* things."}</AboutText>)
+    container.innerHTML = renderToStaticMarkup(
+      <AboutText>{"I am a *professional overthinker* who *ships* things."}</AboutText>
     );
 
     const words = Array.from(container.querySelectorAll("[data-word]")).map((node) => [
@@ -34,6 +23,6 @@ describe("AboutText highlighting", () => {
       ["ships", true],
       ["things.", false]
     ]);
-    await act(async () => root.unmount());
+    expect(container.textContent).toBe("I am a professional overthinker who ships things.");
   });
 });
