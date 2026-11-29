@@ -50,7 +50,7 @@ The homepage lists case studies in two groups, both newest first:
 - **Focus**: projects with `section: focus`, the one with `lead: true` first. Today that is Velve, then Velve Auth. Exactly one visible focus project must have `lead: true`, or the check fails.
 - **Projects**: everything with `section: maintained`.
 
-Both sections use the same entry: title, month and subtitle, with hairlines between entries, and the whole entry links to the case study. Focus projects also show their 16 px project icon in front of the title, on the homepage and next to the date on the case study; other projects show no icon, but their titles keep the same indent. Links, stack and body only appear on the case study.
+Both sections use the same entry: title, month and subtitle, with hairlines between entries, and the whole entry links to the case study. Focus projects also show their 16 px project icon in front of the title, on the homepage and next to the date on the case study; other projects show no icon. Links, stack and body only appear on the case study.
 
 ## Notes
 
