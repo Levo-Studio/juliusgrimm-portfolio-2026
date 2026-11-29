@@ -1,6 +1,6 @@
 ---
 title: Reps
-subtitle: A gym tracker that doesn't want your data or your soul.
+subtitle: Workout tracker for iOS. No account, no data collection.
 date: 2026-08
 stack: [Swift, iOS, React, TypeScript, Next.js, GSAP]
 links:

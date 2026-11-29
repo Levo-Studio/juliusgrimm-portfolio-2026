@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test";
+
+const HOVER_BACKGROUND = "rgb(17, 17, 19)";
+const RESTING_BACKGROUND = "rgba(0, 0, 0, 0)";
+
+test.use({ viewport: { width: 1280, height: 600 }, reducedMotion: "reduce" });
+
+test("scrolling under a resting pointer does not hover a row, moving the pointer does", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => Object.keys(document.body).some((key) => key.startsWith("__reactFiber$")))).toBe(true);
+
+  const row = page.locator("main a.row").last();
+  const target = await row.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const scroll = Math.min(maxScroll, Math.max(0, window.scrollY + box.top - 200));
+    return { x: box.left + 40, y: box.top + window.scrollY - scroll + box.height / 2, scroll };
+  });
+
+  await page.mouse.move(target.x, target.y);
+  await page.mouse.wheel(0, target.scroll);
+  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(Math.round(target.scroll));
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("a.row") === document.querySelectorAll("main a.row")[document.querySelectorAll("main a.row").length - 1], target)).toBe(true);
+
+  await expect(page.locator("html")).toHaveAttribute("data-scrolling", "");
+  await page.waitForTimeout(300);
+  await expect(row).toHaveCSS("background-color", RESTING_BACKGROUND);
+
+  await page.mouse.move(target.x + 8, target.y);
+  await expect(page.locator("html")).not.toHaveAttribute("data-scrolling");
+  await expect(row).toHaveCSS("background-color", HOVER_BACKGROUND);
+});

@@ -14,7 +14,7 @@ Everything runs in one workflow, `.github/workflows/ci.yml`.
 | Docker image build | code changed |
 | **ci-passed** | always: green when every job succeeded or was skipped |
 
-A pull request that only touches `content/projects/*.md`, `content/stack.yml`, `docs/*.md`, root Markdown files or `LICENSE` runs the content check only. Anything else runs everything.
+A pull request that only touches `content/projects/*.md`, `docs/*.md`, root Markdown files or `LICENSE` runs the content check only. Anything else runs everything.
 
 `ci-passed` is the single required check for merging into `main`.
 

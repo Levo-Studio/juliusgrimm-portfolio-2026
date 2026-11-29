@@ -1,6 +1,6 @@
 ---
 title: Score
-subtitle: Abitur planning without the 2009 Excel vibes or mandatory accounts.
+subtitle: Abitur grade planner for iOS. No account required.
 date: 2026-08
 stack: [Swift, CloudKit, iOS, Next.js, TypeScript, React, Tailwind, GSAP]
 links:

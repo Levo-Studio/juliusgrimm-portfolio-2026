@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { connection } from "next/server";
 import "./globals.css";
-import { geistSans, geistMono } from "@/lib/fonts";
-import { PrePaintScript } from "@/components/shared/pre-paint-script";
+import { inter } from "@/lib/fonts";
+import { ScrollHoverGuard } from "@/components/shared/scroll-hover-guard";
 import { SkipLink } from "@/components/shared/skip-link";
-import { CSP_NONCE_REQUEST_HEADER } from "@/lib/security-headers";
+import { SiteFooter } from "@/components/sections/site-footer";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://juliusgrimm.dev"),
   title: {
-    default: "Julius Grimm - Engineer by Design",
+    default: "Julius Grimm",
     template: "%s | Julius Grimm"
   },
   description: "Portfolio of Julius Grimm, founder of Levo Studio. Privacy-first software in TypeScript, Swift and Rust, hosted in Europe.",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png" }]
   },
   openGraph: {
-    title: "Julius Grimm - Engineer by Design",
+    title: "Julius Grimm",
     description: "Case studies and projects by Julius Grimm, founder of Levo Studio.",
     url: "https://juliusgrimm.dev",
     siteName: "Julius Grimm",
@@ -60,23 +60,26 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Julius Grimm - Engineer by Design",
+    title: "Julius Grimm",
     description: "Case studies and projects by Julius Grimm, founder of Levo Studio.",
     images: ["/jg_badge.png"]
   }
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>): Promise<React.JSX.Element> {
-  const cspNonce = (await headers()).get(CSP_NONCE_REQUEST_HEADER) ?? undefined;
+  await connection();
 
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={inter.variable}>
       <head>
-        <PrePaintScript cspNonce={cspNonce} />
       </head>
       <body>
         <SkipLink />
-        {children}
+        <ScrollHoverGuard />
+        <div className="mx-auto box-content max-w-240 px-5 sm:px-8">
+          {children}
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

@@ -1,10 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const WCAG_21_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-const DECORATIVE_ASCII_ART = 'pre[aria-hidden="true"]';
 const STATIC_PATHS = ["/", "/impressum", "/datenschutz", "/barrierefreiheit", "/this-page-does-not-exist"];
-const COLOR_SCHEMES = ["light", "dark"] as const;
 const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 390, height: 844 }
@@ -18,7 +16,7 @@ const open = async (page: Page, path: string): Promise<void> => {
 };
 
 const findings = async (page: Page): Promise<Finding[]> => {
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).exclude(DECORATIVE_ASCII_ART).analyze();
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
   return violations.map((violation) => ({
     rule: violation.id,
     impact: violation.impact,
@@ -27,53 +25,108 @@ const findings = async (page: Page): Promise<Finding[]> => {
   }));
 };
 
-const projectPaths = async (page: Page): Promise<string[]> => {
+const singleLineFlags = (elements: Locator): Promise<boolean[]> =>
+  elements.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const tops = new Set<number>();
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        if (text.parentElement?.closest(".sr-only")) continue;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        for (const rect of range.getClientRects()) if (rect.width > 0) tops.add(Math.round(rect.top));
+      }
+      return tops.size === 1 && node.scrollWidth <= node.clientWidth;
+    })
+  );
+
+const articlePaths = async (page: Page): Promise<string[]> => {
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
-  return [...sitemap.matchAll(/\/projects\/([^<]+)<\/loc>/g)].map((match) => `/projects/${match[1]}`);
+  return [...sitemap.matchAll(/juliusgrimm\.dev(\/(?:projects|notes)(?:\/[^<]+)?)<\/loc>/g)].map((match) => match[1]);
 };
 
-for (const colorScheme of COLOR_SCHEMES) {
-  for (const { name, width, height } of VIEWPORTS) {
-    test.describe(`axe in ${colorScheme} mode on ${name}`, () => {
-      test.use({ colorScheme, viewport: { width, height }, reducedMotion: "reduce" });
+for (const { name, width, height } of VIEWPORTS) {
+  test.describe(`axe on ${name}`, () => {
+    test.use({ viewport: { width, height }, reducedMotion: "reduce" });
 
-      for (const path of STATIC_PATHS) {
-        test(`${path} has no WCAG 2.1 AA violation`, async ({ page }) => {
-          await open(page, path);
-          expect(await findings(page)).toEqual([]);
-        });
-      }
-
-      test("every project page has no WCAG 2.1 AA violation", async ({ page }) => {
-        test.setTimeout(120_000);
-        const paths = await projectPaths(page);
-        expect(paths.length).toBeGreaterThan(0);
-        for (const path of paths) {
-          await open(page, path);
-          expect(await findings(page), path).toEqual([]);
-        }
+    for (const path of STATIC_PATHS) {
+      test(`${path} has no WCAG 2.1 AA violation`, async ({ page }) => {
+        await open(page, path);
+        expect(await findings(page)).toEqual([]);
       });
+    }
+
+    test("every case study and note has no WCAG 2.1 AA violation", async ({ page }) => {
+      test.setTimeout(120_000);
+      const paths = await articlePaths(page);
+      expect(paths.length).toBeGreaterThan(0);
+      for (const path of paths) {
+        await open(page, path);
+        expect(await findings(page), path).toEqual([]);
+      }
     });
-  }
+  });
 }
 
-test.describe("axe after switching the theme with the toggle", () => {
-  for (const [systemScheme, button, theme] of [
-    ["light", "Dark theme", "dark"],
-    ["dark", "Light theme", "light"]
-  ] as const) {
-    test(`${systemScheme} system, ${theme} theme chosen`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: systemScheme, reducedMotion: "reduce" });
-      await open(page, "/");
-      await expect
-        .poll(() => page.evaluate(() => Object.keys(document.body).some((key) => key.startsWith("__reactFiber$"))))
-        .toBe(true);
-      await page.getByRole("button", { name: button }).click();
-      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      await expect(page.getByRole("button", { name: button })).toHaveAttribute("aria-pressed", "true");
-      expect(await findings(page)).toEqual([]);
-    });
-  }
+test.describe("narrow screens", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("no page scrolls sideways at 320 px", async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const path of [...STATIC_PATHS, ...(await articlePaths(page))]) {
+      await open(page, path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("row dates stay on the title row at the right edge", async ({ page }) => {
+    await open(page, "/");
+    const rows = await page.locator("main a.row:has(time)").evaluateAll((links) =>
+      links.map((link) => {
+        const title = link.querySelector(".font-medium")?.getBoundingClientRect() ?? new DOMRect();
+        const date = link.querySelector("time")?.getBoundingClientRect() ?? new DOMRect();
+        const row = link.getBoundingClientRect();
+        return { onTitleRow: date.top < title.bottom, atRightEdge: Math.round(row.right - date.right) };
+      })
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row).toEqual({ onTitleRow: true, atRightEdge: 0 });
+  });
+
+  test("stack chips keep their text on one line", async ({ page }) => {
+    for (const path of (await articlePaths(page)).filter((entry) => entry.startsWith("/projects/"))) {
+      await open(page, path);
+      expect(await singleLineFlags(page.locator("section").filter({ has: page.locator(".section-label", { hasText: /^Stack$/ }) }).locator("li")), path).not.toContain(false);
+    }
+  });
+
+  test("the copyright stays on one line", async ({ page }) => {
+    await open(page, "/");
+    expect(await singleLineFlags(page.locator("footer > p"))).toEqual([true]);
+  });
+
+  test("every homepage row is one link at least 44 px tall", async ({ page }) => {
+    await open(page, "/");
+    const rows = await page.locator("main a.row").all();
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      await row.scrollIntoViewIfNeeded();
+      expect((await row.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      expect(await row.locator("a").count()).toBe(0);
+    }
+  });
+
+  test("small links reach a 44 px tap area", async ({ page }) => {
+    await open(page, "/");
+    const reaches = await page.locator("a.hit").evaluateAll((links) =>
+      links.map((link) => {
+        const area = getComputedStyle(link, "::after");
+        return parseFloat(area.height) >= 44 && parseFloat(area.width) >= 44;
+      })
+    );
+    expect(reaches.length).toBeGreaterThan(0);
+    expect(reaches).not.toContain(false);
+  });
 });
 
 test.describe("page structure", () => {
@@ -83,6 +136,7 @@ test.describe("page structure", () => {
       await expect(page.locator("main")).toHaveCount(1);
       await expect(page.locator("main header, main footer, header main, footer main")).toHaveCount(0);
       await expect(page.locator("body header")).toHaveCount(1);
+      await expect(page.locator("header h1, header a[href='/']")).toHaveCount(1);
       await expect(page.locator("body footer")).toHaveCount(1);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 

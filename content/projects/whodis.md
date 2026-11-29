@@ -1,6 +1,6 @@
 ---
 title: whodis
-subtitle: Ask a domain who it is. It usually answers.
+subtitle: Domain lookup that shows who is behind a domain, in one place.
 date: 2026-09
 stack: [Node.js, JavaScript, DNS, TLS, RDAP, npm]
 links:

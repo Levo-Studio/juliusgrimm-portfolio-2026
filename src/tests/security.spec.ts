@@ -35,7 +35,6 @@ const hydrated = (page: Page): Promise<boolean> =>
 
 const expectCleanPage = async (page: Page, seen: Watch): Promise<void> => {
   await expect.poll(() => hydrated(page), { message: "React hydrated the page" }).toBe(true);
-  await expect(page.locator("html")).toHaveClass(/\breveal-ready\b/);
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
   expect(seen.consoleErrors).toEqual([]);
@@ -51,16 +50,16 @@ const expectNonceCsp = (csp: string | undefined): string => {
 };
 
 test.describe("public pages under the CSP", () => {
-  const projectSlugs = async (page: Page): Promise<string[]> => {
+  const articlePaths = async (page: Page): Promise<string[]> => {
     const sitemap = await (await page.request.get("/sitemap.xml")).text();
-    return [...sitemap.matchAll(/\/projects\/([^<]+)<\/loc>/g)].map((match) => match[1]);
+    return [...sitemap.matchAll(/juliusgrimm\.dev(\/(?:projects|notes)\/[^<]+)<\/loc>/g)].map((match) => match[1]);
   };
 
   test("project pages exist to check", async ({ page }) => {
-    expect((await projectSlugs(page)).length).toBeGreaterThan(0);
+    expect((await articlePaths(page)).filter((path) => path.startsWith("/projects/")).length).toBeGreaterThan(0);
   });
 
-  for (const path of ["/", "/impressum", ...NOT_FOUND_PATHS]) {
+  for (const path of ["/", "/impressum", "/datenschutz", "/barrierefreiheit", ...NOT_FOUND_PATHS]) {
     test(`${path} renders with no CSP violation`, async ({ page }) => {
       const seen = await watch(page);
       const response = await page.goto(path);
@@ -71,37 +70,22 @@ test.describe("public pages under the CSP", () => {
       expect(headers["x-frame-options"]).toBe("DENY");
       expect(headers["x-content-type-options"]).toBe("nosniff");
       expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
-      expect(await page.locator("head script:not([src]):not([type])").first().evaluate((el) => (el as HTMLScriptElement).nonce)).toBe(nonce);
+      expect(await page.locator("script:not([src]):not([type])").first().evaluate((el) => (el as HTMLScriptElement).nonce)).toBe(nonce);
 
       await expectCleanPage(page, seen);
     });
   }
 
-  test("every project page renders with no CSP violation", async ({ page }) => {
+  test("every case study and note renders with no CSP violation", async ({ page }) => {
     test.setTimeout(120_000);
     const seen = await watch(page);
-    for (const slug of await projectSlugs(page)) {
-      const response = await page.goto(`/projects/${slug}`);
-      expect(response?.status(), slug).toBe(200);
+    for (const path of await articlePaths(page)) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(200);
       expectNonceCsp(response?.headers()["content-security-policy"]);
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
       await expectCleanPage(page, seen);
     }
-  });
-
-  test("the theme toggle works after hydration", async ({ page }) => {
-    const seen = await watch(page);
-    await page.goto("/");
-    await expect.poll(() => hydrated(page)).toBe(true);
-    await page.getByRole("button", { name: "Dark theme" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("button", { name: "Light theme" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await page.getByRole("button", { name: "Match system theme" }).click();
-    await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
-    await expectCleanPage(page, seen);
   });
 
   test("the image optimizer serves local images only", async ({ page, request }) => {
@@ -117,7 +101,6 @@ test.describe("public pages under the CSP", () => {
     await expect(logo).toBeVisible();
     expect(await logo.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   });
-
 });
 
 test.describe("routes after the content move", () => {
@@ -140,15 +123,5 @@ test.describe("routes after the content move", () => {
       expect(sitemap).toContain(`<loc>https://juliusgrimm.dev${path}</loc>`);
     }
     expect(sitemap).not.toContain("/admin");
-  });
-
-  test("project rows show their local favicon files", async ({ page }) => {
-    await page.goto("/");
-    const icons = page.locator('#projects img[src^="/favicons/"]');
-    await expect(icons).not.toHaveCount(0);
-    for (const icon of await icons.all()) {
-      await icon.scrollIntoViewIfNeeded();
-      await expect.poll(() => icon.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    }
   });
 });

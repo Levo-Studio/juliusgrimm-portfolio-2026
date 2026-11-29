@@ -1,43 +1,36 @@
 import { LegalSection } from "@/components/legal/legal-section";
 
 export const AuditStatus = (): React.JSX.Element => (
-  <LegalSection label="Status" heading="Stand der Vereinbarkeit">
-    <p className="m-0">
-      Diese Website ist mit den Web Content Accessibility Guidelines (WCAG) 2.1, Konformitätsstufe AA, vollständig
-      vereinbar. Bekannte Barrieren gibt es derzeit nicht.
+  <LegalSection label="Status">
+    <p>
+      This website fully conforms to the Web Content Accessibility Guidelines (WCAG) 2.1, conformance level AA. There are currently no known
+      barriers.
     </p>
-    <p className="m-0">
-      Grundlage ist eine Selbstbewertung vom November 2026. Dabei wurden alle Seiten der Website geprüft: die
-      Startseite, alle Projektseiten, Impressum, Datenschutzerklärung, diese Erklärung und die Fehlerseite.
+    <p>
+      This is based on a self-assessment from November 2026, which covered every page of the website: the homepage, all project pages, the
+      legal notice, the privacy policy, this statement and the error page.
     </p>
-    <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
+    <ul className="flex list-disc flex-col gap-2 pl-5">
       <li>
-        Automatisierte Prüfung mit axe gegen die WCAG-2.1-Kriterien der Stufen A und AA, jeweils im hellen und im
-        dunklen Farbschema, in Desktop- und Mobilbreite. Diese Prüfung läuft bei jeder Änderung am Code
-        automatisch, und eine neue Version geht nur online, wenn sie bestanden ist.
+        Automated testing with axe against the WCAG 2.1 criteria of levels A and AA, in desktop and mobile widths. This test runs
+        automatically with every change to the code, and a new version only goes online if it passes.
       </li>
       <li>
-        Manuelle Prüfung der Bedienung allein mit der Tastatur: Reihenfolge, sichtbarer Fokus auf jedem
-        Bedienelement, keine Tastaturfallen und der Link zum Hauptinhalt.
+        Manual testing of operation with the keyboard alone: order, visible focus on every control, no keyboard traps and the link to the
+        main content.
       </li>
       <li>
-        Manuelle Prüfung des für Screenreader maßgeblichen HTML-Codes: Seitenbereiche, Überschriftenstruktur,
-        Sprachangaben, Linkzwecke, Textalternativen sowie Name und Zustand der Schaltflächen.
+        Manual review of the HTML that screen readers rely on: page regions, heading structure, language attributes, link purposes, text
+        alternatives and the name and state of buttons.
       </li>
       <li>
-        Vergrößerung auf 200 %, Darstellung bei 320 CSS-Pixeln Breite ohne horizontales Scrollen, erhöhte Zeilen-,
-        Wort- und Zeichenabstände, die Einstellung „Bewegung reduzieren“ sowie die Farbkontraste in beiden
-        Farbschemata.
+        Zoom to 200 %, display at a width of 320 CSS pixels without horizontal scrolling, increased line, word and letter spacing, the
+        “Reduce motion” setting and the colour contrasts.
       </li>
     </ul>
-    <p className="m-0">
-      Geprüft wurde im Browser Chromium. Ein Test mit Screenreadern selbst, etwa VoiceOver oder NVDA, hat nicht
-      stattgefunden; geprüft wurde der Code, den diese Programme auswerten.
-    </p>
-    <p className="m-0">
-      Die Zeichengrafik im Kopfbereich der Startseite hat bewusst einen geringen Kontrast. Sie ist rein dekorativ,
-      enthält keine Information, ist für Screenreader ausgeblendet und deshalb von der Kontrastanforderung
-      ausgenommen.
+    <p>
+      Testing was done in the Chromium browser. Screen readers themselves, such as VoiceOver or NVDA, were not tested; what was reviewed is
+      the code these programs evaluate.
     </p>
   </LegalSection>
 );

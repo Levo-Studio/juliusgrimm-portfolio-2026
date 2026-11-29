@@ -1,12 +1,14 @@
-import type { Project, StackGroup } from "@/types/project";
+import type { Note, Project } from "@/types/project";
 import { formatContentErrors, readContent } from "./collect";
 
 type Content = {
   visibleProjects: Project[];
-  stack: StackGroup[];
+  notes: Note[];
 };
 
 let cached: Content | null = null;
+
+const showsDrafts = (): boolean => process.env.NODE_ENV === "development";
 
 const loadContent = (): Content => {
   const snapshot = readContent(process.cwd());
@@ -15,7 +17,7 @@ const loadContent = (): Content => {
   }
   return {
     visibleProjects: snapshot.projects.filter((project) => project.visible),
-    stack: snapshot.stack
+    notes: snapshot.notes.filter((note) => showsDrafts() || !note.draft)
   };
 };
 
@@ -30,4 +32,46 @@ export const getVisibleProjects = (): Project[] => content().visibleProjects;
 export const getProjectBySlug = (slug: string): Project | null =>
   content().visibleProjects.find((project) => project.slug === slug) ?? null;
 
-export const getStackGroups = (): StackGroup[] => content().stack;
+export const getNotes = (): Note[] => content().notes;
+
+export const getNoteBySlug = (slug: string): Note | null => content().notes.find((note) => note.slug === slug) ?? null;
+
+export const getNotesAbout = (slug: string): Note[] => content().notes.filter((note) => note.projects.includes(slug));
+
+export const getParts = (project: Project): Project[] =>
+  content().visibleProjects.filter((candidate) => candidate.parent === project.slug);
+
+type HomepageSections = {
+  lead: Project | undefined;
+  related: Project[];
+  notes: Note[];
+  maintained: Project[];
+};
+
+export const getHomepageSections = (): HomepageSections => {
+  const { visibleProjects, notes } = content();
+  const focus = visibleProjects.filter((project) => project.section === "focus");
+  return {
+    lead: focus.find((project) => project.lead),
+    related: focus.filter((project) => !project.lead),
+    notes,
+    maintained: visibleProjects.filter((project) => project.section === "maintained")
+  };
+};
+
+const NEXT_PROJECT_COUNT = 2;
+
+const homepageOrder = (): Project[] => {
+  const { lead, related, maintained } = getHomepageSections();
+  return [...(lead ? [lead] : []), ...related, ...maintained];
+};
+
+export const getNextProjects = (project: Project): Project[] => {
+  if (project.lead) return [];
+  const order = homepageOrder();
+  const index = order.findIndex((candidate) => candidate.slug === project.slug);
+  const following = [...order.slice(index + 1), ...order.slice(0, index)];
+  const parent = following.filter((candidate) => candidate.slug === project.parent);
+  const others = following.filter((candidate) => candidate.slug !== project.parent && candidate.parent !== project.slug);
+  return [...parent, ...others].slice(0, NEXT_PROJECT_COUNT);
+};

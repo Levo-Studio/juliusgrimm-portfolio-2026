@@ -1,177 +1,222 @@
 @import "tailwindcss";
 
-:root,
-:root[data-theme="dark"] {
-  --bg: #070708;
-  --fg: #ffffff;
-  --fg-muted: #8a8a86;
-  --fg-faint: #7e7e7b;
-  --fg-body: #e6e6e3;
-  --accent: #5be38b;
-  --accent-fg: #070708;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.1);
-  --tint: rgba(255, 255, 255, 0.035);
-}
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    :root:not([data-scrolling]) &:hover {
+      @slot;
+    }
+  }
 
-:root[data-theme="light"] {
-  --bg: #fafafa;
-  --fg: #0e0e10;
-  --fg-muted: #6b6b68;
-  --fg-faint: #6e6e6b;
-  --fg-body: #1c1c1e;
-  --accent: #0e7c4d;
-  --accent-fg: #fafafa;
-  --line: rgba(0, 0, 0, 0.09);
-  --line-strong: rgba(0, 0, 0, 0.12);
-  --tint: rgba(0, 0, 0, 0.035);
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]):not([data-theme="light"]) {
-    --bg: #fafafa;
-    --fg: #0e0e10;
-    --fg-muted: #6b6b68;
-    --fg-faint: #6e6e6b;
-    --fg-body: #1c1c1e;
-    --accent: #0e7c4d;
-    --accent-fg: #fafafa;
-    --line: rgba(0, 0, 0, 0.09);
-    --line-strong: rgba(0, 0, 0, 0.12);
-    --tint: rgba(0, 0, 0, 0.035);
+  @media (hover: none) {
+    &:active {
+      @slot;
+    }
   }
 }
 
-@theme inline {
-  --color-bg: var(--bg);
-  --color-fg: var(--fg);
-  --color-fg-muted: var(--fg-muted);
-  --color-fg-faint: var(--fg-faint);
-  --color-fg-body: var(--fg-body);
-  --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-tint: var(--tint);
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+@theme {
+  --color-*: initial;
+  --color-bg: #070708;
+  --color-fg: #ededed;
+  --color-muted: #8f8f8f;
+  --color-hairline: #1a1a1c;
+  --color-line: #232325;
+  --color-underline: #3a3a3d;
+  --color-surface: #0f0f10;
+  --color-raised: #111113;
+  --color-accent: #5be38b;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-xs--line-height: 20px;
+  --text-chip: 13px;
+  --text-chip--line-height: 20px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 28px;
+  --text-lg: 20px;
+  --text-lg--line-height: 28px;
+
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: ease;
+
+  --animate-rise: rise 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-* {
-  border-color: var(--line);
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
-}
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-tap-highlight-color: transparent;
+  }
 
-html,
-body {
-  background: var(--bg);
-  color: var(--fg);
-}
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
 
-html {
-  scroll-behavior: smooth;
-}
+  a {
+    text-underline-offset: 3px;
+    transition: color 300ms cubic-bezier(0.22, 1, 0.36, 1);
 
-body {
-  min-height: 100vh;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
+    @variant hover {
+      color: var(--color-accent);
+    }
+  }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 
-::selection {
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
-  color: var(--fg);
-}
-
-.reveal-ready [data-reveal]:not([data-shown]) {
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-.reveal-ready [data-reveal]:not([data-shown]) [data-row] {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
-.reveal-ready [data-word] {
-  opacity: 0;
-}
-
-[data-reveal] {
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s ease,
-    color 0.25s ease, border-color 0.25s ease;
-}
-
-[data-reveal][data-shown] {
-  opacity: 1;
-  transform: none;
-}
-
-[data-row] {
-  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s ease,
-    color 0.25s ease, border-color 0.25s ease;
-}
-
-[data-reveal][data-shown] [data-row] {
-  opacity: 1;
-  transform: none;
-}
-
-.row-link {
-  border-left: 1px solid transparent;
-  transition: background-color 0.18s ease, padding-left 0.18s ease, border-left-color 0.18s ease, color 0.25s ease;
-}
-
-@media (hover: hover) {
-  .row-link:hover {
-    background-color: var(--tint);
-    border-left-color: var(--accent);
-    padding-left: 20px;
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 28%, transparent);
   }
 }
 
-.row-link:focus-visible {
-  background-color: var(--tint);
-  outline-offset: -2px;
+@layer components {
+  .section {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 12px;
+    padding-block: 40px 48px;
+  }
+
+  .section-label {
+    flex: 0 0 160px;
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 28px;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .section-spacer {
+    flex: 0 0 160px;
+
+    @media (width < 784px) {
+      display: none;
+    }
+  }
+
+  .section-body {
+    flex: 1 1 560px;
+    min-width: 0;
+  }
+
+  .rows {
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .row {
+    display: block;
+    border-bottom: 1px solid var(--color-hairline);
+    transition: background-color var(--default-transition-duration) var(--default-transition-timing-function),
+      box-shadow var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+
+  .row-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding-block: 13px;
+  }
+
+  .row-text {
+    transition: translate var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+
+  a.row {
+    @variant hover {
+      background-color: var(--color-raised);
+      box-shadow: inset 2px 0 0 var(--color-accent);
+      text-decoration-line: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        & .row-text {
+          translate: 12px 0;
+        }
+      }
+    }
+  }
+
+  .text-link {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-underline);
+  }
+
+  .hit {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+  }
+
+  .prose > * + * {
+    margin-top: 24px;
+  }
+
+  .prose > h2 {
+    margin-top: 40px;
+  }
+
+  .prose > h2 + * {
+    margin-top: 8px;
+  }
+
+  .stack > * + * {
+    margin-top: 14px;
+  }
+
+  .enter > * {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: var(--animate-rise);
+      animation-delay: calc(60ms + var(--enter-step, 0) * 80ms);
+    }
+  }
+
+  .enter > :nth-child(2) {
+    --enter-step: 1;
+  }
+
+  .enter > :nth-child(3) {
+    --enter-step: 2;
+  }
+
+  .enter > :nth-child(4) {
+    --enter-step: 3;
+  }
+
+  .enter > :nth-child(n + 5) {
+    --enter-step: 4;
+  }
 }
 
-.row-flash {
-  animation: row-flash 4s ease-in-out;
-}
-
-@keyframes row-flash {
-  0% { background-color: transparent; }
-  25% { background-color: transparent; }
-  35% { background-color: var(--tint); }
-  85% { background-color: var(--tint); }
-  100% { background-color: transparent; }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  * {
+  *,
+  ::before,
+  ::after {
     transition: none !important;
-  }
-
-  .reveal-ready [data-reveal]:not([data-shown]),
-  .reveal-ready [data-reveal]:not([data-shown]) [data-row],
-  .reveal-ready [data-word] {
-    opacity: 1;
-    transform: none;
-  }
-
-  [data-reveal],
-  [data-row],
-  .row-link {
-    transition: none;
-    animation: none;
   }
 }
