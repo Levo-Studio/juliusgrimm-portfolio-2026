@@ -76,7 +76,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
   return (
     <div className="flex min-h-screen flex-col bg-bg text-fg">
       <JsonLd data={projectSchema} />
-      <SiteHeader back={{ label: "← All projects", href: `/#project-${project.slug}` }} />
+      <SiteHeader back={{ label: "← Home", href: `/#project-${project.slug}` }} />
 
       <main id={MAIN_CONTENT_ID} className="flex flex-col">
         <ArticleHeader
