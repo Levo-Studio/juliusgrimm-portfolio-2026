@@ -6,7 +6,7 @@ status: in development
 date: 2026-09
 section: focus
 lead: true
-stack: [Caprock (own microkernel), Gabbro (own systems language), Rust, TypeScript, PostgreSQL]
+stack: [Caprock (microkernel by Simon Vitzethum), Gabbro (systems language by Simon Vitzethum), Rust, TypeScript, PostgreSQL]
 links:
   - label: Velve waitlist
     url: https://velve.dev
