@@ -30,3 +30,26 @@ test("scrolling under a resting pointer does not hover a row, moving the pointer
   await expect(page.locator("html")).not.toHaveAttribute("data-scrolling");
   await expect(row).toHaveCSS("background-color", HOVER_BACKGROUND);
 });
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("a row held under a finger shows neither hover nor a pressed state", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => Object.keys(document.body).some((key) => key.startsWith("__reactFiber$")))).toBe(true);
+
+    const row = page.locator("main a.row").last();
+    await row.scrollIntoViewIfNeeded();
+    await row.evaluate((element) => element.addEventListener("click", (event) => event.preventDefault()));
+    await row.tap();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "main a.row" });
+    await cdp.send("CSS.forcePseudoState", { nodeId: nodeIds.at(-1) ?? 0, forcedPseudoClasses: ["active", "hover"] });
+
+    await expect(page.locator("html")).not.toHaveAttribute("data-pointer");
+    await expect(row).toHaveCSS("background-color", RESTING_BACKGROUND);
+  });
+});

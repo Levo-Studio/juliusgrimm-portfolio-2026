@@ -1,16 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant hover {
-  @media (hover: hover) and (pointer: fine) {
-    :root:not([data-scrolling]) &:hover {
-      @slot;
-    }
-  }
-
-  @media (hover: none) {
-    &:active {
-      @slot;
-    }
+  :root[data-pointer]:not([data-scrolling]) &:hover {
+    @slot;
   }
 }
 

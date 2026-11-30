@@ -41,8 +41,9 @@ Design tokens live in `src/app/globals.css`: colours (`bg` #070708, `fg` #EDEDED
 
 Every hover style uses the custom `hover` variant from `src/app/globals.css`:
 
-- With a fine pointer (`(hover: hover) and (pointer: fine)`) it applies on `:hover`, but only while `<html>` has no `data-scrolling` attribute. `src/components/shared/scroll-hover-guard.tsx`, the only client component, sets the attribute on `scroll` and removes it on the next `pointermove` that really changes the pointer position (synthetic moves at the same position are ignored), and 150 ms after the scroll ends if the pointer moved in between. Content sliding under a resting cursor therefore never lights up a row, and the first real movement shows the hover at once. There is no hover delay.
-- On touch screens (`(hover: none)`) the same styles apply on `:active`, so a tap shows the pressed state and scrolling past a row does not. The guard adds an empty passive `touchstart` listener so that iOS Safari applies `:active`, and `-webkit-tap-highlight-color` is transparent.
+- Hover follows the input, not the device. `src/components/shared/scroll-hover-guard.tsx`, the only client component, sets `data-pointer` on `<html>` on the first `pointermove` from a mouse, trackpad or pen (an iPad with a trackpad included) and removes it on a touch `pointerdown`. Hover styles apply only while `data-pointer` is set and `data-scrolling` is not.
+- The guard sets `data-scrolling` on `scroll` and removes it on the next `pointermove` that really changes the pointer position, and 150 ms after the scroll ends if the pointer moved in between. Content sliding under a resting cursor never lights up a row, and the first real movement shows the hover at once. There is no hover delay.
+- Touch input gets no hover and no pressed state, so a tap goes straight to the page without a flash, and `-webkit-tap-highlight-color` is transparent.
 
 A row's hover is a `#111113` tint, a 2 px accent edge and a 12 px shift of its content; icon buttons get a surface background and a border; links get an accent underline.
 
@@ -81,7 +82,7 @@ The 404 page and the legal pages use the same sections. The legal pages are in E
 
 ## Privacy
 
-- **No cookies and no browser storage.** The site writes nothing to `localStorage`, `sessionStorage` or cookies. The only client script sets a `data-scrolling` attribute on the page while it scrolls.
+- **No cookies and no browser storage.** The site writes nothing to `localStorage`, `sessionStorage` or cookies. The only client script sets `data-pointer` and `data-scrolling` attributes on the page.
 - **Fonts** are bundled with the build, nothing is loaded from Google.
 - **Analytics**: see below.
 

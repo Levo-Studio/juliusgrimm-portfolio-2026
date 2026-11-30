@@ -23,22 +23,26 @@ export const ScrollHoverGuard = (): null => {
     };
 
     const onPointerMove = (event: PointerEvent): void => {
+      if (event.pointerType === "touch") return;
       if (event.clientX === pointer.x && event.clientY === pointer.y) return;
       pointer = { x: event.clientX, y: event.clientY };
       moved = true;
+      root.setAttribute("data-pointer", "");
       release();
     };
 
-    const onTouchStart = (): void => undefined;
+    const onPointerDown = (event: PointerEvent): void => {
+      if (event.pointerType === "touch") root.removeAttribute("data-pointer");
+    };
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    document.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     return () => {
       clearTimeout(scrollEnd);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointerMove);
-      document.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
 
