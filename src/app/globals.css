@@ -1,16 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant hover {
-  @media (hover: hover) and (pointer: fine) {
-    :root:not([data-scrolling]) &:hover {
-      @slot;
-    }
-  }
-
-  @media (hover: none) {
-    &:active {
-      @slot;
-    }
+  :root[data-pointer]:not([data-scrolling]) &:hover {
+    @slot;
   }
 }
 
@@ -143,6 +135,18 @@
         & .row-text {
           translate: 12px 0;
         }
+      }
+    }
+  }
+
+  .brand-name {
+    transition: color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .brand-link {
+    @variant hover {
+      & .brand-name {
+        color: var(--color-accent);
       }
     }
   }
