@@ -97,7 +97,7 @@ test.describe("public pages under the CSP", () => {
     expect(remote.status()).toBe(400);
 
     await page.goto("/");
-    const logo = page.locator('header img[src*="jg_logo.png"]');
+    const logo = page.locator('header img[src^="data:image/webp"]');
     await expect(logo).toBeVisible();
     expect(await logo.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   });
