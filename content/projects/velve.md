@@ -1,7 +1,7 @@
 ---
 title: Velve
 subtitle: A European cloud platform for apps, databases and storage.
-description: A European cloud platform for apps, databases and storage. Built from the kernel up, so that where your data lives is a property of the system rather than a setting.
+description: A European cloud platform for apps, databases and storage. Push your code, pick your regions, done. Built from the kernel up so we can't secretly read your data.
 status: in development
 date: 2026-09
 section: focus
@@ -20,7 +20,7 @@ Every provider tells you your data stays where you put it. Almost nowhere is tha
 
 We went at it from below.
 
-Velve Auth is the first piece out the door, documented down to the decision process: what we chose, when, and why we ruled out the alternatives.
+velve-spec is the first piece we'll publish: how Velve is built and why, so nobody has to take our word for it.
 
 ## Why I built it
 
