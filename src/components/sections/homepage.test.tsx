@@ -11,6 +11,10 @@ const BASE_CONTENT = {
   "projects/score.md": fixtureProject("Score", "2026-08")
 };
 
+const FOUNDING = {
+  "projects/levo-studio.md": fixtureProject("Levo Studio", "2026-07", "section: founding\ndescription: The long Levo Studio text.\n")
+};
+
 let root = "";
 
 beforeEach(() => {
@@ -36,11 +40,12 @@ const rowLinks = (document: Document, section: string): string[][] =>
   Array.from(document.querySelectorAll(`#${section} li`), (row) => Array.from(row.querySelectorAll("a"), (link) => link.getAttribute("href") ?? ""));
 
 describe("Homepage", () => {
-  it("shows Building, Projects and Contact, and no Writing without notes", async () => {
+  it("shows Building, Projects and Contact, and no Founding or Writing without founding projects or notes", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
 
     expect(sectionLabels(document)).toEqual(["Building", "Projects", "Contact"]);
+    expect(document.querySelector("#founding")).toBeNull();
     expect(document.querySelector("#writing")).toBeNull();
     expect(document.querySelector('a[href^="/notes"]')).toBeNull();
   });
@@ -61,6 +66,20 @@ describe("Homepage", () => {
     expect(document.querySelector("#building li:nth-child(2) time")).toBeNull();
   });
 
+  it("shows every founding project as a block like the lead, between Building and Projects", async () => {
+    writeContentFixture(root, { ...BASE_CONTENT, ...FOUNDING });
+    const document = await renderHomepage();
+
+    expect(sectionLabels(document)).toEqual(["Building", "Founding", "Projects", "Contact"]);
+    const block = document.querySelector("#founding li");
+    expect(block?.className).toBe(document.querySelector("#building li")?.className);
+    expect(block?.querySelector("a")?.textContent).toBe("Levo Studio");
+    expect(Array.from(block?.querySelectorAll("p") ?? [], (node) => node.textContent)).toEqual(["The long Levo Studio text."]);
+    expect(rowLinks(document, "founding")).toEqual([["/projects/levo-studio"]]);
+    expect(rowLinks(document, "building")).toEqual([["/projects/velve"], ["/projects/velve-spec"]]);
+    expect(rowLinks(document, "projects")).toEqual([["/projects/score"]]);
+  });
+
   it("names the page with one h1 and links the profiles with accessible names", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
@@ -76,9 +95,10 @@ describe("Homepage", () => {
     expect(document.querySelector('#contact a[href="mailto:me@juliusgrimm.dev"]')?.textContent).toBe("me@juliusgrimm.dev");
   });
 
-  it("lists at most three notes newest first between Building and Projects, with a link to all writing", async () => {
+  it("lists at most three notes newest first between Founding and Projects, with a link to all writing", async () => {
     writeContentFixture(root, {
       ...BASE_CONTENT,
+      ...FOUNDING,
       "notes/a.md": fixtureNote("A", "2026-08-01"),
       "notes/b.md": fixtureNote("B", "2026-09-01"),
       "notes/c.md": fixtureNote("C", "2026-10-01"),
@@ -86,7 +106,7 @@ describe("Homepage", () => {
     });
     const document = await renderHomepage();
 
-    expect(sectionLabels(document)).toEqual(["Building", "Writing", "Projects", "Contact"]);
+    expect(sectionLabels(document)).toEqual(["Building", "Founding", "Writing", "Projects", "Contact"]);
     expect(rowLinks(document, "writing")).toEqual([["/notes/d"], ["/notes/c"], ["/notes/b"]]);
     const first = document.querySelector("#writing li");
     expect(first?.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-02");
