@@ -9,7 +9,7 @@ test("scrolling under a resting pointer does not hover a row, moving the pointer
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => Object.keys(document.body).some((key) => key.startsWith("__reactFiber$")))).toBe(true);
 
-  const row = page.locator("main a.row").last();
+  const row = page.locator("main .row").last();
   const target = await row.evaluate((element) => {
     const box = element.getBoundingClientRect();
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -20,7 +20,7 @@ test("scrolling under a resting pointer does not hover a row, moving the pointer
   await page.mouse.move(target.x, target.y);
   await page.mouse.wheel(0, target.scroll);
   await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(Math.round(target.scroll));
-  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("a.row") === document.querySelectorAll("main a.row")[document.querySelectorAll("main a.row").length - 1], target)).toBe(true);
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest(".row") === [...document.querySelectorAll("main .row")].at(-1), target)).toBe(true);
 
   await expect(page.locator("html")).toHaveAttribute("data-scrolling", "");
   await page.waitForTimeout(300);
@@ -38,16 +38,18 @@ test.describe("on a touch screen", () => {
     await page.goto("/");
     await expect.poll(() => page.evaluate(() => Object.keys(document.body).some((key) => key.startsWith("__reactFiber$")))).toBe(true);
 
-    const row = page.locator("main a.row").last();
+    const row = page.locator("main .row").last();
     await row.scrollIntoViewIfNeeded();
-    await row.evaluate((element) => element.addEventListener("click", (event) => event.preventDefault()));
+    await row.locator(".row-link").evaluate((element) => element.addEventListener("click", (event) => event.preventDefault()));
     await row.tap();
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("DOM.enable");
     await cdp.send("CSS.enable");
     const { root } = await cdp.send("DOM.getDocument");
-    const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "main a.row" });
-    await cdp.send("CSS.forcePseudoState", { nodeId: nodeIds.at(-1) ?? 0, forcedPseudoClasses: ["active", "hover"] });
+    for (const selector of ["main .row", "main .row-link"]) {
+      const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector });
+      await cdp.send("CSS.forcePseudoState", { nodeId: nodeIds.at(-1) ?? 0, forcedPseudoClasses: ["active", "hover"] });
+    }
 
     await expect(page.locator("html")).not.toHaveAttribute("data-pointer");
     await expect(row).toHaveCSS("background-color", RESTING_BACKGROUND);
