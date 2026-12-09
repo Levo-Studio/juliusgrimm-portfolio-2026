@@ -4,19 +4,18 @@ All content lives in `content/`. `pnpm content:check` validates it, and every bu
 
 ## Case studies
 
-One file per case study in `content/projects/`. The filename is the URL: `velve-auth.md` becomes `/projects/velve-auth`. Use lowercase letters, digits and hyphens.
+One file per case study in `content/projects/`. The filename is the URL: `velve-spec.md` becomes `/projects/velve-spec`. Use lowercase letters, digits and hyphens.
 
 ```md
 ---
-title: Velve Auth
-subtitle: Authentication library for TypeScript and PostgreSQL. Available on npm.
-date: 2026-09
-section: focus
+title: velve-spec
+subtitle: How Velve is built and why.
+status: not public yet
 parent: velve
-stack: [TypeScript, PostgreSQL, WebAuthn]
+date: 2026-12
+section: focus
+stack: [Markdown, Caprock, Gabbro, Basalt]
 links:
-  - label: GitHub
-    url: https://github.com/velve-dev/velve-auth
   - label: Velve waitlist
     url: https://velve.dev
 ---
@@ -95,7 +94,7 @@ const fencedCode = "is shown as it is, without highlighting";
 | `date` | yes | `YYYY-MM-DD`. The homepage lists notes newest first. |
 | `summary` | yes | One line. |
 | `tags` | no | Used as structured-data keywords; not shown on the page. |
-| `projects` | no | File names of the projects the note is about, like `[velve-auth]`. Default `[]`. The note then appears in the Writing section of each of those case studies; a case study no note names has no Writing section. The check fails on an unknown file name. |
+| `projects` | no | File names of the projects the note is about, like `[velve]`. Default `[]`. The note then appears in the Writing section of each of those case studies; a case study no note names has no Writing section. The check fails on an unknown file name. |
 | `draft` | no | `true` keeps the note off the live site. Default `false`. |
 
 The body is paragraphs, `##` subheadings, bullet lists (`-` or `*`), quotes (consecutive lines starting with `>`) and fenced code blocks. The page shows the reading time, the words divided by 230 and rounded up. Paragraphs, list items and quotes may contain `https` links, `mailto:` links to a plain address (`[me@example.com](mailto:me@example.com)`), `**strong**` and `` `inline code` ``. A line that starts with `#` but is no heading, like `#1 lesson`, stays text. Other heading levels, empty subheadings, unclosed code blocks and other fields fail the check. Published notes appear in the sitemap and carry `BlogPosting` structured data.
