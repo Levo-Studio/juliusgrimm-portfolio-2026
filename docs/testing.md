@@ -24,7 +24,8 @@ Playwright runs against `http://localhost:3000` (`playwright.config.ts`). The sp
 | `security.spec.ts` | CSP nonce on every page including case studies and notes, no CSP violations, security headers, local images only, sitemap, removed routes |
 | `legal.spec.ts` | legal pages in English, their footer links, the VAT number, no stale storage facts in the privacy policy |
 | `hover.spec.ts` | scrolling under a resting pointer leaves rows unhovered; moving the pointer hovers at once; a finger held on a row on a touch screen shows no hover or pressed state |
-| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every page, case study and note, desktop and mobile; landmarks, one `h1`, skip link; no sideways scrolling at 320 px, row dates on the title row, stack chips and the copyright on one line, rows as single links of at least 44 px, 44 px tap areas for small links |
+| `rows.spec.ts` | a click beside the title of the lead block, the founding block and a project row opens the case study, so does a tap on a touch screen; a block's title lights up only under the pointer; keyboard focus outlines a whole row, but only the title of a block |
+| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every page, case study and note, desktop and mobile; landmarks, one `h1`, skip link; no sideways scrolling at 320 px, row dates on the title row, stack chips and the copyright on one line, rows of at least 44 px with one link named after the title, 44 px tap areas for small links |
 
 Install the browser once with `pnpm exec playwright install chromium`.
 

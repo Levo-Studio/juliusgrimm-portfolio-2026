@@ -33,9 +33,9 @@ Every page is a stack of sections (`src/components/shared/section.tsx`): a 160 p
 
 Every page starts with the identity block (`src/components/shared/site-header.tsx`) inside the `header` landmark: the logo (`public/jg_logo.png`, 40 px in a circle with a hairline border), the name and "Privacy advocate". On the homepage the name is the page's `h1`; everywhere else it links home.
 
-Lists of projects and notes use one row (`src/components/shared/rows.tsx`): title in 500 weight, subtitle in muted 14 px text, and on the right the date in 12 px monospace (`Nov 2026` for notes, `09 / 2026` for maintained projects), separated by hairlines. The whole row is one link and the tap target.
+Lists of projects and notes use one row (`src/components/shared/rows.tsx`): title in 500 weight, subtitle in muted 14 px text, and on the right the date in 12 px monospace (`Nov 2026` for notes, `09 / 2026` for maintained projects), separated by hairlines. The title is the row's only link; a pseudo-element stretches it over the whole row (`.stretched-link`), so the whole row is the tap target while the link's name stays the title. The lead and founding blocks on the homepage are clickable on their whole area the same way, but look and hover like before: only the title lights up, and only under the pointer.
 
-Design tokens live in `src/app/globals.css`: colours (`bg` #070708, `fg` #EDEDED, `muted` #8F8F8F, `hairline` #1A1A1C, `line` #232325, `surface` #0F0F10, `raised` #111113, `accent` #5BE38B, `underline` #3A3A3D), four text sizes with their line heights (12/20, 14/20, 16/28, 20/28, plus 13/20 for stack chips) and the default transition (200 ms, `ease`). Small links that are not part of running text get the `.hit` class, which extends their tap area to at least 44 × 44 px without changing the layout. Focus is a 2 px accent outline.
+Design tokens live in `src/app/globals.css`: colours (`bg` #070708, `fg` #EDEDED, `muted` #8F8F8F, `hairline` #1A1A1C, `line` #232325, `surface` #0F0F10, `raised` #111113, `accent` #5BE38B, `underline` #3A3A3D), four text sizes with their line heights (12/20, 14/20, 16/28, 20/28, plus 13/20 for stack chips) and the default transition (200 ms, `ease`). Small links that are not part of running text get the `.hit` class, which extends their tap area to at least 44 × 44 px without changing the layout; a block title keeps it, so the title lights up in the same band as before. Focus is a 2 px accent outline; a focused row draws it around the whole row, a focused block around its title.
 
 ## Hover and touch
 
@@ -45,7 +45,7 @@ Every hover style uses the custom `hover` variant from `src/app/globals.css`:
 - The guard sets `data-scrolling` on `scroll` and removes it on the next `pointermove` that really changes the pointer position, and 150 ms after the scroll ends if the pointer moved in between. Content sliding under a resting cursor never lights up a row, and the first real movement shows the hover at once. There is no hover delay.
 - Touch input gets no hover and no pressed state, so a tap goes straight to the page without a flash, and `-webkit-tap-highlight-color` is transparent.
 
-A row's hover is a `#111113` tint, a 2 px accent edge and a 12 px shift of its content; icon buttons get a surface background and a border; links get an accent underline.
+A row's hover is a `#111113` tint, a 2 px accent edge, an accent title and a 12 px shift of its text (`.row-shift`; the date stays); the lead and founding blocks have no row hover, only their title turns accent under the pointer; icon buttons get a surface background and a border; links get an accent underline.
 
 ## Homepage
 
