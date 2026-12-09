@@ -12,7 +12,7 @@ const BASE_CONTENT = {
 };
 
 const FOUNDING = {
-  "projects/levo-studio.md": fixtureProject("Levo Studio", "2026-07", "section: founding\ndescription: The long Levo Studio text.\n")
+  "projects/levo-studio.md": fixtureProject("Levo Studio", "2026-07", "section: founding\ndescription: The long Levo Studio text.\nrole: Founder & Developer\n")
 };
 
 let root = "";
@@ -67,7 +67,7 @@ describe("Homepage", () => {
     expect(document.querySelector("#building li:nth-child(2) time")).toBeNull();
   });
 
-  it("shows every founding project as a block like the lead, between Building and Projects", async () => {
+  it("shows every founding project as a block like the lead with its role, between Building and Projects", async () => {
     writeContentFixture(root, { ...BASE_CONTENT, ...FOUNDING });
     const document = await renderHomepage();
 
@@ -75,11 +75,27 @@ describe("Homepage", () => {
     const block = document.querySelector("#founding li");
     expect(block?.className).toBe(document.querySelector("#building li")?.className);
     expect(block?.querySelector("a")?.textContent).toBe("Levo Studio");
-    expect(Array.from(block?.querySelectorAll("p") ?? [], (node) => node.textContent)).toEqual(["The long Levo Studio text."]);
-    expect(block?.querySelector("p")?.classList.contains("text-soft")).toBe(true);
+    const paragraphs = Array.from(block?.querySelectorAll("p") ?? []);
+    expect(paragraphs.map((node) => node.textContent)).toEqual(["The long Levo Studio text.", "Founder & Developer"]);
+    expect(paragraphs[0]?.classList.contains("text-soft")).toBe(true);
+    expect(paragraphs[1]?.className).toBe(document.querySelector("#building li p:last-child")?.className);
     expect(rowLinks(document, "founding")).toEqual([["/projects/levo-studio"]]);
     expect(rowLinks(document, "building")).toEqual([["/projects/velve"], ["/projects/velve-spec"]]);
     expect(rowLinks(document, "projects")).toEqual([["/projects/score"]]);
+  });
+
+  it("shows the status before the role when a block has both", async () => {
+    writeContentFixture(root, {
+      ...BASE_CONTENT,
+      "projects/levo-studio.md": fixtureProject("Levo Studio", "2026-07", "section: founding\nstatus: in development\nrole: Founder & Developer\n")
+    });
+    const document = await renderHomepage();
+
+    expect(Array.from(document.querySelectorAll("#founding li p"), (node) => node.textContent)).toEqual([
+      "Sub of Levo Studio.",
+      "Currently in development.",
+      "Founder & Developer"
+    ]);
   });
 
   it("names the page with one h1 and links the profiles with accessible names", async () => {

@@ -58,6 +58,7 @@ const projectFrontmatterSchema = z.strictObject({
   subtitle: text,
   description: text.optional(),
   status: text.optional(),
+  role: text.optional(),
   parent: z.string().regex(SLUG_PATTERN, "must be the file name of another project").optional(),
   date: z.string().regex(MONTH_PATTERN, "must be a month in the form YYYY-MM"),
   visible: z.boolean().default(true),

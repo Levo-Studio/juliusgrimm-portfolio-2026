@@ -19,6 +19,7 @@ export type Project = {
   subtitle: string;
   description?: string;
   status?: string;
+  role?: string;
   parent?: string;
   date: string;
   visible: boolean;

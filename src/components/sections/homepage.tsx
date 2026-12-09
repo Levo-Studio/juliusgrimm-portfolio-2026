@@ -16,6 +16,7 @@ const ProjectBlock = ({ project }: { project: Project }): React.JSX.Element => (
     </Link>
     <p className="mt-1.5 max-w-140 text-soft">{project.description ?? project.subtitle}</p>
     {project.status ? <p className="mt-1.5 text-sm leading-7 text-muted">Currently {project.status}.</p> : null}
+    {project.role ? <p className="mt-1.5 text-sm leading-7 text-muted">{project.role}</p> : null}
   </li>
 );
 
