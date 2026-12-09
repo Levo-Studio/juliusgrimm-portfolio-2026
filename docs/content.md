@@ -37,13 +37,13 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 |---|---|---|
 | `title` | yes | |
 | `subtitle` | yes | One line. Shown under the title of the case study and in every row that lists the project. |
-| `description` | no | Longer text for the lead project's block on the homepage. Falls back to `subtitle`. |
-| `status` | no | Lower case, like `in development`. The homepage shows "Currently in development." under the lead project, the case study "Since 09 / 2026 · in development". |
+| `description` | no | Longer text for the homepage block of the lead project and of every founding project. Falls back to `subtitle`. |
+| `status` | no | Lower case, like `in development`. The homepage shows "Currently in development." under the lead project and founding projects, the case study "Since 09 / 2026 · in development". |
 | `parent` | no | File name of another project this one belongs to, like `velve`. The case study then links back to the parent, says "part of Velve" and is listed under the parent's Parts. The check fails on an unknown file name. |
 | `date` | yes | `YYYY-MM`. The homepage lists projects newest first. |
 | `stack` | yes | Shown as chips in the Stack section. |
 | `links` | yes | `https` only. Shown as underlined text links in the Links section, labelled with `label`, in this order. |
-| `section` | no | `focus` or `maintained` (default). See [Homepage sections](#homepage-sections). |
+| `section` | no | `focus`, `founding` or `maintained` (default). See [Homepage sections](#homepage-sections). |
 | `lead` | no | `true` puts this focus project first, as the block at the top of Building. Only allowed with `section: focus`. |
 | `visible` | no | `false` hides the case study from the site. |
 
@@ -53,16 +53,17 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 
 ## Homepage sections
 
-The homepage lists case studies in two groups, both newest first:
+The homepage lists case studies in three groups, all newest first:
 
 - **Building**: projects with `section: focus`. The one with `lead: true` comes first as a block with its title, `description` and `status`; the others follow as rows with title and subtitle. Exactly one visible focus project must have `lead: true`, or the check fails.
+- **Founding**: projects with `section: founding`, each as a block like the lead, with its title, `description` and `status`. Left out when there is none.
 - **Projects**: everything with `section: maintained`, as rows with title, subtitle and month (`09 / 2026`).
 
 Every row links to the case study. Links, stack and body only appear on the case study.
 
 ## Notes
 
-A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. The three newest notes appear on the homepage in the "Writing" section between Building and Projects, with a link to `/notes`, which lists every note grouped by year; dates show as `Nov 2026`. Without a published note, the homepage shows no Writing section and neither `/notes` nor any `/notes/…` page exists.
+A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. The three newest notes appear on the homepage in the "Writing" section just before Projects, with a link to `/notes`, which lists every note grouped by year; dates show as `Nov 2026`. Without a published note, the homepage shows no Writing section and neither `/notes` nor any `/notes/…` page exists.
 
 ````md
 ---
