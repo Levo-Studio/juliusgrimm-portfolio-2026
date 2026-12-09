@@ -8,8 +8,8 @@ import { fixtureNote, fixtureProject, writeContentFixture } from "@/server/conte
 const LINKS = `links:
   - label: GitHub
     url: https://github.com/velve-dev/velve-spec
-  - label: "@velve/auth on npm"
-    url: https://www.npmjs.com/package/@velve/auth`;
+  - label: "@velve/cli on npm"
+    url: https://www.npmjs.com/package/@velve/cli`;
 
 const withLinks = (source: string): string =>
   source.replace("links: []", LINKS).replace("stack: [TypeScript]", "stack: [TypeScript, PostgreSQL]");
@@ -64,7 +64,7 @@ describe("case study page", () => {
     expect(Array.from(sectionOf(document, "Stack")?.querySelectorAll("li") ?? [], (chip) => chip.textContent)).toEqual(["TypeScript", "PostgreSQL"]);
     expect(Array.from(sectionOf(document, "Links")?.querySelectorAll("a") ?? [], (link) => link.textContent)).toEqual([
       "GitHub (opens in a new tab)",
-      "@velve/auth on npm (opens in a new tab)"
+      "@velve/cli on npm (opens in a new tab)"
     ]);
     expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/velve", "/projects/whodis"]);
   });
