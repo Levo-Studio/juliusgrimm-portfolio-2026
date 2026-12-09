@@ -53,9 +53,10 @@ A row's hover is a `#111113` tint, a 2 px accent edge and a 12 px shift of its c
 
 1. **Intro**: two paragraphs and the icon links GitHub, Email and LinkedIn as 36 px buttons. The copy and the contact sentence live in `src/components/sections/about-text.tsx`; the profile links in `src/lib/profile-links.ts`, email and phone in `src/lib/contact.ts`.
 2. **Building**: the lead focus project as a block (title link, `description`, "Currently {status}."), then the other focus projects as rows without a date.
-3. **Writing**: the three newest published notes and a link to `/notes`. Left out when there is no published note.
-4. **Projects**: one row per `maintained` project.
-5. **Contact**: one sentence with links to email, GitHub, LinkedIn and Levo Studio.
+3. **Founding**: every `founding` project as a block like the lead. Left out when there is none.
+4. **Writing**: the three newest published notes and a link to `/notes`. Left out when there is no published note.
+5. **Projects**: one row per `maintained` project.
+6. **Contact**: one sentence with links to email, GitHub, LinkedIn and Levo Studio.
 
 ## Motion
 
@@ -63,7 +64,7 @@ Motion is CSS only, in `src/app/globals.css`, with no animation library. On load
 
 ## Case studies and notes
 
-A case study (`src/app/projects/[slug]/page.tsx`) is one labelled section per block: the header (back link to Building, Projects or the parent project; `h1`; subtitle; a monospace line such as "Since 09 / 2026 · in development" or "09 / 2026 · part of Velve"), Context, Why, What it does (only when the file has it), Parts (projects whose `parent` is this one), Stack as chips, Writing (published notes that name the project in `projects`; left out when none does), Links as underlined text links and Next (the parent first, then the projects that follow in homepage order, two at most; not on the lead project).
+A case study (`src/app/projects/[slug]/page.tsx`) is one labelled section per block: the header (back link to Building, Founding, Projects or the parent project; `h1`; subtitle; a monospace line such as "Since 09 / 2026 · in development" or "09 / 2026 · part of Velve"), Context, Why, What it does (only when the file has it), Parts (projects whose `parent` is this one), Stack as chips, Writing (published notes that name the project in `projects`; left out when none does), Links as underlined text links and Next (the parent first, then the projects that follow in homepage order, two at most; not on the lead project).
 
 A note (`src/app/notes/[slug]/page.tsx`) has a back link to the writing index, the title as `h1`, a monospace line with month, "Draft" in `next dev` and the reading time (words divided by 230, rounded up, `src/lib/reading-time.ts`), the body (`src/components/shared/note-body.tsx`) and "More writing" rows for the other notes. Body spacing: 24 px between blocks, 40 px above a subheading, 8 px below it. Code blocks scroll sideways on their own instead of widening the page.
 

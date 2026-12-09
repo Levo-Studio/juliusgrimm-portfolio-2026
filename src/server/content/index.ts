@@ -44,6 +44,7 @@ export const getParts = (project: Project): Project[] =>
 type HomepageSections = {
   lead: Project | undefined;
   related: Project[];
+  founding: Project[];
   notes: Note[];
   maintained: Project[];
 };
@@ -54,6 +55,7 @@ export const getHomepageSections = (): HomepageSections => {
   return {
     lead: focus.find((project) => project.lead),
     related: focus.filter((project) => !project.lead),
+    founding: visibleProjects.filter((project) => project.section === "founding"),
     notes,
     maintained: visibleProjects.filter((project) => project.section === "maintained")
   };
@@ -62,8 +64,8 @@ export const getHomepageSections = (): HomepageSections => {
 const NEXT_PROJECT_COUNT = 2;
 
 const homepageOrder = (): Project[] => {
-  const { lead, related, maintained } = getHomepageSections();
-  return [...(lead ? [lead] : []), ...related, ...maintained];
+  const { lead, related, founding, maintained } = getHomepageSections();
+  return [...(lead ? [lead] : []), ...related, ...founding, ...maintained];
 };
 
 export const getNextProjects = (project: Project): Project[] => {

@@ -14,7 +14,7 @@ test("homepage shows Writing only when notes exist, and every note link works", 
 
   await page.goto("/");
   await expect(page.locator("main h2")).toHaveText(
-    notePaths.length > 0 ? ["Building", "Writing", "Projects", "Contact"] : ["Building", "Projects", "Contact"]
+    notePaths.length > 0 ? ["Building", "Founding", "Writing", "Projects", "Contact"] : ["Building", "Founding", "Projects", "Contact"]
   );
   await expect(page.locator("#writing")).toHaveCount(notePaths.length > 0 ? 1 : 0);
 

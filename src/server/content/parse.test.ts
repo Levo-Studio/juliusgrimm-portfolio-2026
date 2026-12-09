@@ -61,12 +61,16 @@ describe("parseProjectFile", () => {
   it("puts a project in the maintained section unless it says otherwise", () => {
     expect(parseProjectFile("reps.md", projectSource()).section).toBe("maintained");
     expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus`)).section).toBe("focus");
+    expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: founding`)).section).toBe("founding");
   });
 
   it("lets only a focus project lead", () => {
     expect(parseProjectFile("reps.md", projectSource()).lead).toBe(false);
     expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus\nlead: true`)).lead).toBe(true);
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nlead: true`)))).toEqual([
+      "lead: only a project with section: focus can lead"
+    ]);
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: founding\nlead: true`)))).toEqual([
       "lead: only a project with section: focus can lead"
     ]);
   });
