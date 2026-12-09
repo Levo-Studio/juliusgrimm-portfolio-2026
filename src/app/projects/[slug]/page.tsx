@@ -31,9 +31,15 @@ const metaDescription = (project: Project): string => {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.]+$/, "")}…`;
 };
 
+const SECTION_LINKS: Record<Project["section"], BackLink> = {
+  focus: { label: "Building", href: "/#building" },
+  founding: { label: "Founding", href: "/#founding" },
+  maintained: { label: "Projects", href: "/#projects" }
+};
+
 const backLink = (project: Project, parent: Project | null): BackLink => {
   if (parent) return { label: parent.title, href: `/projects/${parent.slug}` };
-  return project.section === "focus" ? { label: "Building", href: "/#building" } : { label: "Projects", href: "/#projects" };
+  return SECTION_LINKS[project.section];
 };
 
 const ProjectMeta = ({ project, parent }: { project: Project; parent: Project | null }): React.JSX.Element => (
