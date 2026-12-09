@@ -8,7 +8,7 @@ export const Intro = (): React.JSX.Element => (
     <p className="max-w-145">
       I care about who can see your data, where it lives and who gets to decide, and I&apos;d rather build the alternative than complain about it.
     </p>
-    <p className="mt-3.5 max-w-145">
+    <p className="mt-3.5 max-w-145 text-soft">
       So that&apos;s what I do: I start companies and shape their products end to end, from the problem and the architecture to what we deliberately leave out.
     </p>
     <p className="mt-3.5 max-w-145 text-muted">
