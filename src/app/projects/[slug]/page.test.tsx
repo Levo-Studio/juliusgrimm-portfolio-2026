@@ -82,6 +82,15 @@ describe("case study page", () => {
     expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/score", "/projects/velve"]);
   });
 
+  it("links a founding project back to Founding", async () => {
+    writeContentFixture(root, { "projects/levo-studio.md": fixtureProject("Levo Studio", "2026-07", "section: founding\n") });
+    const document = await renderProject("levo-studio");
+
+    expect(labels(document)).toEqual(["Founding", "Context", "Why", "Stack", "Next"]);
+    expect(document.querySelector("main .section-label a")?.getAttribute("href")).toBe("/#founding");
+    expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/whodis", "/projects/score"]);
+  });
+
   it("shows the lead project's status and parts, and no Next rows", async () => {
     const document = await renderProject("velve");
 
