@@ -35,7 +35,7 @@ Every page starts with the identity block (`src/components/shared/site-header.ts
 
 Lists of projects and notes use one row (`src/components/shared/rows.tsx`): title in 500 weight, subtitle in muted 14 px text, and on the right the date in 12 px monospace (`Nov 2026` for notes, `09 / 2026` for maintained projects), separated by hairlines. The title is the row's only link; a pseudo-element stretches it over the whole row (`.stretched-link`), so the whole row is the tap target while the link's name stays the title. The lead and founding blocks on the homepage are clickable on their whole area the same way, but look and hover like before: only the title lights up, and only under the pointer.
 
-Design tokens live in `src/app/globals.css`: colours (`bg` #070708, `fg` #EDEDED, `muted` #8F8F8F, `hairline` #1A1A1C, `line` #232325, `surface` #0F0F10, `raised` #111113, `accent` #5BE38B, `underline` #3A3A3D), four text sizes with their line heights (12/20, 14/20, 16/28, 20/28, plus 13/20 for stack chips) and the default transition (200 ms, `ease`). Small links that are not part of running text get the `.hit` class, which extends their tap area to at least 44 × 44 px without changing the layout; a block title keeps it, so the title lights up in the same band as before. Focus is a 2 px accent outline; a focused row draws it around the whole row, a focused block around its title.
+Design tokens live in `src/app/globals.css`: colours (`bg` #070708, `fg` #EDEDED, `muted` #8F8F8F, `soft` #BEBEBE, `hairline` #1A1A1C, `line` #232325, `surface` #0F0F10, `raised` #111113, `accent` #5BE38B, `underline` #3A3A3D), four text sizes with their line heights (12/20, 14/20, 16/28, 20/28, plus 13/20 for stack chips) and the default transition (200 ms, `ease`). Small links that are not part of running text get the `.hit` class, which extends their tap area to at least 44 × 44 px without changing the layout; a block title keeps it, so the title lights up in the same band as before. Focus is a 2 px accent outline; a focused row draws it around the whole row, a focused block around its title.
 
 ## Hover and touch
 
@@ -52,7 +52,7 @@ A row's hover is a `#111113` tint, a 2 px accent edge, an accent title and a 12 
 `src/components/sections/homepage.tsx`, in this order:
 
 1. **Intro**: two paragraphs and the icon links GitHub, Email and LinkedIn as 36 px buttons. The copy and the contact sentence live in `src/components/sections/about-text.tsx`; the profile links in `src/lib/profile-links.ts`, email and phone in `src/lib/contact.ts`.
-2. **Building**: the lead focus project as a block (title link, `description`, "Currently {status}."), then the other focus projects as rows without a date.
+2. **Building**: the lead focus project as a block (title link, `description`, "Currently {status}.", `role`), then the other focus projects as rows without a date.
 3. **Founding**: every `founding` project as a block like the lead. Left out when there is none.
 4. **Writing**: the three newest published notes and a link to `/notes`. Left out when there is no published note.
 5. **Projects**: one row per `maintained` project.

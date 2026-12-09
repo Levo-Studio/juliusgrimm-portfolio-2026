@@ -85,9 +85,14 @@ describe("parseProjectFile", () => {
     expect(parseProjectFile("hidden.md", projectSource(`${FRONTMATTER}\nvisible: false`)).visible).toBe(false);
   });
 
-  it("reads the optional description, status and parent", () => {
-    const project = parseProjectFile("auth.md", projectSource(`${FRONTMATTER}\ndescription: Longer text.\nstatus: in development\nparent: velve`));
-    expect(project).toMatchObject({ description: "Longer text.", status: "in development", parent: "velve" });
+  it("reads the optional description, status, role and parent", () => {
+    const project = parseProjectFile(
+      "auth.md",
+      projectSource(`${FRONTMATTER}\ndescription: Longer text.\nstatus: in development\nrole: Founder & Developer\nparent: velve`)
+    );
+    expect(project).toMatchObject({ description: "Longer text.", status: "in development", role: "Founder & Developer", parent: "velve" });
+    expect(parseProjectFile("reps.md", projectSource()).role).toBeUndefined();
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nrole: "  "`)))).toEqual(["role: must not be empty"]);
     expect(problemsOf(() => parseProjectFile("velve.md", projectSource(`${FRONTMATTER}\nparent: velve`)))).toEqual([
       "parent: a project cannot be its own parent"
     ]);

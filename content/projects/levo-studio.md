@@ -2,6 +2,7 @@
 title: Levo Studio
 subtitle: Software and websites that keep running after the invoice.
 description: Software and websites for practices, restaurants, clubs and founders — built in Tübingen, hosted in Amsterdam and kept running afterwards.
+role: Founder & Developer
 date: 2026-07
 section: founding
 stack: [TypeScript, Next.js, PostgreSQL, Swift, GitHub Actions, Scaleway]
