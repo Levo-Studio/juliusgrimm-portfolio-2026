@@ -267,8 +267,8 @@ Then the tests.`;
   });
 
   it("reads tags", () => {
-    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ntags: [Velve, TypeScript]`)).tags).toEqual([
-      "Velve",
+    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ntags: [Velve Spec, TypeScript]`)).tags).toEqual([
+      "Velve Spec",
       "TypeScript"
     ]);
   });
