@@ -7,16 +7,16 @@ type RowProps = { href: string; title: string; subtitle: string; meta?: React.Re
 export const RowList = ({ children }: { children: React.ReactNode }): React.JSX.Element => <ul className="rows">{children}</ul>;
 
 export const Row = ({ href, title, subtitle, meta }: RowProps): React.JSX.Element => (
-  <li>
-    <TextLink href={href} className="row">
-      <span className="row-inner">
-        <span className="row-text flex min-w-0 flex-1 flex-col gap-[3px]">
-          <span className="leading-6 font-medium">{title}</span>
-          <span className="text-sm text-muted">{subtitle}</span>
-        </span>
-        {meta ? <span className="flex-none pt-0.5 font-mono text-xs text-muted">{meta}</span> : null}
-      </span>
-    </TextLink>
+  <li className="row">
+    <div className="row-inner">
+      <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+        <TextLink href={href} className="row-link stretched-link leading-6 font-medium">
+          <span className="row-shift block">{title}</span>
+        </TextLink>
+        <span className="row-shift text-sm text-muted">{subtitle}</span>
+      </div>
+      {meta ? <span className="flex-none pt-0.5 font-mono text-xs text-muted">{meta}</span> : null}
+    </div>
   </li>
 );
 

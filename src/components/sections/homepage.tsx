@@ -9,18 +9,19 @@ import type { Project } from "@/types/project";
 
 const HOMEPAGE_NOTE_COUNT = 3;
 
-const LeadProject = ({ project }: { project: Project }): React.JSX.Element => (
+const ProjectBlock = ({ project }: { project: Project }): React.JSX.Element => (
   <li className="row py-[13px]">
-    <Link href={`/projects/${project.slug}`} className="hit text-lg font-medium">
-      {project.title}
+    <Link href={`/projects/${project.slug}`} className="block-link stretched-link text-lg font-medium">
+      <span className="block-title hit">{project.title}</span>
     </Link>
-    <p className="mt-1.5 max-w-140">{project.description ?? project.subtitle}</p>
+    <p className="mt-1.5 max-w-140 text-soft">{project.description ?? project.subtitle}</p>
     {project.status ? <p className="mt-1.5 text-sm leading-7 text-muted">Currently {project.status}.</p> : null}
+    {project.role ? <p className="mt-1.5 text-sm leading-7 text-muted">{project.role}</p> : null}
   </li>
 );
 
 export const Homepage = (): React.JSX.Element => {
-  const { lead, related, notes, maintained } = getHomepageSections();
+  const { lead, related, founding, notes, maintained } = getHomepageSections();
 
   return (
     <>
@@ -32,9 +33,18 @@ export const Homepage = (): React.JSX.Element => {
         {lead ? (
           <Section id="building" label="Building">
             <RowList>
-              <LeadProject project={lead} />
+              <ProjectBlock project={lead} />
               {related.map((project) => (
                 <ProjectRow key={project.slug} project={project} />
+              ))}
+            </RowList>
+          </Section>
+        ) : null}
+        {founding.length > 0 ? (
+          <Section id="founding" label="Founding">
+            <RowList>
+              {founding.map((project) => (
+                <ProjectBlock key={project.slug} project={project} />
               ))}
             </RowList>
           </Section>

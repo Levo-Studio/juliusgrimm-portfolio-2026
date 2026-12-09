@@ -81,11 +81,11 @@ test.describe("narrow screens", () => {
 
   test("row dates stay on the title row at the right edge", async ({ page }) => {
     await open(page, "/");
-    const rows = await page.locator("main a.row:has(time)").evaluateAll((links) =>
-      links.map((link) => {
-        const title = link.querySelector(".font-medium")?.getBoundingClientRect() ?? new DOMRect();
-        const date = link.querySelector("time")?.getBoundingClientRect() ?? new DOMRect();
-        const row = link.getBoundingClientRect();
+    const rows = await page.locator("main .row:has(time)").evaluateAll((items) =>
+      items.map((item) => {
+        const title = item.querySelector(".row-link")?.getBoundingClientRect() ?? new DOMRect();
+        const date = item.querySelector("time")?.getBoundingClientRect() ?? new DOMRect();
+        const row = item.getBoundingClientRect();
         return { onTitleRow: date.top < title.bottom, atRightEdge: Math.round(row.right - date.right) };
       })
     );
@@ -105,14 +105,18 @@ test.describe("narrow screens", () => {
     expect(await singleLineFlags(page.locator("footer > p"))).toEqual([true]);
   });
 
-  test("every homepage row is one link at least 44 px tall", async ({ page }) => {
+  test("every homepage row is at least 44 px tall and has one link named after its title", async ({ page }) => {
     await open(page, "/");
-    const rows = await page.locator("main a.row").all();
+    const rows = await page.locator("main .row").all();
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
       await row.scrollIntoViewIfNeeded();
       expect((await row.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
-      expect(await row.locator("a").count()).toBe(0);
+      const [title, subtitle] = (await row.innerText()).split("\n").filter(Boolean);
+      expect(title.length).toBeGreaterThan(0);
+      expect(subtitle.length).toBeGreaterThan(0);
+      await expect(row.locator("a")).toHaveCount(1);
+      await expect(row.getByRole("link")).toHaveAccessibleName(title);
     }
   });
 

@@ -61,12 +61,16 @@ describe("parseProjectFile", () => {
   it("puts a project in the maintained section unless it says otherwise", () => {
     expect(parseProjectFile("reps.md", projectSource()).section).toBe("maintained");
     expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus`)).section).toBe("focus");
+    expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: founding`)).section).toBe("founding");
   });
 
   it("lets only a focus project lead", () => {
     expect(parseProjectFile("reps.md", projectSource()).lead).toBe(false);
     expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus\nlead: true`)).lead).toBe(true);
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nlead: true`)))).toEqual([
+      "lead: only a project with section: focus can lead"
+    ]);
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: founding\nlead: true`)))).toEqual([
       "lead: only a project with section: focus can lead"
     ]);
   });
@@ -81,9 +85,14 @@ describe("parseProjectFile", () => {
     expect(parseProjectFile("hidden.md", projectSource(`${FRONTMATTER}\nvisible: false`)).visible).toBe(false);
   });
 
-  it("reads the optional description, status and parent", () => {
-    const project = parseProjectFile("auth.md", projectSource(`${FRONTMATTER}\ndescription: Longer text.\nstatus: in development\nparent: velve`));
-    expect(project).toMatchObject({ description: "Longer text.", status: "in development", parent: "velve" });
+  it("reads the optional description, status, role and parent", () => {
+    const project = parseProjectFile(
+      "auth.md",
+      projectSource(`${FRONTMATTER}\ndescription: Longer text.\nstatus: in development\nrole: Founder & Developer\nparent: velve`)
+    );
+    expect(project).toMatchObject({ description: "Longer text.", status: "in development", role: "Founder & Developer", parent: "velve" });
+    expect(parseProjectFile("reps.md", projectSource()).role).toBeUndefined();
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nrole: "  "`)))).toEqual(["role: must not be empty"]);
     expect(problemsOf(() => parseProjectFile("velve.md", projectSource(`${FRONTMATTER}\nparent: velve`)))).toEqual([
       "parent: a project cannot be its own parent"
     ]);
@@ -245,8 +254,8 @@ Then the tests.`;
   });
 
   it("reads the projects a note names", () => {
-    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [velve-auth]`)).projects).toEqual(["velve-auth"]);
-    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [Velve Auth]`)));
+    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [velve-spec]`)).projects).toEqual(["velve-spec"]);
+    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [Velve Spec]`)));
     expect(problems).toEqual(["projects.0: must be project file names"]);
   });
 
@@ -267,8 +276,8 @@ Then the tests.`;
   });
 
   it("reads tags", () => {
-    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ntags: [Velve Auth, TypeScript]`)).tags).toEqual([
-      "Velve Auth",
+    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ntags: [Velve Spec, TypeScript]`)).tags).toEqual([
+      "Velve Spec",
       "TypeScript"
     ]);
   });

@@ -9,7 +9,7 @@ The source of my portfolio at [juliusgrimm.dev](https://juliusgrimm.dev): case s
 
 ## Highlights
 
-- **A quiet homepage.** One column, one typeface, dark only: a short intro with profile links, then what I am building, my writing, my projects and how to reach me, each in a labelled section.
+- **A quiet homepage.** One column, one typeface, dark only: a short intro with profile links, then what I am building, what I have founded, my writing, my projects and how to reach me, each in a labelled section.
 - **Content as files.** Every case study and note is a Markdown file in `content/`. No database, no admin panel, nothing to log into.
 - **Validated before every build.** A broken case study fails the build instead of reaching the live site.
 - **No cookies, nothing stored in the browser, no tracking scripts.** Page views are counted on the server with truncated IP addresses.

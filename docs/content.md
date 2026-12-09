@@ -4,19 +4,18 @@ All content lives in `content/`. `pnpm content:check` validates it, and every bu
 
 ## Case studies
 
-One file per case study in `content/projects/`. The filename is the URL: `velve-auth.md` becomes `/projects/velve-auth`. Use lowercase letters, digits and hyphens.
+One file per case study in `content/projects/`. The filename is the URL: `velve-spec.md` becomes `/projects/velve-spec`. Use lowercase letters, digits and hyphens.
 
 ```md
 ---
-title: Velve Auth
-subtitle: Authentication library for TypeScript and PostgreSQL. Available on npm.
-date: 2026-09
-section: focus
+title: velve-spec
+subtitle: How Velve is built and why.
+status: not public yet
 parent: velve
-stack: [TypeScript, PostgreSQL, WebAuthn]
+date: 2026-12
+section: focus
+stack: [Markdown, Caprock, Gabbro, Basalt]
 links:
-  - label: GitHub
-    url: https://github.com/velve-dev/velve-auth
   - label: Velve waitlist
     url: https://velve.dev
 ---
@@ -38,13 +37,14 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 |---|---|---|
 | `title` | yes | |
 | `subtitle` | yes | One line. Shown under the title of the case study and in every row that lists the project. |
-| `description` | no | Longer text for the lead project's block on the homepage. Falls back to `subtitle`. |
-| `status` | no | Lower case, like `in development`. The homepage shows "Currently in development." under the lead project, the case study "Since 09 / 2026 · in development". |
+| `description` | no | Longer text for the homepage block of the lead project and of every founding project. Falls back to `subtitle`. |
+| `status` | no | Lower case, like `in development`. The homepage shows "Currently in development." under the lead project and founding projects, the case study "Since 09 / 2026 · in development". |
+| `role` | no | One line, like `Founder & Developer`. The homepage shows it as it is under the block of the lead project and of every founding project, after the status. The case study does not show it. |
 | `parent` | no | File name of another project this one belongs to, like `velve`. The case study then links back to the parent, says "part of Velve" and is listed under the parent's Parts. The check fails on an unknown file name. |
 | `date` | yes | `YYYY-MM`. The homepage lists projects newest first. |
 | `stack` | yes | Shown as chips in the Stack section. |
 | `links` | yes | `https` only. Shown as underlined text links in the Links section, labelled with `label`, in this order. |
-| `section` | no | `focus` or `maintained` (default). See [Homepage sections](#homepage-sections). |
+| `section` | no | `focus`, `founding` or `maintained` (default). See [Homepage sections](#homepage-sections). |
 | `lead` | no | `true` puts this focus project first, as the block at the top of Building. Only allowed with `section: focus`. |
 | `visible` | no | `false` hides the case study from the site. |
 
@@ -54,16 +54,17 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 
 ## Homepage sections
 
-The homepage lists case studies in two groups, both newest first:
+The homepage lists case studies in three groups, all newest first:
 
-- **Building**: projects with `section: focus`. The one with `lead: true` comes first as a block with its title, `description` and `status`; the others follow as rows with title and subtitle. Exactly one visible focus project must have `lead: true`, or the check fails.
+- **Building**: projects with `section: focus`. The one with `lead: true` comes first as a block with its title, `description`, `status` and `role`; the others follow as rows with title and subtitle. Exactly one visible focus project must have `lead: true`, or the check fails.
+- **Founding**: projects with `section: founding`, each as a block like the lead, with its title, `description`, `status` and `role`. Left out when there is none.
 - **Projects**: everything with `section: maintained`, as rows with title, subtitle and month (`09 / 2026`).
 
 Every row links to the case study. Links, stack and body only appear on the case study.
 
 ## Notes
 
-A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. The three newest notes appear on the homepage in the "Writing" section between Building and Projects, with a link to `/notes`, which lists every note grouped by year; dates show as `Nov 2026`. Without a published note, the homepage shows no Writing section and neither `/notes` nor any `/notes/…` page exists.
+A small build log. One file per note in `content/notes/`; the filename is the URL: `first-week.md` becomes `/notes/first-week`. The folder may be missing or empty. The three newest notes appear on the homepage in the "Writing" section just before Projects, with a link to `/notes`, which lists every note grouped by year; dates show as `Nov 2026`. Without a published note, the homepage shows no Writing section and neither `/notes` nor any `/notes/…` page exists.
 
 ````md
 ---
@@ -95,7 +96,7 @@ const fencedCode = "is shown as it is, without highlighting";
 | `date` | yes | `YYYY-MM-DD`. The homepage lists notes newest first. |
 | `summary` | yes | One line. |
 | `tags` | no | Used as structured-data keywords; not shown on the page. |
-| `projects` | no | File names of the projects the note is about, like `[velve-auth]`. Default `[]`. The note then appears in the Writing section of each of those case studies; a case study no note names has no Writing section. The check fails on an unknown file name. |
+| `projects` | no | File names of the projects the note is about, like `[velve]`. Default `[]`. The note then appears in the Writing section of each of those case studies; a case study no note names has no Writing section. The check fails on an unknown file name. |
 | `draft` | no | `true` keeps the note off the live site. Default `false`. |
 
 The body is paragraphs, `##` subheadings, bullet lists (`-` or `*`), quotes (consecutive lines starting with `>`) and fenced code blocks. The page shows the reading time, the words divided by 230 and rounded up. Paragraphs, list items and quotes may contain `https` links, `mailto:` links to a plain address (`[me@example.com](mailto:me@example.com)`), `**strong**` and `` `inline code` ``. A line that starts with `#` but is no heading, like `#1 lesson`, stays text. Other heading levels, empty subheadings, unclosed code blocks and other fields fail the check. Published notes appear in the sitemap and carry `BlogPosting` structured data.

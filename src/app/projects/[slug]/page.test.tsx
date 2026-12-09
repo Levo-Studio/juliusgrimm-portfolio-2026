@@ -7,9 +7,9 @@ import { fixtureNote, fixtureProject, writeContentFixture } from "@/server/conte
 
 const LINKS = `links:
   - label: GitHub
-    url: https://github.com/velve-dev/velve-auth
-  - label: "@velve/auth on npm"
-    url: https://www.npmjs.com/package/@velve/auth`;
+    url: https://github.com/velve-dev/velve-spec
+  - label: "@velve/cli on npm"
+    url: https://www.npmjs.com/package/@velve/cli`;
 
 const withLinks = (source: string): string =>
   source.replace("links: []", LINKS).replace("stack: [TypeScript]", "stack: [TypeScript, PostgreSQL]");
@@ -22,10 +22,10 @@ beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "project-page-test-"));
   writeContentFixture(root, {
     "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\nstatus: in development\n"),
-    "projects/velve-auth.md": withLinks(fixtureProject("Velve Auth", "2026-09", "section: focus\nparent: velve\n")) + FEATURES,
+    "projects/velve-spec.md": withLinks(fixtureProject("velve-spec", "2026-09", "section: focus\nparent: velve\n")) + FEATURES,
     "projects/whodis.md": fixtureProject("whodis", "2026-09"),
     "projects/score.md": fixtureProject("Score", "2026-08"),
-    "notes/actor.md": fixtureNote("Actor", "2026-11-02", "projects: [velve-auth]\n"),
+    "notes/actor.md": fixtureNote("Actor", "2026-11-02", "projects: [velve-spec]\n"),
     "notes/other.md": fixtureNote("Other", "2026-11-03")
   });
   vi.spyOn(process, "cwd").mockReturnValue(root);
@@ -51,10 +51,10 @@ const rowHrefs = (section: Element | null): string[] => Array.from(section?.quer
 
 describe("case study page", () => {
   it("renders the header, every block the content has and the parent as the way back", async () => {
-    const document = await renderProject("velve-auth");
+    const document = await renderProject("velve-spec");
 
     expect(labels(document)).toEqual(["Velve", "Context", "Why", "What it does", "Stack", "Writing", "Links", "Next"]);
-    expect(Array.from(document.querySelectorAll("h1"), (node) => node.textContent)).toEqual(["Velve Auth"]);
+    expect(Array.from(document.querySelectorAll("h1"), (node) => node.textContent)).toEqual(["velve-spec"]);
     expect(document.querySelector("main .section-label a")?.getAttribute("href")).toBe("/projects/velve");
     expect(document.querySelector("main p.font-mono")?.textContent).toBe("09 / 2026 · part of Velve");
     expect(Array.from(sectionOf(document, "What it does")?.querySelectorAll("li") ?? [], (item) => item.textContent)).toEqual([
@@ -64,13 +64,13 @@ describe("case study page", () => {
     expect(Array.from(sectionOf(document, "Stack")?.querySelectorAll("li") ?? [], (chip) => chip.textContent)).toEqual(["TypeScript", "PostgreSQL"]);
     expect(Array.from(sectionOf(document, "Links")?.querySelectorAll("a") ?? [], (link) => link.textContent)).toEqual([
       "GitHub (opens in a new tab)",
-      "@velve/auth on npm (opens in a new tab)"
+      "@velve/cli on npm (opens in a new tab)"
     ]);
     expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/velve", "/projects/whodis"]);
   });
 
   it("lists exactly the notes that name the project under Writing", async () => {
-    const document = await renderProject("velve-auth");
+    const document = await renderProject("velve-spec");
     expect(rowHrefs(sectionOf(document, "Writing"))).toEqual(["/notes/actor"]);
   });
 
@@ -82,12 +82,21 @@ describe("case study page", () => {
     expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/score", "/projects/velve"]);
   });
 
+  it("links a founding project back to Founding", async () => {
+    writeContentFixture(root, { "projects/levo-studio.md": fixtureProject("Levo Studio", "2026-07", "section: founding\n") });
+    const document = await renderProject("levo-studio");
+
+    expect(labels(document)).toEqual(["Founding", "Context", "Why", "Stack", "Next"]);
+    expect(document.querySelector("main .section-label a")?.getAttribute("href")).toBe("/#founding");
+    expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/whodis", "/projects/score"]);
+  });
+
   it("shows the lead project's status and parts, and no Next rows", async () => {
     const document = await renderProject("velve");
 
     expect(labels(document)).toEqual(["Building", "Context", "Why", "Parts", "Stack"]);
     expect(document.querySelector("main .section-label a")?.getAttribute("href")).toBe("/#building");
     expect(document.querySelector("main p.font-mono")?.textContent).toBe("Since 09 / 2026 · in development");
-    expect(rowHrefs(sectionOf(document, "Parts"))).toEqual(["/projects/velve-auth"]);
+    expect(rowHrefs(sectionOf(document, "Parts"))).toEqual(["/projects/velve-spec"]);
   });
 });

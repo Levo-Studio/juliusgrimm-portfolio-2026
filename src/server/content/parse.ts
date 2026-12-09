@@ -58,10 +58,11 @@ const projectFrontmatterSchema = z.strictObject({
   subtitle: text,
   description: text.optional(),
   status: text.optional(),
+  role: text.optional(),
   parent: z.string().regex(SLUG_PATTERN, "must be the file name of another project").optional(),
   date: z.string().regex(MONTH_PATTERN, "must be a month in the form YYYY-MM"),
   visible: z.boolean().default(true),
-  section: z.enum(["focus", "maintained"]).default("maintained"),
+  section: z.enum(["focus", "founding", "maintained"]).default("maintained"),
   lead: z.boolean().default(false),
   stack: z.array(text),
   links: z.array(z.strictObject({ label: text, url: httpsUrl }))

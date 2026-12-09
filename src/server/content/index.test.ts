@@ -73,11 +73,11 @@ describe("readContent", () => {
 
   it("orders projects newest first, then by slug", () => {
     writeContent({
-      "projects/velve-auth.md": project("B", "2026-09"),
+      "projects/velve-spec.md": project("B", "2026-09"),
       "projects/velve.md": project("A", "2026-09"),
       "projects/reps.md": project("C", "2026-08")
     });
-    expect(readContent(root).projects.map((entry) => entry.slug)).toEqual(["velve", "velve-auth", "reps"]);
+    expect(readContent(root).projects.map((entry) => entry.slug)).toEqual(["velve", "velve-spec", "reps"]);
   });
 
   it("needs exactly one visible lead among the focus projects", () => {
@@ -150,10 +150,12 @@ describe("content getters", () => {
     expect(getNoteBySlug("missing")).toBeNull();
   });
 
-  it("group the homepage into the focus lead, related focus projects, notes and maintained projects", async () => {
+  it("group the homepage into the focus lead, related focus projects, founding projects, notes and maintained projects", async () => {
     writeContent({
       "projects/lead.md": project("Lead", "2026-09", "section: focus\nlead: true\n"),
       "projects/related.md": project("Related", "2026-08", "section: focus\n"),
+      "projects/company.md": project("Company", "2026-05", "section: founding\n"),
+      "projects/studio.md": project("Studio", "2026-07", "section: founding\n"),
       "projects/kept.md": project("Kept", "2026-07"),
       "projects/hidden.md": project("Hidden", "2026-06", "visible: false\n")
     });
@@ -163,6 +165,7 @@ describe("content getters", () => {
     const sections = getHomepageSections();
     expect(sections.lead?.slug).toBe("lead");
     expect(sections.related.map((entry) => entry.slug)).toEqual(["related"]);
+    expect(sections.founding.map((entry) => entry.slug)).toEqual(["studio", "company"]);
     expect(sections.maintained.map((entry) => entry.slug)).toEqual(["kept"]);
     expect(sections.notes).toEqual([]);
   });
@@ -171,6 +174,7 @@ describe("content getters", () => {
     writeContent({
       "projects/lead.md": project("Lead", "2026-09", "section: focus\nlead: true\n"),
       "projects/part.md": project("Part", "2026-08", "section: focus\nparent: lead\n"),
+      "projects/studio.md": project("Studio", "2026-05", "section: founding\n"),
       "projects/kept.md": project("Kept", "2026-07"),
       "projects/old.md": project("Old", "2026-06"),
       "notes/about-part.md": note("About part", "2026-11-02", "projects: [part]\n"),
@@ -185,7 +189,8 @@ describe("content getters", () => {
     expect(getNotesAbout("kept")).toEqual([]);
     expect(slugs(getParts(bySlug("lead")))).toEqual(["part"]);
     expect(getNextProjects(bySlug("lead"))).toEqual([]);
-    expect(slugs(getNextProjects(bySlug("part")))).toEqual(["lead", "kept"]);
+    expect(slugs(getNextProjects(bySlug("part")))).toEqual(["lead", "studio"]);
+    expect(slugs(getNextProjects(bySlug("studio")))).toEqual(["kept", "old"]);
     expect(slugs(getNextProjects(bySlug("old")))).toEqual(["lead", "part"]);
   });
 

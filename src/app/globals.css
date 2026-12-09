@@ -11,6 +11,7 @@
   --color-bg: #070708;
   --color-fg: #ededed;
   --color-muted: #8f8f8f;
+  --color-soft: #bebebe;
   --color-hairline: #1a1a1c;
   --color-line: #232325;
   --color-underline: #3a3a3d;
@@ -108,10 +109,29 @@
   }
 
   .row {
-    display: block;
+    position: relative;
     border-bottom: 1px solid var(--color-hairline);
     transition: background-color var(--default-transition-duration) var(--default-transition-timing-function),
       box-shadow var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+
+  .row:has(.row-link) {
+    @variant hover {
+      background-color: var(--color-raised);
+      box-shadow: inset 2px 0 0 var(--color-accent);
+
+      @media (prefers-reduced-motion: no-preference) {
+        & .row-shift {
+          translate: 12px 0;
+        }
+      }
+    }
+  }
+
+  .row:has(.row-link:focus-visible) {
+    z-index: 1;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   .row-inner {
@@ -121,22 +141,38 @@
     padding-block: 13px;
   }
 
-  .row-text {
-    transition: translate var(--default-transition-duration) var(--default-transition-timing-function);
+  .row-link {
+    transition: none;
+
+    &:focus-visible {
+      outline: none;
+    }
   }
 
-  a.row {
-    @variant hover {
-      background-color: var(--color-raised);
-      box-shadow: inset 2px 0 0 var(--color-accent);
-      text-decoration-line: none;
+  .stretched-link::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1px;
+    z-index: 1;
+  }
 
-      @media (prefers-reduced-motion: no-preference) {
-        & .row-text {
-          translate: 12px 0;
-        }
-      }
+  .block-link {
+    @variant hover {
+      color: inherit;
     }
+  }
+
+  .block-title {
+    z-index: 2;
+    transition: color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    @variant hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .row-shift {
+    transition: translate var(--default-transition-duration) var(--default-transition-timing-function);
   }
 
   .brand-name {
