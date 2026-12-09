@@ -60,6 +60,7 @@ describe("Homepage", () => {
       "The long Velve text.",
       "Currently in development."
     ]);
+    expect(lead?.querySelector("p")?.classList.contains("text-soft")).toBe(true);
     expect(rowLinks(document, "building")).toEqual([["/projects/velve"], ["/projects/velve-spec"]]);
     expect(rowLinks(document, "projects")).toEqual([["/projects/score"]]);
     expect(document.querySelector("#projects time")?.textContent).toBe("08 / 2026");
@@ -75,6 +76,7 @@ describe("Homepage", () => {
     expect(block?.className).toBe(document.querySelector("#building li")?.className);
     expect(block?.querySelector("a")?.textContent).toBe("Levo Studio");
     expect(Array.from(block?.querySelectorAll("p") ?? [], (node) => node.textContent)).toEqual(["The long Levo Studio text."]);
+    expect(block?.querySelector("p")?.classList.contains("text-soft")).toBe(true);
     expect(rowLinks(document, "founding")).toEqual([["/projects/levo-studio"]]);
     expect(rowLinks(document, "building")).toEqual([["/projects/velve"], ["/projects/velve-spec"]]);
     expect(rowLinks(document, "projects")).toEqual([["/projects/score"]]);
