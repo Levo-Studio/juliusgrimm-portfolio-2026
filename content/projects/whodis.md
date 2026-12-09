@@ -1,6 +1,6 @@
 ---
 title: whodis
-subtitle: Domain lookup that shows who is behind a domain, in one place.
+subtitle: Terminal tool that shows who is behind a domain.
 date: 2026-09
 stack: [Node.js, JavaScript, DNS, TLS, RDAP, npm]
 links:
@@ -12,10 +12,22 @@ links:
 
 ## Context
 
-A command-line tool that takes a domain and tells you where it actually lives: IP addresses, redirects, response time, the SSL certificate and how long it has left, the DNS provider, the hosting platform and whether a CDN sits in front. No dependencies, installed from npm as whodiskit.
+A small terminal tool that shows where a domain is hosted, who runs its DNS and whether it sits behind a CDN. Node.js, zero dependencies, written mostly by hand.
 
 ## Why I built it
 
-Every time someone asked where a website is really hosted, I ended up with four browser tabs, a dig command and a guess. whodis does the guessing for me, with a points system for spotting proxies, so "probably behind Cloudflare" turns into an answer with reasons.
+I check where things are hosted almost every day. When a tool catches my eye, I want to know whose servers it runs on, who runs its DNS and whether it hides behind Cloudflare. That meant `dig`, `curl -I` and `openssl s_client` for one question, every single time — three commands too many.
 
-It prints everything in color, because plain text is for people with no joy.
+I wanted one command that answers it, and I wanted to write a small terminal program, mostly because I felt like it.
+
+I wrote whodis myself, on purpose. AI is great and I use it for most of my work, but for something this small I wanted the fun of writing it. AI stayed a tool — code completion and the odd tedious function — and the rest of the roughly 1,700 lines I typed myself.
+
+I made whodis show its working instead of just guessing. Proxy detection is a points system: an IP inside a CDN's published range is worth 5, a CDN header 3, a matching server header 1. Five or more means proxied, three or four means likely proxied, and `--detailed` lists the reasons.
+
+I kept it at zero dependencies. The CDN ranges and the RDAP server list ship as snapshots, so nothing gets downloaded at runtime and there's no build step.
+
+The only outside service it talks to is ipinfo.io, and that only gets the IP address, never the domain you're looking up. When a registry like DENIC doesn't publish registrar data, whodis leaves the section out rather than making something up.
+
+whodis is small and nothing about it is security-critical, so it's in maintenance mode: I fix things now and then, but no new features are planned. The code is public, so if you want something, write to me or open a pull request.
+
+A lookup tool you can't check is just another black box — this one prints its reasons and lists every server it talks to.

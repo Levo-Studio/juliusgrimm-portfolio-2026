@@ -73,11 +73,11 @@ describe("readContent", () => {
 
   it("orders projects newest first, then by slug", () => {
     writeContent({
-      "projects/velve-auth.md": project("B", "2026-09"),
+      "projects/velve-spec.md": project("B", "2026-09"),
       "projects/velve.md": project("A", "2026-09"),
       "projects/reps.md": project("C", "2026-08")
     });
-    expect(readContent(root).projects.map((entry) => entry.slug)).toEqual(["velve", "velve-auth", "reps"]);
+    expect(readContent(root).projects.map((entry) => entry.slug)).toEqual(["velve", "velve-spec", "reps"]);
   });
 
   it("needs exactly one visible lead among the focus projects", () => {
