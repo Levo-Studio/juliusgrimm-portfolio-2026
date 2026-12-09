@@ -9,7 +9,7 @@ import type { Project } from "@/types/project";
 
 const HOMEPAGE_NOTE_COUNT = 3;
 
-const LeadProject = ({ project }: { project: Project }): React.JSX.Element => (
+const ProjectBlock = ({ project }: { project: Project }): React.JSX.Element => (
   <li className="row py-[13px]">
     <Link href={`/projects/${project.slug}`} className="hit text-lg font-medium">
       {project.title}
@@ -20,7 +20,7 @@ const LeadProject = ({ project }: { project: Project }): React.JSX.Element => (
 );
 
 export const Homepage = (): React.JSX.Element => {
-  const { lead, related, notes, maintained } = getHomepageSections();
+  const { lead, related, founding, notes, maintained } = getHomepageSections();
 
   return (
     <>
@@ -32,9 +32,18 @@ export const Homepage = (): React.JSX.Element => {
         {lead ? (
           <Section id="building" label="Building">
             <RowList>
-              <LeadProject project={lead} />
+              <ProjectBlock project={lead} />
               {related.map((project) => (
                 <ProjectRow key={project.slug} project={project} />
+              ))}
+            </RowList>
+          </Section>
+        ) : null}
+        {founding.length > 0 ? (
+          <Section id="founding" label="Founding">
+            <RowList>
+              {founding.map((project) => (
+                <ProjectBlock key={project.slug} project={project} />
               ))}
             </RowList>
           </Section>
