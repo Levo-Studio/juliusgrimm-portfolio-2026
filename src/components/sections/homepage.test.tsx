@@ -7,7 +7,7 @@ import { fixtureNote, fixtureProject, writeContentFixture } from "@/server/conte
 
 const BASE_CONTENT = {
   "projects/velve.md": fixtureProject("Velve", "2026-09", "section: focus\nlead: true\nstatus: in development\ndescription: The long Velve text.\n"),
-  "projects/velve-auth.md": fixtureProject("Velve Auth", "2026-09", "section: focus\n"),
+  "projects/velve-spec.md": fixtureProject("velve-spec", "2026-09", "section: focus\n"),
   "projects/score.md": fixtureProject("Score", "2026-08")
 };
 
@@ -55,7 +55,7 @@ describe("Homepage", () => {
       "The long Velve text.",
       "Currently in development."
     ]);
-    expect(rowLinks(document, "building")).toEqual([["/projects/velve"], ["/projects/velve-auth"]]);
+    expect(rowLinks(document, "building")).toEqual([["/projects/velve"], ["/projects/velve-spec"]]);
     expect(rowLinks(document, "projects")).toEqual([["/projects/score"]]);
     expect(document.querySelector("#projects time")?.textContent).toBe("08 / 2026");
     expect(document.querySelector("#building li:nth-child(2) time")).toBeNull();

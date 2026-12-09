@@ -245,8 +245,8 @@ Then the tests.`;
   });
 
   it("reads the projects a note names", () => {
-    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [velve-auth]`)).projects).toEqual(["velve-auth"]);
-    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [Velve Auth]`)));
+    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [velve-spec]`)).projects).toEqual(["velve-spec"]);
+    const problems = problemsOf(() => parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\nprojects: [Velve Spec]`)));
     expect(problems).toEqual(["projects.0: must be project file names"]);
   });
 
@@ -267,8 +267,8 @@ Then the tests.`;
   });
 
   it("reads tags", () => {
-    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ntags: [Velve Auth, TypeScript]`)).tags).toEqual([
-      "Velve Auth",
+    expect(parseNoteFile("first-week.md", noteSource(`${NOTE_FRONTMATTER}\ntags: [Velve, TypeScript]`)).tags).toEqual([
+      "Velve",
       "TypeScript"
     ]);
   });
