@@ -52,7 +52,7 @@ A row's hover is a `#111113` tint, a 2 px accent edge, an accent title and a 12 
 `src/components/sections/homepage.tsx`, in this order:
 
 1. **Intro**: two paragraphs and the icon links GitHub, Email and LinkedIn as 36 px buttons. The copy and the contact sentence live in `src/components/sections/about-text.tsx`; the profile links in `src/lib/profile-links.ts`, email and phone in `src/lib/contact.ts`.
-2. **Building**: the lead focus project as a block (title link, `description`, "Currently {status}."), then the other focus projects as rows without a date.
+2. **Building**: the lead focus project as a block (title link, `description`, "Currently {status}.", `role`), then the other focus projects as rows without a date.
 3. **Founding**: every `founding` project as a block like the lead. Left out when there is none.
 4. **Writing**: the three newest published notes and a link to `/notes`. Left out when there is no published note.
 5. **Projects**: one row per `maintained` project.
