@@ -30,6 +30,8 @@ export type Project = {
   context: Paragraph[];
   whyBuilt: Paragraph[];
   features: Paragraph[];
+  result: Paragraph[];
+  hindsight: Paragraph[];
 };
 
 export type NoteBlock =

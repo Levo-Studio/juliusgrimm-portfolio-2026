@@ -17,7 +17,13 @@ const LIST_ITEM_PATTERN = /^[-*]\s+(\S.*)$/;
 const CONTINUATION_PATTERN = /^\s+\S/;
 const QUOTE_PATTERN = /^>\s?(.*)$/;
 
-const SECTIONS = { Context: "context", "Why I built it": "whyBuilt", "What it does": "features" } as const;
+const SECTIONS = {
+  Context: "context",
+  "Why I built it": "whyBuilt",
+  "What it does": "features",
+  Result: "result",
+  "In hindsight": "hindsight"
+} as const;
 type SectionTitle = keyof typeof SECTIONS;
 type SectionKey = (typeof SECTIONS)[SectionTitle];
 const SECTION_TITLES = Object.keys(SECTIONS) as SectionTitle[];
@@ -236,7 +242,9 @@ export const parseProjectFile = (file: string, source: string): Project => {
     ...frontmatter.data,
     context: body.sections.context,
     whyBuilt: body.sections.whyBuilt,
-    features: body.sections.features ?? []
+    features: body.sections.features ?? [],
+    result: body.sections.result ?? [],
+    hindsight: body.sections.hindsight ?? []
   };
 };
 

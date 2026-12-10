@@ -56,6 +56,8 @@ describe("parseProjectFile", () => {
         { text: " was a CRM.", href: null }
       ]
     ]);
+    expect(project.result).toEqual([]);
+    expect(project.hindsight).toEqual([]);
   });
 
   it("puts a project in the maintained section unless it says otherwise", () => {
@@ -111,6 +113,35 @@ describe("parseProjectFile", () => {
     ]);
   });
 
+  it("reads optional Result and In hindsight sections as paragraphs", () => {
+    const body = `${BODY}\n\n## Result\n\nShipped in **May**.\n\nStill in use.\n\n## In hindsight\n\nI would start with \`SQLite\`.`;
+    const project = parseProjectFile("reps.md", projectSource(FRONTMATTER, body));
+    expect(project.result).toEqual([
+      [
+        { text: "Shipped in ", href: null },
+        { text: "May", href: null, format: "strong" },
+        { text: ".", href: null }
+      ],
+      [{ text: "Still in use.", href: null }]
+    ]);
+    expect(project.hindsight).toEqual([
+      [
+        { text: "I would start with ", href: null },
+        { text: "SQLite", href: null, format: "code" },
+        { text: ".", href: null }
+      ]
+    ]);
+  });
+
+  it("rejects an empty Result or In hindsight section", () => {
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, `${BODY}\n\n## Result\n`)))).toEqual([
+      'section "## Result" is empty'
+    ]);
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, `${BODY}\n\n## In hindsight\n\n   \n`)))).toEqual([
+      'section "## In hindsight" is empty'
+    ]);
+  });
+
   it("rejects a missing section", () => {
     const body = "## Context\n\nOnly context.";
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
@@ -122,7 +153,7 @@ describe("parseProjectFile", () => {
     const body = `Intro.\n\n${BODY}\n\n## Context\n\nAgain.\n\n## Roadmap\n\nLater.`;
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
       'section "## Context" appears more than once',
-      'unknown section "## Roadmap", expected only "## Context", "## Why I built it", "## What it does"',
+      'unknown section "## Roadmap", expected only "## Context", "## Why I built it", "## What it does", "## Result", "## In hindsight"',
       "text before the first ## heading"
     ]);
   });
