@@ -17,6 +17,10 @@ My 2026 portfolio: selected projects, infrastructure experiments and the dangero
 
 Every case study is a Markdown file in the repository. No database, no admin panel, nothing to log into.
 
-## Why I built it
+## Problem
 
 My old portfolio was from 2025, and apparently that was emotionally unacceptable after a few months. A "quick refresh" turned into rebuilding the whole site, rewriting the animations fourteen times and optimizing things nobody will ever notice except me.
+
+## Decisions
+
+- **Every case study is a Markdown file in the repository.** No database, no admin panel, nothing to log into.
