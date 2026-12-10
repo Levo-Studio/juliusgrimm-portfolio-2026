@@ -215,6 +215,43 @@ describe("parseProjectFile", () => {
       ]);
     });
 
+    it("accepts reasoning that is only a link", () => {
+      const source = projectSource(FRONTMATTER, decisionsOf("- **It is open source.**[Code](https://example.com/code)"));
+      expect(parseProjectFile("reps.md", source).decisions[0]).toEqual([
+        { text: "It is open source.", href: null, format: "strong" },
+        { text: "Code", href: "https://example.com/code" }
+      ]);
+    });
+
+    it("rejects an item that does not start with a claim", () => {
+      expect(decisionProblemsOf("- I kept it at **zero dependencies.** Fewer packages.")).toEqual([
+        '## Decisions: "I kept it at **zero dependencies.** Fewe…" must start with a **claim**'
+      ]);
+      expect(decisionProblemsOf("- `reps.json` is **the config.** One.")).toEqual([
+        '## Decisions: "`reps.json` is **the config.** One." must start with a **claim**'
+      ]);
+    });
+
+    it("rejects a claim without a full stop", () => {
+      expect(decisionProblemsOf("- **Zero dependencies** because every package is risk.")).toEqual([
+        '## Decisions: claim "Zero dependencies" must end with a full stop'
+      ]);
+      expect(decisionProblemsOf("- **Zero dependencies**. Every package is risk.")).toEqual([
+        '## Decisions: claim "Zero dependencies" must end with a full stop'
+      ]);
+    });
+
+    it("rejects a claim without reasoning after it", () => {
+      expect(decisionProblemsOf("- **I kept it at zero dependencies.**\n- **No accounts.**   ")).toEqual([
+        '## Decisions: claim "I kept it at zero dependencies." needs reasoning after it',
+        '## Decisions: claim "No accounts." needs reasoning after it'
+      ]);
+      expect(decisionProblemsOf("- **No accounts**")).toEqual([
+        '## Decisions: claim "No accounts" must end with a full stop',
+        '## Decisions: claim "No accounts" needs reasoning after it'
+      ]);
+    });
+
     it("rejects text that is not a bullet item", () => {
       expect(decisionProblemsOf("- **No accounts.** Nothing to leak.\n\nA paragraph.")).toEqual([
         '## Decisions: "A paragraph." is not a bullet item'

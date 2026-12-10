@@ -31,6 +31,7 @@ const SECTION_TITLES = Object.keys(SECTIONS) as SectionTitle[];
 const REQUIRED_SECTIONS: SectionTitle[] = ["Context", "Problem", "Decisions"];
 const LIST_SECTIONS: SectionTitle[] = ["Decisions", "What it does"];
 const REPLACED_SECTION = "Why I built it";
+const ITEM_PREVIEW_LENGTH = 40;
 
 export class ContentError extends Error {
   constructor(
@@ -154,6 +155,18 @@ const parseListSection = (lines: string[], title: SectionTitle): { texts: string
   return { texts, problems };
 };
 
+const itemPreview = (item: string): string =>
+  item.length > ITEM_PREVIEW_LENGTH ? `${item.slice(0, ITEM_PREVIEW_LENGTH).trimEnd()}…` : item;
+
+const decisionProblems = (item: string, decision: Paragraph): string[] => {
+  const [claim, ...reasoning] = decision;
+  if (claim?.format !== "strong") return [`## Decisions: "${itemPreview(item)}" must start with a **claim**`];
+  const problems: string[] = [];
+  if (!claim.text.trim().endsWith(".")) problems.push(`## Decisions: claim "${claim.text}" must end with a full stop`);
+  if (!reasoning.some((segment) => segment.text.trim())) problems.push(`## Decisions: claim "${claim.text}" needs reasoning after it`);
+  return problems;
+};
+
 const isSectionTitle = (title: string): title is SectionTitle => SECTION_TITLES.includes(title as SectionTitle);
 
 type ParsedBody = { sections: Partial<Record<SectionKey, Paragraph[]>>; problems: string[] };
@@ -198,7 +211,8 @@ const parseBody = (body: string): ParsedBody => {
     const parsed = LIST_SECTIONS.includes(title) ? parseListSection(lines, title) : { texts: toParagraphTexts(lines), problems: [] };
     const paragraphs = parsed.texts.map(parseInline);
     if (paragraphs.length === 0) problems.push(`section "## ${title}" is empty`);
-    problems.push(...parsed.problems, ...invalidLinkProblems(paragraphs, `## ${title}`, HTTPS_LINKS));
+    const ruleProblems = title === "Decisions" ? paragraphs.flatMap((paragraph, index) => decisionProblems(parsed.texts[index], paragraph)) : [];
+    problems.push(...parsed.problems, ...ruleProblems, ...invalidLinkProblems(paragraphs, `## ${title}`, HTTPS_LINKS));
     sections[SECTIONS[title]] = paragraphs;
   }
 
