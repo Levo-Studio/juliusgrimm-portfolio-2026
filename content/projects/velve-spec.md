@@ -13,15 +13,18 @@ links:
 
 ## Context
 
-A repo describing how Velve will be built and why: the architecture, decisions and rules for Caprock, Gabbro and Basalt. Markdown only, no code, and the first part of Velve we'll publish.
+velve-spec is a repository that sets out how Velve will be built and why, covering the architecture, the decisions and the rules governing Caprock, Gabbro and Basalt. It is written entirely in Markdown, contains no code and will be the first part of Velve to be made public.
 
 ## Problem
 
-We built Velve Auth first: a complete authentication library for TypeScript and PostgreSQL, public on npm. Then we archived it. The code wasn't the problem. The problem was that the valuable part — which rules hold, and why — lived inside one implementation in one language, and would have gone down with it at the next rewrite.
+Before velve-spec, we built Velve Auth, a comprehensive authentication library for TypeScript and PostgreSQL that we published on npm and subsequently archived. The code was never the issue. The issue was that its most valuable asset, namely which rules hold and why, was locked inside a single implementation in a single language and would inevitably have been lost in the next rewrite.
 
 ## Decisions
 
-- **velve-spec is where those rules are going instead.** It describes how Velve is built: the architecture, the decisions and the rules for Caprock, Gabbro and Basalt, and the reasons behind each of them.
-- **I deliberately kept code out of this repo.** It's Markdown only, which makes it the blueprint and the memory every implementation gets checked against, whatever language that implementation ends up in.
-- **It will be the first part of Velve we publish, because a promise you can't read isn't worth much.** Once it's out, anyone can see what we're aiming for and review the rules instead of trusting us.
-- **Basalt follows the same idea.** It's the core of Velve's auth and only does what Velve actually needs — passkeys, not every login method ever invented — so that as much of it as possible can be checked with mathematical proofs.
+The rules have therefore been lifted out of the code and into a dedicated specification. velve-spec documents the architecture, the decisions and the rules for Caprock, Gabbro and Basalt, alongside the rationale for each.
+
+The repository is deliberately free of code. Because it consists solely of Markdown, it acts as the blueprint against which every implementation is measured, irrespective of the language that implementation is written in.
+
+velve-spec will also be the first component of Velve we publish, since a promise nobody can scrutinize carries little weight. Once it is public, anyone can see what we are aiming for and examine the rules for themselves rather than taking us at our word.
+
+Basalt, the core of Velve's authentication, follows the same principle of restraint. It implements only what Velve actually requires, which means passkeys rather than every conceivable login method, and that leanness allows as much of it as possible to be verified through mathematical proofs.
