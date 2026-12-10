@@ -33,7 +33,9 @@ Who has which problem and what it costs them today. Inline links work: [Velve](h
 
 ## Decisions
 
-- **A claim as one full sentence.** One to three sentences of reasoning.
+One paragraph per decision: what I decided, why, and what it costs.
+
+Another decision, separated by a blank line.
 
 ## What it does
 
@@ -67,7 +69,7 @@ Optional. What I'd do differently.
 |---|---|---|
 | `## Context` | yes | Paragraphs. |
 | `## Problem` | yes | Paragraphs: who has which problem and what it costs them today. |
-| `## Decisions` | yes | Bullet items. Each starts with a `**bold**` claim, one full sentence ending with a full stop, followed by the reasoning. |
+| `## Decisions` | yes | Paragraphs, one per decision. Bullet items fail the check. |
 | `## What it does` | no | Bullet items. |
 | `## Result` | no | Paragraphs: outcomes, numbers, status. |
 | `## In hindsight` | no | Paragraphs: what I'd do differently. |

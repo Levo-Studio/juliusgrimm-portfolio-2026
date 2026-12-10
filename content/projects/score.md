@@ -12,18 +12,22 @@ links:
 
 ## Context
 
-A grade planner for the Abitur on iOS. No account, optional iCloud sync with every field encrypted end to end, and the source code is public. The website is a single static page — not everything needs to be overbuilt.
+Score is an iOS app for planning one's Abitur grade. It requires no account, iCloud sync is entirely optional, and when sync is enabled, every field is end-to-end encrypted. The source code is public, and the website is a single static page.
 
 ## Problem
 
-There was already an Abitur app. It didn't look good, which I could have lived with. What I couldn't live with was that everything ran through Firebase and none of the code was public. Grades are confidential, and I like knowing where confidential data ends up — with a closed app on someone else's backend, I simply had no way to check.
+When I started, an Abitur app already existed. Its design was underwhelming, which I could have overlooked. What I could not overlook was that it ran entirely on Firebase and kept its code closed. Grades are sensitive data, and with a proprietary app on someone else's backend, I had no means of verifying where mine ended up.
 
-I wanted to work out my Abitur grade without handing my grades to anyone.
+My aim was an app that calculates the Abitur grade without surrendering anyone's grades to a third party.
 
 ## Decisions
 
-- **Before I designed anything, I wrote down what actually mattered to me.** The design came second, the code came last.
-- **I wanted entering grades to be the whole job.** You type in a grade and that's it.
-- **I put the projection on the first screen.** Score shows where your Abitur is heading at a glance, based on the grades you already have.
-- **I made the calculation transparent, because a number you can't follow is a number you can't trust.** Score shows what counts, how much it counts and why. The hardest part was understanding the Baden-Württemberg formula in the first place. Which courses count, which count double and what gets divided by what took me longer to get right than any screen in the app.
-- **I made iCloud sync optional, and every field is encrypted on the device before it goes anywhere.** If you turn sync on, Apple stores your grades but can't read them — and since the source is public, you can check that yourself instead of taking my word for it. Transparency isn't a feature here — it's the same idea twice: you can see how your grade is calculated, and you can see where your grades go.
+Before designing a single screen, I set down the requirements that mattered most to me. The design was derived from that list, and the code came last.
+
+Foremost among those requirements was that entering a grade should be the only effort asked of the user. A grade is typed in, and nothing further is needed.
+
+Drawing on the grades entered so far, Score calculates a projected Abitur grade and surfaces it on the very first screen, so the overall trajectory is apparent at a glance.
+
+The calculation itself is fully transparent. Score shows which courses count, how much weight they carry and why, because a result that cannot be traced is difficult to trust. Deciphering the Baden-Württemberg formula proved the most demanding part of the project, and establishing which courses count, which count double and what is divided by what took considerably longer than designing any screen.
+
+iCloud sync remains optional. When it is enabled, every field is encrypted on the device before upload, so Apple stores the grades without being able to read them, and because the source code is public, anyone can verify this independently.

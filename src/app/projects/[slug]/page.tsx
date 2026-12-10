@@ -113,7 +113,7 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
           <Paragraphs paragraphs={project.problem} />
         </Section>
         <Section label="Decisions" narrow>
-          <BulletList items={project.decisions} />
+          <Paragraphs paragraphs={project.decisions} />
         </Section>
         {project.features.length > 0 ? (
           <Section label="What it does" narrow>

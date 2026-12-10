@@ -22,7 +22,7 @@ Because [every app](https://example.com/apps) was a CRM.
 
 ## Decisions
 
-- **I log sets, not workouts.** A set is what you remember.`;
+I log sets, not workouts, because a set is what you remember.`;
 
 const projectSource = (frontmatter = FRONTMATTER, body = BODY): string => `---\n${frontmatter}\n---\n\n${body}\n`;
 
@@ -60,12 +60,7 @@ describe("parseProjectFile", () => {
         { text: " was a CRM.", href: null }
       ]
     ]);
-    expect(project.decisions).toEqual([
-      [
-        { text: "I log sets, not workouts.", href: null, format: "strong" },
-        { text: " A set is what you remember.", href: null }
-      ]
-    ]);
+    expect(project.decisions).toEqual([[{ text: "I log sets, not workouts, because a set is what you remember.", href: null }]]);
     expect(project.result).toEqual([]);
     expect(project.hindsight).toEqual([]);
   });
@@ -189,72 +184,27 @@ describe("parseProjectFile", () => {
 
   describe("Decisions", () => {
     const BEFORE_DECISIONS = BODY.replace(/\n\n## Decisions[\s\S]*$/, "");
-    const decisionsOf = (items: string): string => `${BEFORE_DECISIONS}\n\n## Decisions\n\n${items}`;
-    const decisionProblemsOf = (items: string): string[] =>
-      problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, decisionsOf(items))));
+    const decisionsOf = (text: string): string => `${BEFORE_DECISIONS}\n\n## Decisions\n\n${text}`;
 
-    it("reads items over several lines, with links and code in the reasoning", () => {
-      const items = [
-        "* **I kept it at zero dependencies.** Every package",
-        "  is one more thing to [audit](https://example.com/audit).",
-        "- **Config lives in one file.** `reps.json`, nothing else."
-      ].join("\n");
-      expect(parseProjectFile("reps.md", projectSource(FRONTMATTER, decisionsOf(items))).decisions).toEqual([
+    it("reads one paragraph per decision, with links and code", () => {
+      const text = ["I kept it at zero dependencies, so there is", "less to [audit](https://example.com/audit).", "", "Config lives in `reps.json`."].join("\n");
+      expect(parseProjectFile("reps.md", projectSource(FRONTMATTER, decisionsOf(text))).decisions).toEqual([
         [
-          { text: "I kept it at zero dependencies.", href: null, format: "strong" },
-          { text: " Every package is one more thing to ", href: null },
+          { text: "I kept it at zero dependencies, so there is less to ", href: null },
           { text: "audit", href: "https://example.com/audit" },
           { text: ".", href: null }
         ],
         [
-          { text: "Config lives in one file.", href: null, format: "strong" },
-          { text: " ", href: null },
+          { text: "Config lives in ", href: null },
           { text: "reps.json", href: null, format: "code" },
-          { text: ", nothing else.", href: null }
+          { text: ".", href: null }
         ]
       ]);
     });
 
-    it("accepts reasoning that is only a link", () => {
-      const source = projectSource(FRONTMATTER, decisionsOf("- **It is open source.**[Code](https://example.com/code)"));
-      expect(parseProjectFile("reps.md", source).decisions[0]).toEqual([
-        { text: "It is open source.", href: null, format: "strong" },
-        { text: "Code", href: "https://example.com/code" }
-      ]);
-    });
-
-    it("rejects an item that does not start with a claim", () => {
-      expect(decisionProblemsOf("- I kept it at **zero dependencies.** Fewer packages.")).toEqual([
-        '## Decisions: "I kept it at **zero dependencies.** Fewe…" must start with a **claim**'
-      ]);
-      expect(decisionProblemsOf("- `reps.json` is **the config.** One.")).toEqual([
-        '## Decisions: "`reps.json` is **the config.** One." must start with a **claim**'
-      ]);
-    });
-
-    it("rejects a claim without a full stop", () => {
-      expect(decisionProblemsOf("- **Zero dependencies** because every package is risk.")).toEqual([
-        '## Decisions: claim "Zero dependencies" must end with a full stop'
-      ]);
-      expect(decisionProblemsOf("- **Zero dependencies**. Every package is risk.")).toEqual([
-        '## Decisions: claim "Zero dependencies" must end with a full stop'
-      ]);
-    });
-
-    it("rejects a claim without reasoning after it", () => {
-      expect(decisionProblemsOf("- **I kept it at zero dependencies.**\n- **No accounts.**   ")).toEqual([
-        '## Decisions: claim "I kept it at zero dependencies." needs reasoning after it',
-        '## Decisions: claim "No accounts." needs reasoning after it'
-      ]);
-      expect(decisionProblemsOf("- **No accounts**")).toEqual([
-        '## Decisions: claim "No accounts" must end with a full stop',
-        '## Decisions: claim "No accounts" needs reasoning after it'
-      ]);
-    });
-
-    it("rejects text that is not a bullet item", () => {
-      expect(decisionProblemsOf("- **No accounts.** Nothing to leak.\n\nA paragraph.")).toEqual([
-        '## Decisions: "A paragraph." is not a bullet item'
+    it("rejects bullet items", () => {
+      expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, decisionsOf("- No accounts.\n\nA paragraph."))))).toEqual([
+        "## Decisions: write each decision as a paragraph, not a bullet item"
       ]);
     });
   });
