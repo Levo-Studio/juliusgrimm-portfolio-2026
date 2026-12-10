@@ -25,7 +25,7 @@ I set out to build software with a sound answer to all three, for practices, res
 
 Clients deal with me directly. Every engagement begins with a conversation and a written proposal before any work commences, and clients can explore a working version of their software well ahead of launch.
 
-All client software, including the application, the database and the files, runs on Scaleway in Amsterdam. Having previously operated my own server cluster, I now take responsibility for hosting, updates, backups and monitoring on top of Scaleway, and the status page is public so that clients can verify uptime for themselves.
+All client software, including the application, the database and the files, runs through European providers only. Having previously operated my own server cluster, I now take responsibility for hosting, updates, backups and monitoring, and the status page is public so that clients can verify uptime for themselves.
 
 Clients can make routine changes entirely on their own. Software that cannot be adjusted without calling me is, in my view, unfinished, because it binds the client to me.
 
