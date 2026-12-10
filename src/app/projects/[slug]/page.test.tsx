@@ -53,13 +53,27 @@ describe("case study page", () => {
   it("renders the header, every block the content has and the parent as the way back", async () => {
     const document = await renderProject("velve-spec");
 
-    expect(labels(document)).toEqual(["Velve", "Context", "Why", "What it does", "Stack", "Writing", "Links", "Next"]);
+    expect(labels(document)).toEqual([
+      "Velve",
+      "Context",
+      "Problem",
+      "Decisions",
+      "What it does",
+      "Stack",
+      "Writing",
+      "Links",
+      "Next"
+    ]);
     expect(Array.from(document.querySelectorAll("h1"), (node) => node.textContent)).toEqual(["velve-spec"]);
     expect(document.querySelector("main .section-label a")?.getAttribute("href")).toBe("/projects/velve");
     expect(document.querySelector("main p.font-mono")?.textContent).toBe("09 / 2026 · part of Velve");
     expect(Array.from(sectionOf(document, "What it does")?.querySelectorAll("li") ?? [], (item) => item.textContent)).toEqual([
       "Passkeys",
       "Sessions in your own database"
+    ]);
+    expect(sectionOf(document, "Problem")?.querySelector("p")?.textContent).toBe("P.");
+    expect(Array.from(sectionOf(document, "Decisions")?.querySelectorAll("li") ?? [], (item) => item.innerHTML)).toEqual([
+      '<strong class="font-medium">D.</strong> R.'
     ]);
     expect(Array.from(sectionOf(document, "Stack")?.querySelectorAll("li") ?? [], (chip) => chip.textContent)).toEqual(["TypeScript", "PostgreSQL"]);
     expect(Array.from(sectionOf(document, "Links")?.querySelectorAll("a") ?? [], (link) => link.textContent)).toEqual([
@@ -77,7 +91,7 @@ describe("case study page", () => {
   it("leaves out Writing when no note names the project, and What it does when the content has none", async () => {
     const document = await renderProject("whodis");
 
-    expect(labels(document)).toEqual(["Projects", "Context", "Why", "Stack", "Next"]);
+    expect(labels(document)).toEqual(["Projects", "Context", "Problem", "Decisions", "Stack", "Next"]);
     expect(document.querySelector("main .section-label a")?.getAttribute("href")).toBe("/#projects");
     expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/score", "/projects/velve"]);
   });
@@ -86,7 +100,7 @@ describe("case study page", () => {
     writeContentFixture(root, { "projects/levo-studio.md": fixtureProject("Levo Studio", "2026-07", "section: founding\n") });
     const document = await renderProject("levo-studio");
 
-    expect(labels(document)).toEqual(["Founding", "Context", "Why", "Stack", "Next"]);
+    expect(labels(document)).toEqual(["Founding", "Context", "Problem", "Decisions", "Stack", "Next"]);
     expect(document.querySelector("main .section-label a")?.getAttribute("href")).toBe("/#founding");
     expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/whodis", "/projects/score"]);
   });
@@ -94,7 +108,7 @@ describe("case study page", () => {
   it("shows the lead project's status and parts, and no Next rows", async () => {
     const document = await renderProject("velve");
 
-    expect(labels(document)).toEqual(["Building", "Context", "Why", "Parts", "Stack"]);
+    expect(labels(document)).toEqual(["Building", "Context", "Problem", "Decisions", "Parts", "Stack"]);
     expect(document.querySelector("main .section-label a")?.getAttribute("href")).toBe("/#building");
     expect(document.querySelector("main p.font-mono")?.textContent).toBe("Since 09 / 2026 · in development");
     expect(rowHrefs(sectionOf(document, "Parts"))).toEqual(["/projects/velve-spec"]);
