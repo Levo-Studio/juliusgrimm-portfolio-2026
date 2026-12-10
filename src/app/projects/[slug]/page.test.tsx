@@ -75,9 +75,7 @@ describe("case study page", () => {
       "Sessions in your own database"
     ]);
     expect(sectionOf(document, "Problem")?.querySelector("p")?.textContent).toBe("P.");
-    expect(Array.from(sectionOf(document, "Decisions")?.querySelectorAll("li") ?? [], (item) => item.innerHTML)).toEqual([
-      '<strong class="font-medium">D.</strong> R.'
-    ]);
+    expect(sectionOf(document, "Decisions")?.querySelector("p")?.textContent).toBe("D.");
     expect(sectionOf(document, "Result")?.querySelector("p")?.textContent).toBe("In use by two teams.");
     expect(sectionOf(document, "In hindsight")?.querySelector("p")?.textContent).toBe("I would split it sooner.");
     expect(Array.from(sectionOf(document, "Stack")?.querySelectorAll("li") ?? [], (chip) => chip.textContent)).toEqual(["TypeScript", "PostgreSQL"]);
