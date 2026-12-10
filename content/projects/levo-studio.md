@@ -13,17 +13,20 @@ links:
 
 ## Context
 
-Software and websites for practices, restaurants, clubs and founders — built in Tübingen, hosted in Amsterdam and kept running afterwards.
+Levo Studio designs and builds software and websites for practices, restaurants, clubs and founders. The work is developed in Tübingen, hosted in Amsterdam and actively maintained long after launch.
 
 ## Problem
 
-The questions I care about answering for clients are where their data lives, who can read it and what happens if I'm gone. A lot of software gets built without anyone being able to answer any of them.
+For every client project, I want to be able to answer three questions with confidence: where the data resides, who can access it and what happens if I am no longer around. A remarkable amount of software is built without anyone being able to answer a single one of them.
 
-I wanted to build software with a good answer to all three, for practices, restaurants, clubs and founders who don't have an IT department to ask.
+I set out to build software with a sound answer to all three, for practices, restaurants, clubs and founders who have no IT department to turn to.
 
 ## Decisions
 
-- **Clients work with me directly.** There's a conversation, then a written offer before any work starts, and a running version they can click through long before launch.
-- **The app, the database and the files run on Scaleway in Amsterdam, and I take care of hosting, updates, backups and monitoring on top.** I used to run my own server cluster. The status page is public, so nobody has to take my word for uptime.
-- **Whatever a client needs to change regularly, they can change themselves.** Software you can't touch without calling me isn't finished, it's a dependency.
-- **Clients can always leave.** They get the source code, a database dump, the files and an operations manual, so another team can pick up where I stopped. If I ever stop, the application keeps running on Scaleway and moves to the client's own account or another EU host. Being small isn't the risk — being the only one who can run your software is.
+Clients deal with me directly. Every engagement begins with a conversation and a written proposal before any work commences, and clients can explore a working version of their software well ahead of launch.
+
+All client software, including the application, the database and the files, runs on Scaleway in Amsterdam. Having previously operated my own server cluster, I now take responsibility for hosting, updates, backups and monitoring on top of Scaleway, and the status page is public so that clients can verify uptime for themselves.
+
+Clients can make routine changes entirely on their own. Software that cannot be adjusted without calling me is, in my view, unfinished, because it binds the client to me.
+
+Clients are also free to leave at any time. They receive the source code, a database dump, the files and an operations manual, enabling another team to pick up where I left off. Should I ever stop, the application continues to run on Scaleway and is transferred to the client's own account or another EU host. The genuine risk for a client is not that Levo Studio is small, but that only one person is capable of running their software.
