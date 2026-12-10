@@ -17,12 +17,21 @@ const LIST_ITEM_PATTERN = /^[-*]\s+(\S.*)$/;
 const CONTINUATION_PATTERN = /^\s+\S/;
 const QUOTE_PATTERN = /^>\s?(.*)$/;
 
-const SECTIONS = { Context: "context", "Why I built it": "whyBuilt", "What it does": "features" } as const;
+const SECTIONS = {
+  Context: "context",
+  Problem: "problem",
+  Decisions: "decisions",
+  "What it does": "features",
+  Result: "result",
+  "In hindsight": "hindsight"
+} as const;
 type SectionTitle = keyof typeof SECTIONS;
 type SectionKey = (typeof SECTIONS)[SectionTitle];
 const SECTION_TITLES = Object.keys(SECTIONS) as SectionTitle[];
-const REQUIRED_SECTIONS: SectionTitle[] = ["Context", "Why I built it"];
-const LIST_SECTION: SectionTitle = "What it does";
+const REQUIRED_SECTIONS: SectionTitle[] = ["Context", "Problem", "Decisions"];
+const LIST_SECTIONS: SectionTitle[] = ["Decisions", "What it does"];
+const REPLACED_SECTION = "Why I built it";
+const ITEM_PREVIEW_LENGTH = 40;
 
 export class ContentError extends Error {
   constructor(
@@ -134,16 +143,28 @@ const invalidLinkProblems = (paragraphs: Paragraph[], scope: string, rule: LinkR
     .filter((segment) => segment.href !== null && !rule.allows(segment.href))
     .map((segment) => `${scope}: link "${segment.href}" must be ${rule.description}`);
 
-const parseListSection = (lines: string[]): { texts: string[]; problems: string[] } => {
+const parseListSection = (lines: string[], title: SectionTitle): { texts: string[]; problems: string[] } => {
   const texts: string[] = [];
   const problems: string[] = [];
   for (const line of lines) {
     const item = LIST_ITEM_PATTERN.exec(line)?.[1];
     if (item !== undefined) texts.push(item.trim());
     else if (texts.length > 0 && CONTINUATION_PATTERN.test(line)) texts[texts.length - 1] += ` ${line.trim()}`;
-    else if (line.trim()) problems.push(`## ${LIST_SECTION}: "${line.trim()}" is not a bullet item`);
+    else if (line.trim()) problems.push(`## ${title}: "${line.trim()}" is not a bullet item`);
   }
   return { texts, problems };
+};
+
+const itemPreview = (item: string): string =>
+  item.length > ITEM_PREVIEW_LENGTH ? `${item.slice(0, ITEM_PREVIEW_LENGTH).trimEnd()}…` : item;
+
+const decisionProblems = (item: string, decision: Paragraph): string[] => {
+  const [claim, ...reasoning] = decision;
+  if (claim?.format !== "strong") return [`## Decisions: "${itemPreview(item)}" must start with a **claim**`];
+  const problems: string[] = [];
+  if (!claim.text.trim().endsWith(".")) problems.push(`## Decisions: claim "${claim.text}" must end with a full stop`);
+  if (!reasoning.some((segment) => segment.text.trim())) problems.push(`## Decisions: claim "${claim.text}" needs reasoning after it`);
+  return problems;
 };
 
 const isSectionTitle = (title: string): title is SectionTitle => SECTION_TITLES.includes(title as SectionTitle);
@@ -161,6 +182,11 @@ const parseBody = (body: string): ParsedBody => {
     if (heading === undefined) {
       if (current) current.push(line);
       else if (line.trim()) strayText = true;
+      continue;
+    }
+    if (heading === REPLACED_SECTION) {
+      problems.push(`section "## ${REPLACED_SECTION}" was replaced by "## Problem" and "## Decisions"`);
+      current = [];
       continue;
     }
     if (!isSectionTitle(heading)) {
@@ -182,10 +208,11 @@ const parseBody = (body: string): ParsedBody => {
       if (REQUIRED_SECTIONS.includes(title)) problems.push(`missing section "## ${title}"`);
       continue;
     }
-    const parsed = title === LIST_SECTION ? parseListSection(lines) : { texts: toParagraphTexts(lines), problems: [] };
+    const parsed = LIST_SECTIONS.includes(title) ? parseListSection(lines, title) : { texts: toParagraphTexts(lines), problems: [] };
     const paragraphs = parsed.texts.map(parseInline);
     if (paragraphs.length === 0) problems.push(`section "## ${title}" is empty`);
-    problems.push(...parsed.problems, ...invalidLinkProblems(paragraphs, `## ${title}`, HTTPS_LINKS));
+    const ruleProblems = title === "Decisions" ? paragraphs.flatMap((paragraph, index) => decisionProblems(parsed.texts[index], paragraph)) : [];
+    problems.push(...parsed.problems, ...ruleProblems, ...invalidLinkProblems(paragraphs, `## ${title}`, HTTPS_LINKS));
     sections[SECTIONS[title]] = paragraphs;
   }
 
@@ -227,16 +254,20 @@ export const parseProjectFile = (file: string, source: string): Project => {
   const body = parseBody(frontmatter.body);
   problems.push(...body.problems);
 
-  if (problems.length > 0 || !frontmatter.data || !body.sections.context || !body.sections.whyBuilt) {
+  const { context, problem, decisions } = body.sections;
+  if (problems.length > 0 || !frontmatter.data || !context || !problem || !decisions) {
     throw new ContentError(file, problems);
   }
 
   return {
     slug,
     ...frontmatter.data,
-    context: body.sections.context,
-    whyBuilt: body.sections.whyBuilt,
-    features: body.sections.features ?? []
+    context,
+    problem,
+    decisions,
+    features: body.sections.features ?? [],
+    result: body.sections.result ?? [],
+    hindsight: body.sections.hindsight ?? []
   };
 };
 

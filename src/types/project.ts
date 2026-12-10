@@ -28,8 +28,11 @@ export type Project = {
   stack: string[];
   links: ProjectLink[];
   context: Paragraph[];
-  whyBuilt: Paragraph[];
+  problem: Paragraph[];
+  decisions: Paragraph[];
   features: Paragraph[];
+  result: Paragraph[];
+  hindsight: Paragraph[];
 };
 
 export type NoteBlock =
