@@ -12,18 +12,20 @@ links:
 
 ## Context
 
-A minimalist iOS workout tracker built for logging sets, not fighting the UX. You get routines, reps, weight, a rest timer and sound cues. No account, no cloud, no keyboard permanently hogging half your screen. The website is a single static page — not everything needs to be overbuilt.
+Reps is a minimalist iOS app for logging workouts. It lets users build routines and record sets, repetitions and weight, while a rest timer with audio cues bridges the gap between sets. It requires neither an account nor a cloud, and the keyboard never monopolizes half the screen mid-workout. The accompanying website is a single static page.
 
 ## Problem
 
-I used Hevy for a long time, and honestly, it's a good app. But it's also a social network. My workouts didn't just sit on someone else's server, attached to an account; everyone who followed me could see them too. A workout log is a surprisingly detailed diary — when you're up, how often you show up, and when you quietly stop. On Hevy that diary had an audience, and the follower list on top of it made a neat little social graph.
+For a long time, I tracked my training in Hevy. It is a polished app, but at its core it is also a social network. My workouts sat on its servers, tied to my account, and were visible to everyone who followed me. A training log is a surprisingly revealing record of when someone gets up, how consistently they train and when they quietly give up, so I was disclosing far more than I had bargained for.
 
-So I moved to the notes app. One note per workout, a list of exercises, tick them off as you go. That covered almost everything except the two minutes between sets. Notes has no timer, so every rest meant leaving the note, opening the clock, starting a timer and finding my way back. Every set, every workout. It was, frankly, shit.
+I switched to the notes app instead, keeping one note per workout and ticking off exercises as I went. It covered almost everything, with one conspicuous exception: the rest between sets. The notes app has no timer, so every break meant leaving the note, starting a timer in the clock app and then navigating back to the workout.
 
-I wanted the notes app with a timer in it. Nothing more.
+What I wanted, in short, was the notes app with a rest timer built in.
 
 ## Decisions
 
-- **I built Reps to work like a notebook, not like a fitness platform.** You write down what you're doing and tick it off, and there's no feed, no profile and nothing to compare yourself against.
-- **The rest timer lives right next to the sets.** Counting two minutes never means leaving the workout.
-- **I deliberately built Reps without any cloud, accounts or followers.** Your workouts stay on your phone, which also means they don't sync anywhere, and that's exactly the trade I wanted in the first place. A workout log isn't a social network — it's a notebook that happens to know how long two minutes is.
+Reps is conceived as a notebook rather than a fitness platform. Users enter their exercises and tick off their sets, and the app deliberately omits feeds, profiles and any form of comparison with others.
+
+The rest timer sits directly beside the sets. This addresses precisely the shortcoming that made the notes app impractical, as starting a break no longer requires leaving the workout.
+
+Reps dispenses with accounts, cloud storage and followers altogether. Every workout remains on the phone and is never synced, a trade-off I made deliberately: the data stays private, but it exists on that one device alone.
