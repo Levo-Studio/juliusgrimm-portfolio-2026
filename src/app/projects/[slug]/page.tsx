@@ -120,6 +120,16 @@ export default async function ProjectDetailPage({ params }: Props): Promise<Reac
             <BulletList items={project.features} />
           </Section>
         ) : null}
+        {project.result.length > 0 ? (
+          <Section label="Result" narrow>
+            <Paragraphs paragraphs={project.result} />
+          </Section>
+        ) : null}
+        {project.hindsight.length > 0 ? (
+          <Section label="In hindsight" narrow>
+            <Paragraphs paragraphs={project.hindsight} />
+          </Section>
+        ) : null}
         {parts.length > 0 ? (
           <Section label="Parts" narrow>
             <ProjectRows projects={parts} />
