@@ -16,14 +16,20 @@ links:
 
 ## Context
 
-Every provider tells you your data stays where you put it. Almost nowhere is that a property of the system. It's configuration, and configuration can be wrong without anyone noticing.
+Velve is a European cloud platform for apps, databases and storage: teams push their code, pick their regions and are done. Nearly every provider assures customers that their data stays where they put it, yet that assurance almost always rests on configuration rather than on the architecture itself, and configuration can drift without anyone noticing. Velve is therefore built from the kernel up, so that we are structurally unable to read our customers' data behind their backs. Its first published component will be velve-spec, which sets out how Velve is built and why.
 
-We went at it from below.
+## Problem
 
-velve-spec is the first piece we'll publish: how Velve is built and why, so nobody has to take our word for it.
+In October 2026 I migrated Levo Studio from my own servers to Scaleway, and the overhead was sobering. Even a modest website called for a GitHub Actions workflow, a container registry, a container, a domain, DNS records and certificates. An application backed by a database piled on a private network, database users, an IAM policy, a storage bucket, CORS rules and secrets. On Vercel and Supabase, the same application is live within roughly ten minutes, yet nobody can say with certainty who is able to read its data.
 
-## Why I built it
+What I set out to build was the convenience of those platforms without that blind spot.
 
-Because privacy on the internet keeps getting quieter, and almost nobody notices anymore.
+## Decisions
 
-So I went underneath the platform instead of on top of it. Turns out that's where the problem was.
+Regions are chosen by teams and never assigned by Velve. A region that nobody has selected holds no data of any kind, whether replicas, caches or logs. Velve designates the primary itself and relocates it when necessary, sparing teams from having to understand what a primary even is just to stay online.
+
+I initially misjudged the customer. My working assumption was small software companies forfeiting deals over compliance, but a post to around a hundred founders yielded precisely two conversations, and both companies were perfectly content self-hosting with Docker. The people who genuinely need Velve are European startups that are determined to stay in Europe and not yet prepared to pay for DevOps.
+
+Billing is anchored to the team rather than to individual containers. Per-container pricing penalizes teams the moment they break a project into separate services, so Velve pools limits across the entire organization instead.
+
+A Postgres-only launch would have been easier to ship, and I ruled it out deliberately. Velve's value lies in the combination of apps, databases and storage, and a database in isolation would have reduced it to yet another database host.

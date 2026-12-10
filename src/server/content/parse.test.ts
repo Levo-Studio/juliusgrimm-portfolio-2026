@@ -16,9 +16,13 @@ wrapped over two lines.
 
 Second paragraph.
 
-## Why I built it
+## Problem
 
-Because [every app](https://example.com/apps) was a CRM.`;
+Because [every app](https://example.com/apps) was a CRM.
+
+## Decisions
+
+I log sets, not workouts, because a set is what you remember.`;
 
 const projectSource = (frontmatter = FRONTMATTER, body = BODY): string => `---\n${frontmatter}\n---\n\n${body}\n`;
 
@@ -49,13 +53,16 @@ describe("parseProjectFile", () => {
       [{ text: "A minimalist tracker, wrapped over two lines.", href: null }],
       [{ text: "Second paragraph.", href: null }]
     ]);
-    expect(project.whyBuilt).toEqual([
+    expect(project.problem).toEqual([
       [
         { text: "Because ", href: null },
         { text: "every app", href: "https://example.com/apps" },
         { text: " was a CRM.", href: null }
       ]
     ]);
+    expect(project.decisions).toEqual([[{ text: "I log sets, not workouts, because a set is what you remember.", href: null }]]);
+    expect(project.result).toEqual([]);
+    expect(project.hindsight).toEqual([]);
   });
 
   it("puts a project in the maintained section unless it says otherwise", () => {
@@ -111,10 +118,58 @@ describe("parseProjectFile", () => {
     ]);
   });
 
+  it("reads optional Result and In hindsight sections as paragraphs", () => {
+    const body = `${BODY}\n\n## Result\n\nShipped in **May**.\n\nStill in use.\n\n## In hindsight\n\nI would start with \`SQLite\`.`;
+    const project = parseProjectFile("reps.md", projectSource(FRONTMATTER, body));
+    expect(project.result).toEqual([
+      [
+        { text: "Shipped in ", href: null },
+        { text: "May", href: null, format: "strong" },
+        { text: ".", href: null }
+      ],
+      [{ text: "Still in use.", href: null }]
+    ]);
+    expect(project.hindsight).toEqual([
+      [
+        { text: "I would start with ", href: null },
+        { text: "SQLite", href: null, format: "code" },
+        { text: ".", href: null }
+      ]
+    ]);
+  });
+
+  it("rejects an empty Result or In hindsight section", () => {
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, `${BODY}\n\n## Result\n`)))).toEqual([
+      'section "## Result" is empty'
+    ]);
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, `${BODY}\n\n## In hindsight\n\n   \n`)))).toEqual([
+      'section "## In hindsight" is empty'
+    ]);
+  });
+
   it("rejects a missing section", () => {
     const body = "## Context\n\nOnly context.";
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
-      'missing section "## Why I built it"'
+      'missing section "## Problem"',
+      'missing section "## Decisions"'
+    ]);
+  });
+
+  it("requires Problem and Decisions on their own", () => {
+    const withoutProblem = BODY.replace("## Problem\n\nBecause [every app](https://example.com/apps) was a CRM.\n\n", "");
+    const withoutDecisions = BODY.replace(/\n\n## Decisions[\s\S]*$/, "");
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, withoutProblem)))).toEqual([
+      'missing section "## Problem"'
+    ]);
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, withoutDecisions)))).toEqual([
+      'missing section "## Decisions"'
+    ]);
+  });
+
+  it("points a Why I built it section to Problem and Decisions", () => {
+    const body = `${BODY}\n\n## Why I built it\n\nBecause.`;
+    expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
+      'section "## Why I built it" was replaced by "## Problem" and "## Decisions"'
     ]);
   });
 
@@ -122,9 +177,36 @@ describe("parseProjectFile", () => {
     const body = `Intro.\n\n${BODY}\n\n## Context\n\nAgain.\n\n## Roadmap\n\nLater.`;
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
       'section "## Context" appears more than once',
-      'unknown section "## Roadmap", expected only "## Context", "## Why I built it", "## What it does"',
+      'unknown section "## Roadmap", expected only "## Context", "## Problem", "## Decisions", "## What it does", "## Result", "## In hindsight"',
       "text before the first ## heading"
     ]);
+  });
+
+  describe("Decisions", () => {
+    const BEFORE_DECISIONS = BODY.replace(/\n\n## Decisions[\s\S]*$/, "");
+    const decisionsOf = (text: string): string => `${BEFORE_DECISIONS}\n\n## Decisions\n\n${text}`;
+
+    it("reads one paragraph per decision, with links and code", () => {
+      const text = ["I kept it at zero dependencies, so there is", "less to [audit](https://example.com/audit).", "", "Config lives in `reps.json`."].join("\n");
+      expect(parseProjectFile("reps.md", projectSource(FRONTMATTER, decisionsOf(text))).decisions).toEqual([
+        [
+          { text: "I kept it at zero dependencies, so there is less to ", href: null },
+          { text: "audit", href: "https://example.com/audit" },
+          { text: ".", href: null }
+        ],
+        [
+          { text: "Config lives in ", href: null },
+          { text: "reps.json", href: null, format: "code" },
+          { text: ".", href: null }
+        ]
+      ]);
+    });
+
+    it("rejects bullet items", () => {
+      expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, decisionsOf("- No accounts.\n\nA paragraph."))))).toEqual([
+        "## Decisions: write each decision as a paragraph, not a bullet item"
+      ]);
+    });
   });
 
   it("rejects unknown frontmatter keys", () => {
@@ -147,14 +229,14 @@ describe("parseProjectFile", () => {
     const body = BODY.replace("https://example.com/apps", "http://example.com/apps");
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(frontmatter, body)))).toEqual([
       "links.0.url: must be an https URL",
-      '## Why I built it: link "http://example.com/apps" must be an https URL'
+      '## Problem: link "http://example.com/apps" must be an https URL'
     ]);
   });
 
   it("rejects mailto: links in a case study, which only allows https", () => {
     const body = BODY.replace("https://example.com/apps", "mailto:me@example.com");
     expect(problemsOf(() => parseProjectFile("reps.md", projectSource(FRONTMATTER, body)))).toEqual([
-      '## Why I built it: link "mailto:me@example.com" must be an https URL'
+      '## Problem: link "mailto:me@example.com" must be an https URL'
     ]);
   });
 

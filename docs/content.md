@@ -8,29 +8,46 @@ One file per case study in `content/projects/`. The filename is the URL: `velve-
 
 ```md
 ---
-title: velve-spec
-subtitle: How Velve is built and why.
-status: not public yet
-parent: velve
-date: 2026-12
+title: Velve
+subtitle: A European cloud platform for apps, databases and storage.
+description: A European cloud platform for apps, databases and storage. Push your code, pick your regions, done. Built from the kernel up so we can't secretly read your data.
+status: in development
+date: 2026-09
 section: focus
-stack: [Markdown, Caprock, Gabbro, Basalt]
+lead: true
+stack: [Caprock by Simon Vitzethum, Gabbro by Simon Vitzethum, Rust, TypeScript, PostgreSQL]
 links:
   - label: Velve waitlist
     url: https://velve.dev
+  - label: GitHub
+    url: https://github.com/velve-dev
 ---
 
 ## Context
 
 What it is. Blank lines separate paragraphs.
 
-## Why I built it
+## Problem
 
-Why it exists. Inline links work: [Velve](https://velve.dev).
+Who has which problem and what it costs them today. Inline links work: [Velve](https://velve.dev).
+
+## Decisions
+
+One paragraph per decision: what I decided, why, and what it costs.
+
+Another decision, separated by a blank line.
 
 ## What it does
 
 - Optional. One bullet per feature.
+
+## Result
+
+Optional. Outcomes, numbers, status.
+
+## In hindsight
+
+Optional. What I'd do differently.
 ```
 
 | Field | Required | Notes |
@@ -48,7 +65,16 @@ Why it exists. Inline links work: [Velve](https://velve.dev).
 | `lead` | no | `true` puts this focus project first, as the block at the top of Building. Only allowed with `section: focus`. |
 | `visible` | no | `false` hides the case study from the site. |
 
-`## Context` and `## Why I built it` are required; the case study labels the second one "Why". `## What it does` is optional and holds bullet items only. Any other section or field fails the check. Inside a paragraph or item, `**strong**` and `` `inline code` `` work as well as links.
+| Section | Required | Content |
+|---|---|---|
+| `## Context` | yes | Paragraphs. |
+| `## Problem` | yes | Paragraphs: who has which problem and what it costs them today. |
+| `## Decisions` | yes | Paragraphs, one per decision. Bullet items fail the check. |
+| `## What it does` | no | Bullet items. |
+| `## Result` | no | Paragraphs: outcomes, numbers, status. |
+| `## In hindsight` | no | Paragraphs: what I'd do differently. |
+
+The case study shows the sections in this order, whatever the order in the file, each labelled with its heading. `## Why I built it` is no longer accepted; the check points to `## Problem` and `## Decisions` instead. Any other section or field fails the check. Inside a paragraph or item, `**strong**` and `` `inline code` `` work as well as links.
 
 `visible: false` only hides a page from the site. The repository is public, so drafts belong on your machine until they are ready.
 
