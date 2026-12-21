@@ -16,7 +16,7 @@ links:
 
 ## Context
 
-Gentleforms is a form builder whose responses are end-to-end encrypted. It is designed to be as easy to use as the established tools, it is hosted in Europe, and the entire project will be open source. It carries forward the idea behind Velve, making privacy the default rather than an option. The domain is registered, but there is no website yet; for now, Gentleforms can be followed on GitHub and Bluesky.
+Gentleforms is a form builder whose responses are end-to-end encrypted. It is designed to be as easy to use as the established tools, it is hosted in Europe, and the entire project will be open source. It is where I now pursue my mission of building alternatives that respect people's privacy, because my time is better invested here: with Gentleforms I can show something real fairly quickly rather than merely promise it. The domain is registered, but there is no website yet; for now, Gentleforms can be followed on GitHub and Bluesky.
 
 ## Problem
 

@@ -1,12 +1,12 @@
 ---
-title: Stopping Velve for now, and starting Gentleforms
+title: Why I put Velve on hold to build Gentleforms
 date: 2026-12-21
 summary: Why we stopped work on Velve this month, what remains of it, and what I am building instead.
 tags: [Velve, Gentleforms, Privacy]
 projects: [velve, gentleforms]
 ---
 
-This month we stopped working on Velve, because it was not feasible for the two of us, at least for now. The idea behind it has not gone anywhere, though, and it now continues in a new project called Gentleforms.
+This month we stopped working on Velve, because it was not feasible for the two of us, at least for now. My time now goes into a new project, Gentleforms.
 
 ## What Velve was meant to be
 
@@ -22,7 +22,7 @@ Velve was not feasible for the two of us, at least for now. Its case study stays
 
 ## What stays
 
-The idea behind Velve remains: privacy should be the default rather than an option. Gentleforms is how I am pursuing it now.
+What remains is the mission behind everything on this site: building alternatives that respect people's privacy, rather than complaining about the ones that do not. I now pursue it with Gentleforms, because my time is better invested there. With Gentleforms I can show something real fairly quickly, rather than merely promise it.
 
 ## What comes next: Gentleforms
 
@@ -34,4 +34,4 @@ It is particularly acute for companies with 50 or more employees, which in the E
 
 Responses are encrypted end to end, because readable responses on the provider's servers are precisely the problem. The builder is meant to be as easy to use as the tools people already know. Gentleforms is hosted in Europe, and the entire project will be open source.
 
-The domain is registered, but there is no website yet. A website and the code on GitHub will follow. Until then, you can follow Gentleforms on Bluesky at [@gentleforms.com](https://bsky.app/profile/gentleforms.com).
+The domain is registered, but there is no website yet. The code will be published in the [Gentleforms organization on GitHub](https://github.com/gentleforms), and a website will follow. Until then, you can follow Gentleforms on Bluesky at [@gentleforms.com](https://bsky.app/profile/gentleforms.com).
