@@ -33,7 +33,7 @@ Every page is a stack of sections (`src/components/shared/section.tsx`): a 160 p
 
 Every page starts with the identity block (`src/components/shared/site-header.tsx`) inside the `header` landmark: the logo (`public/jg_logo.png`, 40 px in a circle with a hairline border), the name and "Privacy advocate". On the homepage the name is the page's `h1`; everywhere else it links home.
 
-Lists of projects and notes use one row (`src/components/shared/rows.tsx`): title in 500 weight, subtitle in muted 14 px text, and on the right the date in 12 px monospace (`Nov 2026` for notes, `09 / 2026` for maintained projects), separated by hairlines. The title is the row's only link; a pseudo-element stretches it over the whole row (`.stretched-link`), so the whole row is the tap target while the link's name stays the title. The lead and founding blocks on the homepage are clickable on their whole area the same way, but look and hover like before: only the title lights up, and only under the pointer.
+Lists of projects and notes use one row (`src/components/shared/rows.tsx`): title in 500 weight, subtitle in muted 14 px text, and on the right the date in 12 px monospace (`Nov 2026` for notes, `09 / 2026` for maintained and archived projects), separated by hairlines. The title is the row's only link; a pseudo-element stretches it over the whole row (`.stretched-link`), so the whole row is the tap target while the link's name stays the title. The lead and founding blocks on the homepage are clickable on their whole area the same way, but look and hover like before: only the title lights up, and only under the pointer.
 
 Design tokens live in `src/app/globals.css`: colours (`bg` #070708, `fg` #EDEDED, `muted` #8F8F8F, `soft` #BEBEBE, `hairline` #1A1A1C, `line` #232325, `surface` #0F0F10, `raised` #111113, `accent` #5BE38B, `underline` #3A3A3D), four text sizes with their line heights (12/20, 14/20, 16/28, 20/28, plus 13/20 for stack chips) and the default transition (200 ms, `ease`). Small links that are not part of running text get the `.hit` class, which extends their tap area to at least 44 × 44 px without changing the layout; a block title keeps it, so the title lights up in the same band as before. Focus is a 2 px accent outline; a focused row draws it around the whole row, a focused block around its title.
 
@@ -56,7 +56,8 @@ A row's hover is a `#111113` tint, a 2 px accent edge, an accent title and a 12 
 3. **Founding**: every `founding` project as a block like the lead. Left out when there is none.
 4. **Writing**: the three newest published notes and a link to `/notes`. Left out when there is no published note.
 5. **Projects**: one row per `maintained` project.
-6. **Contact**: one sentence with links to email, GitHub, LinkedIn and Levo Studio.
+6. **Archive**: one row per `archived` project, with its month. Left out when there is none.
+7. **Contact**: one sentence with links to email, GitHub, LinkedIn and Levo Studio.
 
 ## Motion
 
@@ -64,7 +65,7 @@ Motion is CSS only, in `src/app/globals.css`, with no animation library. On load
 
 ## Case studies and notes
 
-A case study (`src/app/projects/[slug]/page.tsx`) is one labelled section per block: the header (back link to Building, Founding, Projects or the parent project; `h1`; subtitle; a monospace line such as "Since 09 / 2026 · in development" or "09 / 2026 · part of Velve"), Context, Problem, Decisions, What it does, Result and In hindsight (the optional ones only when the file has them), Parts (projects whose `parent` is this one), Stack as chips, Writing (published notes that name the project in `projects`; left out when none does), Links as underlined text links and Next (the parent first, then the projects that follow in homepage order, two at most; not on the lead project).
+A case study (`src/app/projects/[slug]/page.tsx`) is one labelled section per block: the header (back link to Building, Founding, Projects, Archive or the parent project; `h1`; subtitle; a monospace line such as "Since 09 / 2026 · in development", "09 / 2026 · archived" or "09 / 2026 · part of Velve"), Context, Problem, Decisions, What it does, Result and In hindsight (the optional ones only when the file has them), Parts (projects whose `parent` is this one), Stack as chips, Writing (published notes that name the project in `projects`; left out when none does), Links as underlined text links and Next (the parent first, then the projects that follow in homepage order, two at most; not on the lead project).
 
 A note (`src/app/notes/[slug]/page.tsx`) has a back link to the writing index, the title as `h1`, a monospace line with month, "Draft" in `next dev` and the reading time (words divided by 230, rounded up, `src/lib/reading-time.ts`), the body (`src/components/shared/note-body.tsx`) and "More writing" rows for the other notes. Body spacing: 24 px between blocks, 40 px above a subheading, 8 px below it. Code blocks scroll sideways on their own instead of widening the page.
 

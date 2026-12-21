@@ -36,7 +36,7 @@ export const ProjectRow = ({ project }: { project: Project }): React.JSX.Element
     href={`/projects/${project.slug}`}
     title={project.title}
     subtitle={project.subtitle}
-    meta={project.section === "maintained" ? <time dateTime={project.date}>{getProjectMonthShort(project.date)}</time> : null}
+    meta={project.section === "maintained" || project.section === "archived" ? <time dateTime={project.date}>{getProjectMonthShort(project.date)}</time> : null}
   />
 );
 

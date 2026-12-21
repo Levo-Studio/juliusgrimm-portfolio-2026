@@ -108,6 +108,30 @@ describe("case study page", () => {
     expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/whodis", "/projects/score"]);
   });
 
+  it("marks an archived project as archived and links it back to Archive", async () => {
+    writeContentFixture(root, { "projects/old.md": fixtureProject("Old", "2026-03", "section: archived\nstatus: in development\n") });
+    const document = await renderProject("old");
+
+    expect(document.querySelector("main .section-label a")?.getAttribute("href")).toBe("/#archive");
+    expect(document.querySelector("main .section-label a")?.textContent).toBe("Archive");
+    expect(document.querySelector("main p.font-mono")?.textContent).toBe("03 / 2026 · archived");
+    expect(rowHrefs(sectionOf(document, "Next"))).toEqual(["/projects/velve", "/projects/velve-spec"]);
+  });
+
+  it("puts archived projects last in Next and lets a parent win the way back", async () => {
+    writeContentFixture(root, {
+      "projects/old.md": fixtureProject("Old", "2026-03", "section: archived\n"),
+      "projects/old-part.md": fixtureProject("Old part", "2026-04", "section: archived\nparent: old\n")
+    });
+
+    const score = await renderProject("score");
+    expect(rowHrefs(sectionOf(score, "Next"))).toEqual(["/projects/old", "/projects/old-part"]);
+
+    const part = await renderProject("old-part");
+    expect(part.querySelector("main .section-label a")?.getAttribute("href")).toBe("/projects/old");
+    expect(part.querySelector("main p.font-mono")?.textContent).toBe("04 / 2026 · archived · part of Old");
+  });
+
   it("shows the lead project's status and parts, and no Next rows", async () => {
     const document = await renderProject("velve");
 

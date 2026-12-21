@@ -69,6 +69,7 @@ describe("parseProjectFile", () => {
     expect(parseProjectFile("reps.md", projectSource()).section).toBe("maintained");
     expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: focus`)).section).toBe("focus");
     expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: founding`)).section).toBe("founding");
+    expect(parseProjectFile("reps.md", projectSource(`${FRONTMATTER}\nsection: archived`)).section).toBe("archived");
   });
 
   it("lets only a focus project lead", () => {

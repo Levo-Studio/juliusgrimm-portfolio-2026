@@ -47,6 +47,13 @@ type HomepageSections = {
   founding: Project[];
   notes: Note[];
   maintained: Project[];
+  archived: Project[];
+};
+
+const partsAfterParents = (projects: Project[]): Project[] => {
+  const withParts = (project: Project): Project[] => [project, ...projects.filter((candidate) => candidate.parent === project.slug).flatMap(withParts)];
+  const ordered = projects.filter((project) => !projects.some((candidate) => candidate.slug === project.parent)).flatMap(withParts);
+  return [...ordered, ...projects.filter((project) => !ordered.includes(project))];
 };
 
 export const getHomepageSections = (): HomepageSections => {
@@ -57,15 +64,16 @@ export const getHomepageSections = (): HomepageSections => {
     related: focus.filter((project) => !project.lead),
     founding: visibleProjects.filter((project) => project.section === "founding"),
     notes,
-    maintained: visibleProjects.filter((project) => project.section === "maintained")
+    maintained: visibleProjects.filter((project) => project.section === "maintained"),
+    archived: partsAfterParents(visibleProjects.filter((project) => project.section === "archived"))
   };
 };
 
 const NEXT_PROJECT_COUNT = 2;
 
 const homepageOrder = (): Project[] => {
-  const { lead, related, founding, maintained } = getHomepageSections();
-  return [...(lead ? [lead] : []), ...related, ...founding, ...maintained];
+  const { lead, related, founding, maintained, archived } = getHomepageSections();
+  return [...(lead ? [lead] : []), ...related, ...founding, ...maintained, ...archived];
 };
 
 export const getNextProjects = (project: Project): Project[] => {
