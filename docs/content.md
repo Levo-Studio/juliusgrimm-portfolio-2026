@@ -61,7 +61,7 @@ Optional. What I'd do differently.
 | `date` | yes | `YYYY-MM`. The homepage lists projects newest first. |
 | `stack` | yes | Shown as chips in the Stack section. |
 | `links` | yes | `https` only. Shown as underlined text links in the Links section, labelled with `label`, in this order. |
-| `section` | no | `focus`, `founding` or `maintained` (default). See [Homepage sections](#homepage-sections). |
+| `section` | no | `focus`, `founding`, `maintained` (default) or `archived`. See [Homepage sections](#homepage-sections). |
 | `lead` | no | `true` puts this focus project first, as the block at the top of Building. Only allowed with `section: focus`. |
 | `visible` | no | `false` hides the case study from the site. |
 
@@ -80,11 +80,12 @@ The case study shows the sections in this order, whatever the order in the file,
 
 ## Homepage sections
 
-The homepage lists case studies in three groups, all newest first:
+The homepage lists case studies in four groups, all newest first:
 
 - **Building**: projects with `section: focus`. The one with `lead: true` comes first as a block with its title, `description`, `status` and `role`; the others follow as rows with title and subtitle. Exactly one visible focus project must have `lead: true`, or the check fails.
 - **Founding**: projects with `section: founding`, each as a block like the lead, with its title, `description`, `status` and `role`. Left out when there is none.
 - **Projects**: everything with `section: maintained`, as rows with title, subtitle and month (`09 / 2026`).
+- **Archive**: projects with `section: archived`, as rows like Projects, at the very bottom just before Contact. Left out when there is none. Their case study says "09 / 2026 · archived" instead of the status and links back to Archive, or to its `parent` if it has one.
 
 Every row links to the case study. Links, stack and body only appear on the case study.
 
