@@ -8,14 +8,20 @@ test("homepage loads", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Julius Grimm" })).toBeVisible();
 });
 
-test("homepage shows Writing only when notes exist, and every note link works", async ({ page }) => {
+test("homepage shows Writing and Archive only when they have content, and every note link works", async ({ page }) => {
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
   const notePaths = [...sitemap.matchAll(/juliusgrimm\.dev(\/notes\/[^<]+)<\/loc>/g)].map((match) => match[1]);
+  const archived = readContent(process.cwd()).projects.some((project) => project.visible && project.section === "archived");
 
   await page.goto("/");
-  await expect(page.locator("main h2")).toHaveText(
-    notePaths.length > 0 ? ["Building", "Founding", "Writing", "Projects", "Contact"] : ["Building", "Founding", "Projects", "Contact"]
-  );
+  await expect(page.locator("main h2")).toHaveText([
+    "Building",
+    "Founding",
+    ...(notePaths.length > 0 ? ["Writing"] : []),
+    "Projects",
+    ...(archived ? ["Archive"] : []),
+    "Contact"
+  ]);
   await expect(page.locator("#writing")).toHaveCount(notePaths.length > 0 ? 1 : 0);
 
   const noteLinks = await page.locator('#writing a[href^="/notes/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));

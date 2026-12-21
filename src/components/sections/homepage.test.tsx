@@ -111,6 +111,38 @@ describe("Homepage", () => {
     expect(document.querySelector("#projects a[href='/projects/old']")).toBeNull();
   });
 
+  it("lists an archived part right after its archived parent, even when the part is newer", async () => {
+    writeContentFixture(root, {
+      ...BASE_CONTENT,
+      "projects/old.md": fixtureProject("Old", "2026-03", "section: archived\n"),
+      "projects/newer.md": fixtureProject("Newer", "2026-05", "section: archived\n"),
+      "projects/old-part.md": fixtureProject("Old part", "2026-06", "section: archived\nparent: old\n")
+    });
+    const document = await renderHomepage();
+
+    expect(rowLinks(document, "archive")).toEqual([["/projects/newer"], ["/projects/old"], ["/projects/old-part"]]);
+  });
+
+  it("keeps nested archived parts and projects whose parents form a loop", async () => {
+    writeContentFixture(root, {
+      ...BASE_CONTENT,
+      "projects/old.md": fixtureProject("Old", "2026-03", "section: archived\n"),
+      "projects/old-part.md": fixtureProject("Old part", "2026-04", "section: archived\nparent: old\n"),
+      "projects/old-detail.md": fixtureProject("Old detail", "2026-05", "section: archived\nparent: old-part\n"),
+      "projects/loop-a.md": fixtureProject("Loop A", "2026-02", "section: archived\nparent: loop-b\n"),
+      "projects/loop-b.md": fixtureProject("Loop B", "2026-01", "section: archived\nparent: loop-a\n")
+    });
+    const document = await renderHomepage();
+
+    expect(rowLinks(document, "archive")).toEqual([
+      ["/projects/old"],
+      ["/projects/old-part"],
+      ["/projects/old-detail"],
+      ["/projects/loop-a"],
+      ["/projects/loop-b"]
+    ]);
+  });
+
   it("names the page with one h1 and links the profiles with accessible names", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();

@@ -8,19 +8,17 @@ One file per case study in `content/projects/`. The filename is the URL: `velve-
 
 ```md
 ---
-title: Velve
-subtitle: A European cloud platform for apps, databases and storage.
-description: A European cloud platform for apps, databases and storage. Push your code, pick your regions, done. Built from the kernel up so we can't secretly read your data.
+title: Gentle Forms
+subtitle: End-to-end encrypted forms, hosted in Europe.
+description: A form builder with end-to-end encrypted responses, as easy to use as the tools people already know. Hosted in Europe, and the code will be open source.
 status: in development
-date: 2026-09
+date: 2026-12
 section: focus
 lead: true
-stack: [Caprock by Simon Vitzethum, Gabbro by Simon Vitzethum, Rust, TypeScript, PostgreSQL]
+stack: []
 links:
-  - label: Velve waitlist
-    url: https://velve.dev
-  - label: GitHub
-    url: https://github.com/velve-dev
+  - label: Bluesky
+    url: https://bsky.app/profile/gentleforms.com
 ---
 
 ## Context
@@ -85,7 +83,7 @@ The homepage lists case studies in four groups, all newest first:
 - **Building**: projects with `section: focus`. The one with `lead: true` comes first as a block with its title, `description`, `status` and `role`; the others follow as rows with title and subtitle. Exactly one visible focus project must have `lead: true`, or the check fails.
 - **Founding**: projects with `section: founding`, each as a block like the lead, with its title, `description`, `status` and `role`. Left out when there is none.
 - **Projects**: everything with `section: maintained`, as rows with title, subtitle and month (`09 / 2026`).
-- **Archive**: projects with `section: archived`, as rows like Projects, at the very bottom just before Contact. Left out when there is none. Their case study says "09 / 2026 · archived" instead of the status and links back to Archive, or to its `parent` if it has one.
+- **Archive**: projects with `section: archived`, as rows like Projects, at the very bottom just before Contact. A part follows directly after its archived `parent`. Left out when there is none. Their case study says "09 / 2026 · archived" instead of the status and links back to Archive, or to its `parent` if it has one.
 
 Every row links to the case study. Links, stack and body only appear on the case study.
 
