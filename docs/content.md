@@ -83,7 +83,7 @@ The homepage lists case studies in four groups, all newest first:
 - **Building**: projects with `section: focus`. The one with `lead: true` comes first as a block with its title, `description`, `status` and `role`; the others follow as rows with title and subtitle. Exactly one visible focus project must have `lead: true`, or the check fails.
 - **Founding**: projects with `section: founding`, each as a block like the lead, with its title, `description`, `status` and `role`. Left out when there is none.
 - **Projects**: everything with `section: maintained`, as rows with title, subtitle and month (`09 / 2026`).
-- **Archive**: projects with `section: archived`, as rows like Projects, at the very bottom just before Contact. Left out when there is none. Their case study says "09 / 2026 · archived" instead of the status and links back to Archive, or to its `parent` if it has one.
+- **Archive**: projects with `section: archived`, as rows like Projects, at the very bottom just before Contact. A part follows directly after its archived `parent`. Left out when there is none. Their case study says "09 / 2026 · archived" instead of the status and links back to Archive, or to its `parent` if it has one.
 
 Every row links to the case study. Links, stack and body only appear on the case study.
 

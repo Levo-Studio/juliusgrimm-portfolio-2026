@@ -125,7 +125,7 @@ describe("case study page", () => {
     });
 
     const score = await renderProject("score");
-    expect(rowHrefs(sectionOf(score, "Next"))).toEqual(["/projects/old-part", "/projects/old"]);
+    expect(rowHrefs(sectionOf(score, "Next"))).toEqual(["/projects/old", "/projects/old-part"]);
 
     const part = await renderProject("old-part");
     expect(part.querySelector("main .section-label a")?.getAttribute("href")).toBe("/projects/old");

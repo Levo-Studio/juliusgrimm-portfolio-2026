@@ -50,6 +50,12 @@ type HomepageSections = {
   archived: Project[];
 };
 
+const partsAfterParents = (projects: Project[]): Project[] => {
+  const withParts = (project: Project): Project[] => [project, ...projects.filter((candidate) => candidate.parent === project.slug).flatMap(withParts)];
+  const ordered = projects.filter((project) => !projects.some((candidate) => candidate.slug === project.parent)).flatMap(withParts);
+  return [...ordered, ...projects.filter((project) => !ordered.includes(project))];
+};
+
 export const getHomepageSections = (): HomepageSections => {
   const { visibleProjects, notes } = content();
   const focus = visibleProjects.filter((project) => project.section === "focus");
@@ -59,7 +65,7 @@ export const getHomepageSections = (): HomepageSections => {
     founding: visibleProjects.filter((project) => project.section === "founding"),
     notes,
     maintained: visibleProjects.filter((project) => project.section === "maintained"),
-    archived: visibleProjects.filter((project) => project.section === "archived")
+    archived: partsAfterParents(visibleProjects.filter((project) => project.section === "archived"))
   };
 };
 
