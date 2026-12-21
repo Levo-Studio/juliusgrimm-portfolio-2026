@@ -31,7 +31,7 @@ test.describe("with a mouse", () => {
     expect(projectHref).toMatch(/^\/projects\//);
 
     for (const [row, href] of [
-      [rowNamed(page, "building", "Gentle Forms"), "/projects/gentle-forms"],
+      [rowNamed(page, "building", "Gentleforms"), "/projects/gentleforms"],
       [rowNamed(page, "founding", "Levo Studio"), "/projects/levo-studio"],
       [projectRow, projectHref]
     ] as const) {
@@ -44,7 +44,7 @@ test.describe("with a mouse", () => {
 
   test("hovering a block lights up its title only under the pointer, like before", async ({ page }) => {
     await open(page);
-    const block = rowNamed(page, "building", "Gentle Forms");
+    const block = rowNamed(page, "building", "Gentleforms");
     const title = block.locator(".block-title");
     const beside = await besideTheTitle(block);
     await page.mouse.move(beside.x - 8, beside.y);
@@ -72,7 +72,7 @@ test.describe("with a mouse", () => {
       });
 
     for (let step = 0; step < 20 && !(await page.evaluate(() => document.activeElement?.matches(".stretched-link"))); step++) await page.keyboard.press("Tab");
-    expect(await focusStyles()).toEqual({ title: "Gentle Forms", link: "solid 2px 2px", area: "none", row: "none" });
+    expect(await focusStyles()).toEqual({ title: "Gentleforms", link: "solid 2px 2px", area: "none", row: "none" });
 
     const firstProject = (await page.locator("#projects .row a").first().textContent()) ?? "";
     for (let step = 0; step < 20 && !(await page.evaluate(() => document.activeElement?.closest("#projects") !== null)); step++) await page.keyboard.press("Tab");

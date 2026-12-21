@@ -4,11 +4,7 @@ subtitle: A European cloud platform for apps, databases and storage.
 date: 2026-09
 section: archived
 stack: [Caprock by Simon Vitzethum, Gabbro by Simon Vitzethum, Rust, TypeScript, PostgreSQL]
-links:
-  - label: Velve waitlist
-    url: https://velve.dev
-  - label: GitHub
-    url: https://github.com/velve-dev
+links: []
 ---
 
 ## Context
@@ -33,4 +29,4 @@ A Postgres-only launch would have been easier to ship, and I ruled it out delibe
 
 ## Result
 
-In December 2026 we stopped working on Velve, because it was not feasible for the two of us, at least for now. The idea behind it, making privacy the default rather than an option, carries on in Gentle Forms.
+In December 2026 we stopped working on Velve, because it was not feasible for the two of us, at least for now. My mission of building alternatives that respect people's privacy now continues with Gentleforms.

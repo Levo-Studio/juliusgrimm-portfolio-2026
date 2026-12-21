@@ -8,7 +8,7 @@ One file per case study in `content/projects/`. The filename is the URL: `velve-
 
 ```md
 ---
-title: Gentle Forms
+title: Gentleforms
 subtitle: End-to-end encrypted forms, hosted in Europe.
 description: A form builder with end-to-end encrypted responses, as easy to use as the tools people already know. Hosted in Europe, and the code will be open source.
 status: in development
@@ -17,6 +17,8 @@ section: focus
 lead: true
 stack: []
 links:
+  - label: GitHub
+    url: https://github.com/gentleforms
   - label: Bluesky
     url: https://bsky.app/profile/gentleforms.com
 ---
