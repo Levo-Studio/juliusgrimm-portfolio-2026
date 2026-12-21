@@ -8,19 +8,17 @@ One file per case study in `content/projects/`. The filename is the URL: `velve-
 
 ```md
 ---
-title: Velve
-subtitle: A European cloud platform for apps, databases and storage.
-description: A European cloud platform for apps, databases and storage. Push your code, pick your regions, done. Built from the kernel up so we can't secretly read your data.
+title: Gentle Forms
+subtitle: End-to-end encrypted forms, hosted in Europe.
+description: A form builder with end-to-end encrypted responses, as easy to use as the tools people already know. Hosted in Europe, and the code will be open source.
 status: in development
-date: 2026-09
+date: 2026-12
 section: focus
 lead: true
-stack: [Caprock by Simon Vitzethum, Gabbro by Simon Vitzethum, Rust, TypeScript, PostgreSQL]
+stack: []
 links:
-  - label: Velve waitlist
-    url: https://velve.dev
-  - label: GitHub
-    url: https://github.com/velve-dev
+  - label: Bluesky
+    url: https://bsky.app/profile/gentleforms.com
 ---
 
 ## Context
