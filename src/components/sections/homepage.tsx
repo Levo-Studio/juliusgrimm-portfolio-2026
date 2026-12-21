@@ -21,7 +21,7 @@ const ProjectBlock = ({ project }: { project: Project }): React.JSX.Element => (
 );
 
 export const Homepage = (): React.JSX.Element => {
-  const { lead, related, founding, notes, maintained } = getHomepageSections();
+  const { lead, related, founding, notes, maintained, archived } = getHomepageSections();
 
   return (
     <>
@@ -62,6 +62,11 @@ export const Homepage = (): React.JSX.Element => {
         {maintained.length > 0 ? (
           <Section id="projects" label="Projects">
             <ProjectRows projects={maintained} />
+          </Section>
+        ) : null}
+        {archived.length > 0 ? (
+          <Section id="archive" label="Archive">
+            <ProjectRows projects={archived} />
           </Section>
         ) : null}
         <Section id="contact" label="Contact">
