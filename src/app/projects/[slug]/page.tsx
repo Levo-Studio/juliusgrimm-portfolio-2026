@@ -34,7 +34,8 @@ const metaDescription = (project: Project): string => {
 const SECTION_LINKS: Record<Project["section"], BackLink> = {
   focus: { label: "Building", href: "/#building" },
   founding: { label: "Founding", href: "/#founding" },
-  maintained: { label: "Projects", href: "/#projects" }
+  maintained: { label: "Projects", href: "/#projects" },
+  archived: { label: "Archive", href: "/#archive" }
 };
 
 const backLink = (project: Project, parent: Project | null): BackLink => {
@@ -42,14 +43,18 @@ const backLink = (project: Project, parent: Project | null): BackLink => {
   return SECTION_LINKS[project.section];
 };
 
-const ProjectMeta = ({ project, parent }: { project: Project; parent: Project | null }): React.JSX.Element => (
-  <p className="mt-2.5 font-mono text-xs text-muted">
-    {project.status ? "Since " : null}
-    <time dateTime={project.date}>{getProjectMonthShort(project.date)}</time>
-    {project.status ? ` · ${project.status}` : null}
-    {parent ? ` · part of ${parent.title}` : null}
-  </p>
-);
+const ProjectMeta = ({ project, parent }: { project: Project; parent: Project | null }): React.JSX.Element => {
+  const archived = project.section === "archived";
+  const status = archived ? "archived" : project.status;
+  return (
+    <p className="mt-2.5 font-mono text-xs text-muted">
+      {!archived && project.status ? "Since " : null}
+      <time dateTime={project.date}>{getProjectMonthShort(project.date)}</time>
+      {status ? ` · ${status}` : null}
+      {parent ? ` · part of ${parent.title}` : null}
+    </p>
+  );
+};
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { slug } = await params;
