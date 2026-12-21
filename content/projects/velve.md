@@ -29,4 +29,4 @@ A Postgres-only launch would have been easier to ship, and I ruled it out delibe
 
 ## Result
 
-In December 2026 we stopped working on Velve, because it was not feasible for the two of us, at least for now. The idea behind it, making privacy the default rather than an option, carries on in Gentle Forms.
+In December 2026 we stopped working on Velve, because it was not feasible for the two of us, at least for now. The idea behind it, making privacy the default rather than an option, carries on in Gentleforms.
