@@ -319,8 +319,18 @@ jobs:
           CHECK_LATEST: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         run: |
           set -euo pipefail
+          # Read the whole inspect output before parsing it: exiting awk early
+          # closes the pipe while docker is still writing and fails the step.
           resolve() {
-            docker buildx imagetools inspect "$1" | awk '/^Digest:/ { print $2; exit }'
+            local out attempt
+            for attempt in 1 2 3; do
+              if out="$(docker buildx imagetools inspect "$1")"; then
+                printf '%s\n' "$out" | awk '!d && /^Digest:/ { d = $2 } END { print d }'
+                return 0
+              fi
+              sleep $((attempt * 5))
+            done
+            return 1
           }
 
           docker buildx imagetools inspect "${IMAGE}@${DIGEST}" >/dev/null
@@ -332,7 +342,10 @@ jobs:
           fi
 
           for TAG in $TAGS; do
-            RESOLVED="$(resolve "${IMAGE}:${TAG}")"
+            RESOLVED="$(resolve "${IMAGE}:${TAG}")" || {
+              echo "could not inspect ${IMAGE}:${TAG}"
+              exit 1
+            }
             if [ "$RESOLVED" != "$DIGEST" ]; then
               echo "${TAG} points to ${RESOLVED}, expected ${DIGEST}"
               exit 1
