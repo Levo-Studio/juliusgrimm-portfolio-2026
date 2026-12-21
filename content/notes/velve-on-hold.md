@@ -1,7 +1,7 @@
 ---
 title: Why I put Velve on hold to build Gentleforms
 date: 2026-12-21
-summary: Why we stopped work on Velve this month, what remains of it, and what I am building instead.
+summary: Why we stopped work on Velve this month, and why my time now goes into Gentleforms.
 tags: [Velve, Gentleforms, Privacy]
 projects: [velve, gentleforms]
 ---
@@ -22,7 +22,7 @@ Velve was not feasible for the two of us, at least for now. Its case study stays
 
 ## What stays
 
-What remains is the mission behind everything on this site: building alternatives that respect people's privacy, rather than complaining about the ones that do not. I now pursue it with Gentleforms, because my time is better invested there. With Gentleforms I can show something real fairly quickly, rather than merely promise it.
+What stays is the mission behind everything on this site: I would rather build alternatives that respect people's privacy than complain about the services that do not. I now pursue it with Gentleforms, because my time is better invested there. With Gentleforms I can show something fairly quickly, rather than merely promise it.
 
 ## What comes next: Gentleforms
 

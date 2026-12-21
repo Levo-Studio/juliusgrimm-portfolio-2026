@@ -29,4 +29,4 @@ A Postgres-only launch would have been easier to ship, and I ruled it out delibe
 
 ## Result
 
-In December 2026 we stopped working on Velve, because it was not feasible for the two of us, at least for now. My mission, building alternatives that respect people's privacy, continues with Gentleforms, because my time is better invested there: with Gentleforms I can show something real fairly quickly rather than merely promise it.
+In December 2026 we stopped working on Velve, because it was not feasible for the two of us, at least for now. My mission of building alternatives that respect people's privacy now continues with Gentleforms.
