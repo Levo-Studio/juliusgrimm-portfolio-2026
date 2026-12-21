@@ -11,7 +11,7 @@ type InlineSegment = {
 
 export type Paragraph = InlineSegment[];
 
-type ProjectSection = "focus" | "founding" | "maintained";
+type ProjectSection = "focus" | "founding" | "maintained" | "archived";
 
 export type Project = {
   slug: string;

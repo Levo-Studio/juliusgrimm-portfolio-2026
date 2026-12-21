@@ -98,6 +98,19 @@ describe("Homepage", () => {
     ]);
   });
 
+  it("lists archived projects with their month in Archive, below Projects and above Contact", async () => {
+    writeContentFixture(root, {
+      ...BASE_CONTENT,
+      "projects/old.md": fixtureProject("Old", "2026-03", "section: archived\nstatus: in development\n")
+    });
+    const document = await renderHomepage();
+
+    expect(sectionLabels(document)).toEqual(["Building", "Projects", "Archive", "Contact"]);
+    expect(rowLinks(document, "archive")).toEqual([["/projects/old"]]);
+    expect(document.querySelector("#archive time")?.getAttribute("dateTime")).toBe("2026-03");
+    expect(document.querySelector("#projects a[href='/projects/old']")).toBeNull();
+  });
+
   it("names the page with one h1 and links the profiles with accessible names", async () => {
     writeContentFixture(root, BASE_CONTENT);
     const document = await renderHomepage();
