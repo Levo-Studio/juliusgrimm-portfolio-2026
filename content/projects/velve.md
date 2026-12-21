@@ -4,11 +4,7 @@ subtitle: A European cloud platform for apps, databases and storage.
 date: 2026-09
 section: archived
 stack: [Caprock by Simon Vitzethum, Gabbro by Simon Vitzethum, Rust, TypeScript, PostgreSQL]
-links:
-  - label: Velve waitlist
-    url: https://velve.dev
-  - label: GitHub
-    url: https://github.com/velve-dev
+links: []
 ---
 
 ## Context

@@ -5,9 +5,7 @@ parent: velve
 date: 2026-12
 section: archived
 stack: [Markdown, Caprock, Gabbro, Basalt]
-links:
-  - label: Velve waitlist
-    url: https://velve.dev
+links: []
 ---
 
 ## Context
