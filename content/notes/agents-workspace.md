@@ -6,7 +6,7 @@ tags: [Vendor lock-in, Independence, Privacy]
 projects: []
 ---
 
-If you want to skip the details, here's this note in a nutshell: I removed all AI desktop apps and migrated everything to a terminal-based workspace, which accelerates my workflows and keeps me independent from vendors.
+If you want to skip the details, here's this note in a nutshell: I removed all AI desktop apps and migrated everything to a terminal-based workspace. This accelerates my workflows and keeps me independent from vendors.
 
 ## My problem, working with AI
 
@@ -27,7 +27,7 @@ Structure-wise, I kept it simple but organized: one `agents` folder with a few r
 
 Then comes the holy grail of rulesets: the `system` folder. To stay independent of any provider, I built my own `tools`, artefacts, docs, brand kits and my exact git workflow. A `global.md` describes the folder and tells agents when to use which tool. Every tool gets its own folder with guides and templates. Take my little "Claude design", for instance: a program that shows agents how to draw designs in HTML and structure the files, with a default `canvas.html` that presents every design on a pretty canvas, just like Claude.
 
-And finally, the heart of it all: an `areas` folder with one area per project, each with its own guidelines and structures, like the area for my latest project [Gentleforms](https://juliusgrimm.dev/gentleforms). It holds every context file, every decision and the whole brand kit of Gentleforms. Each decision I make while working on Gentleforms lands in md files, one per topic, architecture, marketing, user experience, you get the idea. My work belongs to me now, and I'm independent from any single chat session, because a session has no endless memory, an agent forgets once its context is full. Depending on the topic, agents only read the md file for exactly that topic. Context stays short, which actually makes agents smarter, because they won't forget things randomly.
+And finally, the heart of it all: an `areas` folder with one area per project, each with its own guidelines and structures, like the area for my latest project [Gentleforms](https://bsky.app/profile/gentleforms.com). It holds every context file, every decision and the whole brand kit of Gentleforms. Each decision I make while working on Gentleforms lands in md files, one per topic, architecture, marketing, user experience, you get the idea. My work belongs to me now, and I'm independent from any single chat session, because a session has no endless memory, an agent forgets once its context is full. Depending on the topic, agents only read the md file for exactly that topic. Context stays short, which actually makes agents smarter, because they won't forget things randomly.
 
 ## Learnings & outcome
 
