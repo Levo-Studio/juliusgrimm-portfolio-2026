@@ -10,16 +10,16 @@ If you want to skip reading all of this, here's everything from this note in a n
 
 ## My problem, working with AI
 
-I love working with AI. Ever since the release of ChatGPT I use AI as a tool to accelerate my work and to offload repeating and boring tasks. But the one thing that kept frustrating me was having my agent's memory, files and artefacts spread across different AI platforms. Mistral for confidential work, Claude for artefacts & coding and ChatGPT for the occasional random questions. This didn't only slow down my working pace, but it also made me extremely dependent on those different vendors. My work, context files and artefacts were stored only in their databases and therefore didn't belong to me.
+I love working with AI. Ever since the release of ChatGPT I use AI as a tool to accelerate my work and to offload repeating and boring tasks. But the one thing that kept frustrating me was having my agent's memory, files and artefacts spread across different AI platforms. Mistral for confidential work, Claude for artefacts & coding and ChatGPT for the occasional random questions. This didn't only slow down my working pace, but it also made me extremely dependent on those vendors. All of it lived only in their databases, so it didn't really belong to me.
 
 ## The solution, I came up with
 
 The truth is, I've been putting this migration off for a long time. Migrating every file, every artefact, every context to a different system is a lot of work and I am not the person who has a lot of time between all of my different obligations. But since the risk of losing all my work was inevitably there, I chose to do it anyway. I thought a lot about how to structure my workspace, with as little trade-offs as possible, while having the most flexibility and vendor-independence as possible. So I started by listing all the things I wouldn't want to lose at all and narrowed it down to four major points:
 
-1. My agent workspace needs a clear structure and cleanup routines, so old facts get thrown out quickly and everything stays up to date.
-2. My agent workspace needs to be project focused, with clear separation of files, artefacts and context files.
+1. It needs a clear structure and cleanup routines, so old facts get thrown out quickly and everything stays up to date.
+2. It needs to be project focused, with clear separation of files, artefacts and context files.
 3. Artefacts & designs need to be as simple and fast as with Claude Artefacts.
-4. My agent workspace needs to work with all kinds of different coding CLIs and model providers.
+4. It needs to work with all kinds of different coding CLIs and model providers.
 
 This list made it incredibly easy for me to find the optimal solution for all of them. It was clear to me that I want to use Obsidian with Obsidian Sync: to read files and docs, organize my workspace and sync everything to all my devices. Then I wondered how to work with versioning and how to iterate fast, while having a safety net, so I set up git locally.
 
@@ -27,7 +27,7 @@ Structure wise, I went for a simple but organized file system. There is one fold
 
 Then there is the holy grail of rulesets: the `system` folder. Because I want to be independent of different providers, I had to build my own `tools`: artefacts, docs, brand kits and my exact git workflow for my workspace. A `global.md` describes the structure of the `system` folder and tells agents when to use which tool. Every tool gets its own folder, with exact guides on how to use it and templates. For instance, I created my own little "Claude design" with a template. It is a program that shows agents how to draw designs using HTML, how to structure the files in folders, and it holds a default `canvas.html` that shows every design on a pretty canvas, just like Claude does.
 
-And finally there is the content heart of my workspace: one folder named `areas`. In it, my different projects. Every project gets its own area, with its own guidelines and structures. For example there's an area for my latest project [Gentleforms](https://juliusgrimm.dev/gentleforms). It holds every context file, every decision and the whole brand kit of Gentleforms. Every time I continue working on Gentleforms, every decision I make is added to md files, one for each topic; architecture, marketing, user experience, you get the idea. Not only does the work I do belong to me, but it also makes me independent from any single chat session. A chat session has no endless memory, an agent forgets once its context is full. Depending on the topic I'm working on, agents only read the md file of that exact topic. Context stays short, and agents are actually smarter that way, because they won't forget things randomly.
+And finally there is the content heart of my workspace: one folder named `areas`. In it, my different projects. Every project gets its own area, with its own guidelines and structures. For example there's an area for my latest project [Gentleforms](https://juliusgrimm.dev/gentleforms). It holds all context files, all decisions and the whole brand kit of Gentleforms. Every time I work on Gentleforms, each decision I make is added to md files, one per topic; architecture, marketing, user experience, you get the idea. Not only does my work belong to me now, but I'm also independent from any single chat session. A chat session has no endless memory, an agent forgets once its context is full. Depending on the topic I'm working on, agents only read the md file of that exact topic. Context stays short, and agents are actually smarter that way, because they won't forget things randomly.
 
 ## Learnings & outcome
 
