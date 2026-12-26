@@ -16,10 +16,10 @@ I love working with AI. Ever since the release of ChatGPT I use AI as a tool to 
 
 The truth is, I've been putting this migration off for a long time. Migrating every file, every artefact, every context to a different system is a lot of work and I am not the person who has a lot of time between all of my different obligations. But since the risk of losing all my work was inevitably there, I chose to do it anyway. I thought a lot about how to structure my workspace, with as little trade-offs as possible, while having the most flexibility and vendor-independence as possible. So I started by listing all the things I wouldn't want to lose at all and narrowed it down to four major points:
 
-1. It needs a clear structure and cleanup routines, so old facts get thrown out quickly and everything stays up to date.
-2. It needs to be project focused, with clear separation of files, artefacts and context files.
-3. Artefacts & designs need to be as simple and fast as with Claude Artefacts.
-4. It needs to work with all kinds of different coding CLIs and model providers.
+- It needs a clear structure and cleanup routines, so old facts get thrown out quickly and everything stays up to date.
+- It needs to be project focused, with clear separation of files, artefacts and context files.
+- Artefacts & designs need to be as simple and fast as with Claude Artefacts.
+- It needs to work with all kinds of different coding CLIs and model providers.
 
 This list made it incredibly easy for me to find the optimal solution for all of them. It was clear to me that I want to use Obsidian with Obsidian Sync: to read files and docs, organize my workspace and sync everything to all my devices. Then I wondered how to work with versioning and how to iterate fast, while having a safety net, so I set up git locally.
 
