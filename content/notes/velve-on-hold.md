@@ -1,12 +1,12 @@
 ---
-title: Stopping Velve for now, and starting Gentle Forms
+title: Why I put Velve on hold to build Gentleforms
 date: 2026-12-21
-summary: Why we stopped work on Velve this month, what remains of it, and what I am building instead.
-tags: [Velve, Gentle Forms, Privacy]
-projects: [velve, gentle-forms]
+summary: Why we stopped work on Velve this month, and why my time now goes into Gentleforms.
+tags: [Velve, Gentleforms, Privacy]
+projects: [velve, gentleforms]
 ---
 
-This month we stopped working on Velve, because it was not feasible for the two of us, at least for now. The idea behind it has not gone anywhere, though, and it now continues in a new project called Gentle Forms.
+This month we stopped working on Velve, because it was not feasible for the two of us, at least for now. My time now goes into a new project, Gentleforms.
 
 ## What Velve was meant to be
 
@@ -22,16 +22,16 @@ Velve was not feasible for the two of us, at least for now. Its case study stays
 
 ## What stays
 
-The idea behind Velve remains: privacy should be the default rather than an option. Gentle Forms is how I am pursuing it now.
+What stays is the mission behind everything on this site: I would rather build alternatives that respect people's privacy than complain about the services that do not. I now pursue it with Gentleforms, because my time is better invested there. With Gentleforms I can show something fairly quickly, rather than merely promise it.
 
-## What comes next: Gentle Forms
+## What comes next: Gentleforms
 
-Gentle Forms is a form builder whose responses are end-to-end encrypted.
+Gentleforms is a form builder whose responses are end-to-end encrypted.
 
 Most online forms still hand their responses to the provider in readable form. The major players, Google Forms and Microsoft Forms, and even European services such as Tally and Typeform, are excellent products and easy to use, yet none of them encrypts responses end to end. That is a serious shortcoming wherever information calls for encryption: in schools and the public sector, in finance and in healthcare.
 
-It is particularly acute for companies with 50 or more employees, which in the EU are required to provide a whistleblowing channel through which staff can report misconduct, ideally anonymously. Most of them either buy expensive specialist software or fall back on Microsoft Forms and cheaper alternatives, frequently plain email. Gentle Forms is meant for all of them.
+It is particularly acute for companies with 50 or more employees, which in the EU are required to provide a whistleblowing channel through which staff can report misconduct, ideally anonymously. Most of them either buy expensive specialist software or fall back on Microsoft Forms and cheaper alternatives, frequently plain email. Gentleforms is meant for all of them.
 
-Responses are encrypted end to end, because readable responses on the provider's servers are precisely the problem. The builder is meant to be as easy to use as the tools people already know. Gentle Forms is hosted in Europe, and the entire project will be open source.
+Responses are encrypted end to end, because readable responses on the provider's servers are precisely the problem. The builder is meant to be as easy to use as the tools people already know. Gentleforms is hosted in Europe, and the entire project will be open source.
 
-The domain is registered, but there is no website yet. A website and the code on GitHub will follow. Until then, you can follow Gentle Forms on Bluesky at [@gentleforms.com](https://bsky.app/profile/gentleforms.com).
+The domain is registered, but there is no website yet. The code will be published in the [Gentleforms organization on GitHub](https://github.com/gentleforms), and a website will follow. Until then, you can follow Gentleforms on Bluesky at [@gentleforms.com](https://bsky.app/profile/gentleforms.com).
