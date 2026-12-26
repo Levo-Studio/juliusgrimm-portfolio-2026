@@ -1,6 +1,6 @@
 ---
 title: Why I moved my AI setup to the Terminal
-date: 2026-12-21
+date: 2026-12-26
 summary: Why I swapped AI desktop apps for my own terminal-based agent workspace.
 tags: [Vendor lock-in, Independence, Privacy]
 projects: []
