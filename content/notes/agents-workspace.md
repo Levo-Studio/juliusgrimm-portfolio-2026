@@ -6,36 +6,56 @@ tags: [Vendor lock-in, Independence, Privacy]
 projects: []
 ---
 
-If you want to skip the details, here's this note in a nutshell: I removed all AI desktop apps and migrated everything to a terminal-based workspace. This accelerates my workflows and keeps me independent from vendors.
+I hate it when I talk to an agent about one thing and it randomly connects it to a completely different project. It kept happening because my context was spread across three AI apps. So I removed all AI desktop apps and moved everything into one workspace in my terminal. Now my agents stay on topic, and I'm independent of any single vendor.
 
-## My problem, working with AI
+## My problem with AI
 
-I love working with AI. Ever since ChatGPT came out, I've used it to accelerate my work and offload boring, repetitive tasks. But one thing kept frustrating me: my agent's memory, context, files and artefacts were spread across different AI platforms, Mistral for confidential work, Claude for artefacts & coding, ChatGPT for random questions. This didn't just slow me down, it made me extremely dependent on those vendors. And all of it lived in their databases, so it never really belonged to me.
+I love working with AI. Ever since ChatGPT came out, I've used AI to work faster and offload boring, repetitive tasks. But one thing kept frustrating me: my agents' memory, context, files and artifacts were spread across different platforms. Mistral for confidential work, Claude for artifacts and coding, ChatGPT for random questions. This didn't just slow me down, it made me extremely dependent on those vendors. And all of it lived in their databases, so it never really belonged to me.
 
-## The solution, I came up with
+## The solution I came up with
 
-The truth is, I'd been putting this migration off for a long time. Moving every file, every artefact, every piece of context into one new system is a lot of work, and I don't have much time between my obligations. But the risk of losing all my work was always there, so I did it anyway. I thought long and hard about how to structure my workspace, with as few trade-offs as possible, but maximum flexibility and vendor-independence. So I listed what I couldn't afford to lose and narrowed it down to four points:
+The truth is, I'd been putting this off for a long time. Moving every file, every artifact and every piece of context into a new system is a lot of work, and I don't have much spare time. But the risk of losing everything was always there, so I did it anyway. Before I started, I wrote down what my new setup had to do:
 
-- It needs a clear structure and cleanup routines, so old facts get thrown out quickly and everything stays up to date.
-- It needs to be project focused, with clear separation of files, artefacts and context files.
-- Artefacts & designs need to be as simple and fast as with Claude Artefacts.
-- It needs to work with all kinds of different coding CLIs and model providers.
+- **Stay clean:** a clear structure and cleanup routines, so old facts get thrown out quickly.
+- **Keep projects apart:** every project has its own files, artifacts and context.
+- **Be fast:** creating artifacts and designs has to be as easy as with Claude Artifacts.
+- **Work with any provider:** I want to use different coding CLIs and models.
 
 That list made it easy to find the right solution for each point. I went with Obsidian and Obsidian Sync to read files and docs, organize my workspace and sync everything across my devices. For versioning and fast iteration with a safety net, I set up git locally.
 
-Structure-wise, I kept it simple but organized: one `agents` folder with a few root folders and files, plus one global `Agents.md`, the first file every agent reads. It describes my workspace, tells agents how to behave, and maps out which rules live in which folders and files.
+I kept the structure simple: everything lives in one `agents` folder. At the top sits a global `Agents.md`, the first file every agent reads. It explains my workspace, sets the rules and tells agents where to find everything else.
 
-Then comes the holy grail of rulesets: the `system` folder. To stay independent of any provider, I built my own `tools`, artefacts, docs, brand kits and my exact git workflow. A `global.md` describes the folder and tells agents when to use which tool. Every tool gets its own folder with guides and templates. Take my little "Claude design", for instance: a program that shows agents how to draw designs in HTML and structure the files, with a default `canvas.html` that presents every design on a pretty canvas, just like Claude.
+```
+agents/
+├── Agents.md
+├── system/
+│   ├── global.md
+│   └── tools/
+└── areas/
+    └── gentleforms/
+        ├── artifacts/
+        ├── brand/
+        └── docs/
+            ├── architecture.md
+            ├── marketing.md
+            └── user-experience.md
+```
 
-And finally, the heart of it all: an `areas` folder with one area per project, each with its own guidelines and structures, like the area for my latest project [Gentleforms](https://juliusgrimm.dev/projects/gentleforms). It holds every context file, every decision and the whole brand kit of [Gentleforms](https://juliusgrimm.dev/projects/gentleforms). Each decision I make while working on [Gentleforms](https://juliusgrimm.dev/projects/gentleforms) lands in md files, one per topic, architecture, marketing, user experience, you get the idea. My work belongs to me now, and I'm independent from any single chat session, because a session has no endless memory, an agent forgets once its context is full. Depending on the topic, agents only read the md file for exactly that topic. Context stays short, which actually makes agents smarter, because they won't forget things randomly.
+The holy grail is the `system` folder. It holds everything I'd otherwise need a provider for: my own tools, templates, brand kits and my exact git workflow. I even built my own little "Claude design", so agents can draw designs on a pretty canvas, just like Claude.
+
+The heart of it all is the `areas` folder, with one area per project. The one for my latest project, [Gentleforms](https://juliusgrimm.dev/projects/gentleforms), holds the whole brand kit and every decision I make, one md file per topic: architecture, marketing, user experience, you get the idea. Agents only read the file they need, so the context stays short and they don't randomly forget things.
+
+## How I moved everything
+
+I had this one idea, and it just worked: I asked every important session to dump its whole context into one big md file. Then I let an agent set up the workspace, shorten everything and sort it into the right areas. I'd put this off forever, and in the end it took me maybe two afternoons.
 
 ## Learnings & outcome
 
-I finally built the AI setup I'd wanted all along: artefacts, files and context that work independent from chat sessions, and any AI provider I like for the task at hand, without losing context or depending on a single vendor. And one thing I notice every day, but never mentioned before: agents don't connect random stuff to the wrong projects. I hate it when I talk about one thing with an agent and it randomly connects it to a different project that has nothing to do with my question. You might underestimate how often this happens, but once you've set up your own terminal-based agent workspace, you never want to go back.
+I finally have the AI setup I'd wanted all along. My work belongs to me, not to a chat session or a vendor. I pick whichever AI fits the task, and my context comes with me. And my agents finally stay on topic. You only realize how often they mixed things up once it stops, and then you never want to go back.
 
-And it taught me something I might never have understood otherwise: independence isn't missing out. New updates to your favourite provider's AI app are exciting, and I love great design myself, but a system that fits your needs exactly makes you far more productive. Sure, you have to build the tools you need yourself, but that isn't missing out either. See an exciting tool call you want to adapt, like slides? Just add another template along with an md and move on.
+It also taught me something I might never have understood otherwise: independence isn't missing out. New updates to your favorite AI app are exciting, and I love great design myself. But a system that fits you exactly makes you far more productive. And if you see a cool feature you want, like slides? Just add another template and move on.
 
-And don't get me wrong: if you only use AI for the occasional "how do I fix my Blender", this is absolutely overkill. It's just my approach as an AI power user: it does everything I need, but nothing more.
+And don't get me wrong: if you only open ChatGPT to make an angry email sound polite, this is absolute overkill. But if you work with AI every day like I do, it's worth every minute of those two afternoons.
 
 ## Fun side effect
 
