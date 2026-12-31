@@ -10,11 +10,11 @@ I hate it when I talk to an agent about one thing and it randomly connects it to
 
 ## My problem with AI
 
-I love working with AI. Ever since ChatGPT came out, I've used AI to work faster and offload boring, repetitive tasks. But one thing kept frustrating me: my agents' memory, context, files and artifacts were spread across different platforms. Mistral for confidential work, Claude for artifacts and coding, ChatGPT for random questions. This didn't just slow me down, it made me extremely dependent on those vendors. And all of it lived in their databases, so it never really belonged to me.
+I love working with AI. Ever since ChatGPT came out, I've used AI to work faster and offload boring, repetitive tasks. But one thing kept frustrating me: my agents' memory, context, files and artifacts were spread across different platforms. One tool for writing, another for coding, a third for random questions. This didn't just slow me down, it made me extremely dependent on those vendors. And all of it lived in their databases, so it never really belonged to me.
 
 ## The solution I came up with
 
-The truth is, I'd been putting this off for a long time. Moving every file, every artifact and every piece of context into a new system is a lot of work, and I don't have much spare time. But the risk of losing everything was always there, so I did it anyway. Before I started, I wrote down what my new setup had to do:
+The truth is, I'd been putting this off for a long time. Moving every file, every artifact and every piece of context into a new system is a lot of work. But the risk of losing everything was always there, so I did it anyway. Before I started, I wrote down what my new setup had to do:
 
 - **Stay clean:** a clear structure and cleanup routines, so old facts get thrown out quickly.
 - **Keep projects apart:** every project has its own files, artifacts and context.
@@ -59,4 +59,4 @@ And don't get me wrong: if you only open ChatGPT to make an angry email sound po
 
 ## Fun side effect
 
-I can finally put work aside. If you're like me and always have an AI agent app on your phone, you can't just relax, I kept tinkering with my little projects in every spare moment. Now, without my laptop, I actually can't. And for me that's great :)
+I can finally put work aside. If you're like me and always have an AI agent app on your phone, you can't just relax, there's always another little project to tinker with. Now, without my laptop, I actually can't. And for me that's great :)

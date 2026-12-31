@@ -9,7 +9,7 @@ const description = "Legal notice (Impressum) and contact details for juliusgrim
 
 export const metadata: Metadata = legalPageMetadata({ title, description, path: "/impressum" });
 
-const ADDRESS = ["Europaplatz 2/1", "72074 Tübingen", "Germany"];
+const ADDRESS = ["Europaplatz 2/1", "72072 Tübingen", "Germany"];
 
 const Address = (): React.JSX.Element => (
   <>
@@ -30,7 +30,7 @@ const PROVIDER = [
 
 export default function ImpressumPage(): React.JSX.Element {
   return (
-    <LegalPage heading="Legal notice" intro="Impressum according to § 5 DDG" updated="Nov 2026">
+    <LegalPage heading="Legal notice" intro="Impressum according to § 5 DDG" updated="Dec 2026">
       <LegalSection label="Provider">
         <dl className="grid grid-cols-[minmax(0,160px)_minmax(0,1fr)] gap-x-6 gap-y-1.5">
           {PROVIDER.map((entry) => (
