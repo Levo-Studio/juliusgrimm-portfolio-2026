@@ -16,7 +16,7 @@ Score is an iOS app for planning one's Abitur grade. It requires no account, iCl
 
 ## Problem
 
-When I started, an Abitur app already existed. Its design was underwhelming, which I could have overlooked. What I could not overlook was that it ran entirely on Firebase and kept its code closed. Grades are sensitive data, and with a proprietary app on someone else's backend, I had no means of verifying where mine ended up.
+When I started building Score, an Abitur app already existed. Its design was underwhelming, which I could have overlooked. What I could not overlook was that it ran entirely on Firebase and kept its code closed. Grades are sensitive data, and with a proprietary app on someone else's backend, nobody can verify where theirs end up.
 
 My aim was an app that calculates the Abitur grade without surrendering anyone's grades to a third party.
 

@@ -16,9 +16,9 @@ Reps is a minimalist iOS app for logging workouts. It lets users build routines 
 
 ## Problem
 
-For a long time, I tracked my training in Hevy. It is a polished app, but at its core it is also a social network. My workouts sat on its servers, tied to my account, and were visible to everyone who followed me. A training log is a surprisingly revealing record of when someone gets up, how consistently they train and when they quietly give up, so I was disclosing far more than I had bargained for.
+Hevy is a polished app, but at its core it is also a social network. Workouts sit on its servers, tied to an account, and are visible to followers. A training log is a surprisingly revealing record of when someone gets up, how consistently they train and when they quietly give up, so it discloses far more than most people bargain for.
 
-I switched to the notes app instead, keeping one note per workout and ticking off exercises as I went. It covered almost everything, with one conspicuous exception: the rest between sets. The notes app has no timer, so every break meant leaving the note, starting a timer in the clock app and then navigating back to the workout.
+The notes app is the obvious alternative: one note per workout, ticking off exercises along the way. It covers almost everything, with one conspicuous exception: the rest between sets. The notes app has no timer, so every break means leaving the note, starting a timer in the clock app and then navigating back to the workout.
 
 What I wanted, in short, was the notes app with a rest timer built in.
 
