@@ -13,7 +13,7 @@ const SUPERVISORY_AUTHORITY = "https://www.baden-wuerttemberg.datenschutz.de";
 
 export default function DatenschutzPage(): React.JSX.Element {
   return (
-    <LegalPage heading="Privacy policy" intro="What happens to your data on this site." updated="Nov 2026">
+    <LegalPage heading="Privacy policy" intro="What happens to your data on this site." updated="Dec 2026">
       <LegalSection label="Controller">
         <p>The controller responsible for processing personal data on this website within the meaning of the General Data Protection Regulation (GDPR) is:</p>
         <p>
@@ -21,7 +21,7 @@ export default function DatenschutzPage(): React.JSX.Element {
           <br />
           Europaplatz 2/1
           <br />
-          72074 Tübingen
+          72072 Tübingen
           <br />
           Germany
         </p>
