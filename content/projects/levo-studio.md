@@ -1,7 +1,7 @@
 ---
 title: Levo Studio
 subtitle: Software and websites that keep running after the invoice.
-description: Software and websites for practices, restaurants, clubs and founders — built in Tübingen, hosted in Amsterdam and kept running afterwards.
+description: Software and websites for practices, restaurants, clubs and founders — built in Germany, hosted in Amsterdam and kept running afterwards.
 role: Founder & Developer
 date: 2026-07
 section: founding
@@ -13,7 +13,7 @@ links:
 
 ## Context
 
-Levo Studio designs and builds software and websites for practices, restaurants, clubs and founders. The work is developed in Tübingen, hosted in Amsterdam and actively maintained long after launch.
+Levo Studio designs and builds software and websites for practices, restaurants, clubs and founders. The work is developed in Germany, hosted in Amsterdam and actively maintained long after launch.
 
 ## Problem
 
