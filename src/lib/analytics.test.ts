@@ -19,7 +19,7 @@ describe("truncateIp", () => {
   });
 
   it("keeps only the first 48 bits of an IPv6 address", () => {
-    expect(truncateIp("2a02:8108:1234:5678:9abc::1")).toBe("2a02:8108:1234::");
+    expect(truncateIp("2001:db8:1234:5678:9abc::1")).toBe("2001:db8:1234::");
     expect(truncateIp("[2001:db8::1]")).toBe("2001:db8:0::");
   });
 
